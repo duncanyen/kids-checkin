@@ -1,0 +1,21 @@
+{
+  "evidenceSource": "user-returned bucket policy filtered locally in Python",
+  "dateTaipei": "2026-11-29",
+  "bucket": "gs://homebasedb-refinement-backup-476832900272",
+  "member": "serviceAccount:service-300594870235@gcp-sa-firestore.iam.gserviceaccount.com",
+  "bindings": [
+    {
+      "role": "roles/storage.legacyBucketReader",
+      "condition": null
+    },
+    {
+      "role": "roles/storage.objectViewer",
+      "condition": null
+    }
+  ],
+  "bucketIamChangesExecutedByUser": true,
+  "projectIamChangesClaimed": false,
+  "emptyTargetChecked": false,
+  "importExecuted": false,
+  "deploymentExecuted": false
+}
