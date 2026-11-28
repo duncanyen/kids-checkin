@@ -24,7 +24,12 @@
 
   gcloud storage buckets add-iam-policy-binding "$NEXUS_BACKUP_BUCKET"     --member="$NEXUS_IMPORT_AGENT" --role=roles/storage.legacyBucketReader     --billing-project=homebasedb --format=none
 
-  gcloud storage buckets get-iam-policy "$NEXUS_BACKUP_BUCKET"     --billing-project=homebasedb --flatten='bindings[].members'     --filter="bindings.members=$NEXUS_IMPORT_AGENT"     --format='json(bindings.role,bindings.members,bindings.condition)'
+  gcloud storage buckets get-iam-policy "$NEXUS_BACKUP_BUCKET" --billing-project=homebasedb --format=json | python3 -c '
+import json,sys
+p=json.load(sys.stdin)
+m="serviceAccount:service-300594870235@gcp-sa-firestore.iam.gserviceaccount.com"
+print(json.dumps([{"role":b.get("role"),"member":m,"condition":b.get("condition")} for b in p.get("bindings",[]) if m in b.get("members",[])],ensure_ascii=False,indent=2))
+'
 )
 ```
 
@@ -39,3 +44,11 @@
 演練完成與留存窗口結束後，另核准撤除這兩個binding；本版不自動撤除，以免中斷import／驗證，也不刪備份或專案。
 
 以上命令已做bash語法檢查，尚未執行IAM／import；此文件不是正式作業成功證據。
+
+## 已執行結果：兩個桶層binding已確認
+
+使用者已執行兩個add-iam-policy-binding並以修正後的metadata查詢回傳目標代理確有roles/storage.objectViewer與roles/storage.legacyBucketReader，condition均null。[證據](evidence/production-readonly-2026-11-29/restore-bucket-access-confirmed.json)。這是有授權的桶IAM寫入，不應再描述為整階段沒有IAM異動；沒有因此授予來源project層角色。
+
+原gcloud storage buckets get-iam-policy不支援--filter，已修正文件為取得policy後在本機Python只輸出目標member。原錯誤發生於最後驗證，不重送已完成的binding或增加其他角色。
+
+下一步以固定隔離database GET核對Native／asia-east1，並用documents:listCollectionIds（POST唯讀列集合，pageSize=1）確認此次未見既存根集合及後續pageToken。不讀來源玩家資料、不匯入、不改IAM。檢查不是鎖：核對後須避免其他程式同時寫入隔離庫，import前若目標／用途改變必須重新核對。實際空庫查詢結果尚待取得，不因database建立或IAM完成自動補PASS。
