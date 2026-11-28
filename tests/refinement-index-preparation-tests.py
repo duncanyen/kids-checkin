@@ -9,7 +9,9 @@ class Fake:
     def request(self,method,path,data=None):
         self.calls.append((method,path,data))
         if path==M.FIELD:return copy.deepcopy(self.field)
-        group=path.split('/')[0];return {'indexes':copy.deepcopy(self.rows[group])}
+        group=path.split('/')[0];rows=copy.deepcopy(self.rows[group])
+        for n,row in enumerate(rows):row.setdefault('name','projects/homebasedb/databases/(default)/collectionGroups/'+group+'/indexes/test'+str(n))
+        return {'indexes':rows}
 class Tests(unittest.TestCase):
     def test_inspection_is_get_only(self):
         api=Fake();r=M.inspect(api);self.assertEqual(len(api.calls),3);self.assertTrue(all(x[0]=='GET' for x in api.calls));self.assertEqual(len(M.changes(r)),3)
@@ -23,6 +25,22 @@ class Tests(unittest.TestCase):
     def test_creating_index_is_waited_not_recreated(self):
         api=Fake();s=M.SPECS[0];api.rows[s['collectionGroup']]=[{**{k:v for k,v in s.items() if k!='collectionGroup'},'state':'CREATING'}]
         r=M.inspect(api);self.assertEqual(len(M.changes(r)),2);self.assertFalse(M.ready(r))
+    def test_sparse_all_default_matches_and_is_preserved(self):
+        self.assertTrue(M.equal({**M.ADDITION,'density':'SPARSE_ALL'},M.ADDITION))
+        api=Fake();api.field['indexConfig']['indexes'][0]['density']='SPARSE_ALL'
+        r=M.inspect(api);self.assertEqual(M.changes(r)[-1]['body']['indexConfig']['indexes'][0]['density'],'SPARSE_ALL')
+        for spec in M.SPECS:api.rows[spec['collectionGroup']]=[{**{k:v for k,v in spec.items() if k!='collectionGroup'},'density':'SPARSE_ALL','state':'READY'}]
+        self.assertTrue(all(x['state']=='READY' for x in M.inspect(api)['composites']))
+    def test_other_groups_never_match_or_trigger_unknown_option_guard(self):
+        api=Fake()
+        for spec in M.SPECS:
+            api.rows[spec['collectionGroup']]=[{**{k:v for k,v in spec.items() if k!='collectionGroup'},'state':'READY','name':'projects/homebasedb/databases/(default)/collectionGroups/unrelated/indexes/test','futureOption':True}]
+        r=M.inspect(api);self.assertEqual(len(M.changes(r)),3)
+    def test_unrecognized_density_still_stops(self):
+        with self.assertRaises(ValueError):M.clean_index({**M.ADDITION,'density':'FUTURE_VALUE'})
+    def test_unverified_index_name_stops(self):
+        api=Fake();api.rows[M.SPECS[0]['collectionGroup']]=[{'name':'projects/other/databases/(default)/collectionGroups/ops_refinement_records/indexes/test'}]
+        with self.assertRaises(ValueError):M.inspect(api)
     def test_stale_or_tampered_plan_is_rejected(self):
         r=M.inspect(Fake());plan=M.build_plan(r);M.verify_plan(plan,r)
         changed=copy.deepcopy(plan);changed['project']='other'

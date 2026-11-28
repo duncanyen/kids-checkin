@@ -25,3 +25,13 @@ Firestore欄位索引設定API沒有本工具可用的原子CAS前提。工具�
 ## 隔離測試
 
 `python3 tests/refinement-index-preparation-tests.py`：8/8通過；Node包覆測試亦通過。涵蓋預設只有GET、保留全部既有索引／TTL不在PATCH、已存在／建立中不重建、READY判定、過期／竄改計畫拒絕、未知設定停止、清單不完整停止、API方法／路徑限制。沒有以此替代正式API建立驗證。
+
+## 正式唯讀預覽修復：density與集合隔離
+
+2026-11-29使用者回傳診斷：複合索引含 `density: SPARSE_ALL`，舊工具白名單未支援而在任何寫入前停止；boxes.openedAt既有COLLECTION ASC／DESC／CONTAINS三項都READY且沒有未知欄位。原回傳保留於[evidence](evidence/production-readonly-2026-11-29/index-options-diagnostic.txt)。預覽沒有plan.json是安全停止結果，不表示新增失敗或正式索引被刪除。
+
+修復後支援並保留明確SPARSE_ALL；比較時把省略的density按SPARSE_ALL預設正規化，實際PATCH仍保留原本顯式值。其他未知density或索引選項仍停止，未放寬為任意忽略。
+
+另加入完整索引resource name的project／database／collectionGroup比對，不依賴請求路徑假設回傳只含該集合。其他集合不參與匹配、不修改；名稱缺失或專案不符即停止。診斷摘錄未列出name，不能僅據相同欄位清單宣稱所有回傳列均屬該精煉集合。
+
+12項離線安全回歸與Node包覆測試通過，新增涵蓋SPARSE_ALL匹配及保留、其他集合同結構不誤認READY、未知density拒絕及名稱邊界。這不是正式預覽成功證據；需用新工具與新的空目錄重新唯讀產生計畫，取得授權後再apply。正式環境仍未建立索引、不部署、不改參數。

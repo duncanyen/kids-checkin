@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepare three additive homebasedb indexes; writes require --apply and a reviewed plan."""
-import argparse, datetime, hashlib, json, os, subprocess, time, urllib.request, urllib.error
+import argparse, datetime, hashlib, json, os, re, subprocess, time, urllib.request, urllib.error
 from pathlib import Path
 PROJECT='homebasedb'
 BASE='https://firestore.googleapis.com/v1/projects/homebasedb/databases/(default)/collectionGroups/'
@@ -31,10 +31,13 @@ class API:
         except Exception:raise RuntimeError('索引連線或回應失敗；先唯讀檢查，不自動重送寫入。') from None
 
 def clean_index(index,field=False):
-    if set(index)-{'name','state','queryScope','fields','apiScope'}:raise ValueError('未知既有索引選項；停止，避免遺失設定')
+    if set(index)-{'name','state','queryScope','fields','apiScope','density'}:raise ValueError('未知既有索引選項；停止，避免遺失設定')
     if index.get('queryScope') not in ('COLLECTION','COLLECTION_GROUP'):raise ValueError('未知索引範圍')
     result={'queryScope':index['queryScope'],'fields':[]}
     if 'apiScope' in index:result['apiScope']=index['apiScope']
+    if 'density' in index:
+        if index['density']!='SPARSE_ALL':raise ValueError('尚未支援的索引density；停止，保留原設定')
+        result['density']=index['density']
     for f in index.get('fields',[]):
         if f.get('fieldPath')=='__name__':continue
         if set(f)-{'fieldPath','order','arrayConfig'}:raise ValueError('未知欄位設定')
@@ -46,8 +49,9 @@ def clean_index(index,field=False):
 
 def equal(a,b):
     a=clean_index(a);b=clean_index(b)
-    # FIRESTORE_NATIVE_API is the API default; retain explicit apiScope on existing fields.
+    # Normalize omitted defaults for comparison only; preserve explicit options in PATCH.
     a.setdefault('apiScope','ANY_API');b.setdefault('apiScope','ANY_API')
+    a.setdefault('density','SPARSE_ALL');b.setdefault('density','SPARSE_ALL')
     return a==b
 
 def inspect(api):
@@ -56,7 +60,13 @@ def inspect(api):
         raw=api.request('GET',spec['collectionGroup']+'/indexes?pageSize=0')
         if raw.get('nextPageToken'):raise ValueError('索引清單不完整；停止')
         rows=raw.get('indexes',[])
-        found=[x for x in rows if equal(x,{k:v for k,v in spec.items() if k!='collectionGroup'})]
+        target=[]
+        for x in rows:
+            name=x.get('name','')
+            match=re.fullmatch(r'projects/(?:homebasedb|476832900272)/databases/\(default\)/collectionGroups/([^/]+)/indexes/[^/]+',name)
+            if not match:raise ValueError('索引名稱缺失或專案不符；停止，避免誤判集合')
+            if match.group(1)==spec['collectionGroup']:target.append(x)
+        found=[x for x in target if equal(x,{k:v for k,v in spec.items() if k!='collectionGroup'})]
         composites.append({'spec':spec,'state':'READY' if any(x.get('state')=='READY' for x in found) else found[0].get('state','UNKNOWN') if found else 'MISSING'})
     raw=api.request('GET',FIELD)
     indexes=raw.get('indexConfig',{}).get('indexes')

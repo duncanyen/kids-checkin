@@ -1,0 +1,195 @@
+duncan_yen@cloudshell:~$ python3 - <<'PY'
+import importlib.util, json
+from pathlib import Path
+
+path = Path.home() / "nexus-refinement-indexes.sj2bG8/prepare.py"
+spec = importlib.util.spec_from_file_location("index_tool", path)
+tool = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tool)
+api = tool.API()
+
+paths = [
+    "ops_refinement_records/indexes?pageSize=0",
+    "ops_refinement_farm_snapshots/indexes?pageSize=0",
+    "boxes/fields/openedAt",
+]
+
+known = {"name", "state", "queryScope", "fields", "apiScope"}
+for target in paths:
+    print("\n查詢：", target)
+    data = api.request("GET", target)
+    indexes = data.get("indexes", data.get("indexConfig", {}).get("indexes", []))
+    for index in indexes:
+        print(json.dumps({
+            "queryScope": index.get("queryScope"),
+            "state": index.get("state"),
+            "fields": index.get("fields"),
+            "unknownOptions": {
+                k: v for k, v in index.items() if k not in known
+            },
+        }, ensure_ascii=False))
+PY
+
+查詢： ops_refinement_records/indexes?pageSize=0
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DES
+CENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "subject", "order": "ASCENDING"}
+, {"fieldPath": "examType", "order": "ASCENDING"}, {"fieldPath": "approvalStatus", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCE
+NDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"
+}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}
+, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING
+"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "updatedAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "audienceKeys", "arrayConfig": "CONTAINS"}, {"fieldPath": "priority", "order": "
+DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"
+fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEN
+DING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {"fi
+eldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": 
+"DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"f
+ieldPath": "amount", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "roomId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order
+": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order
+": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDI
+NG"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {
+"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "audienceKeys", "arrayConfig": "CONTAINS"}, {"fieldPath": "priority", "order": "
+DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}],
+ "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]
+, "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": 
+"DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}],
+ "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "D
+ESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DES
+CENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CON
+TAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCEN
+DING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+
+查詢： ops_refinement_farm_snapshots/indexes?pageSize=0
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DES
+CENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "subject", "order": "ASCENDING"}
+, {"fieldPath": "examType", "order": "ASCENDING"}, {"fieldPath": "approvalStatus", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCE
+NDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"
+}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}
+, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "uid", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING
+"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "updatedAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "audienceKeys", "arrayConfig": "CONTAINS"}, {"fieldPath": "priority", "order": "
+DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"
+fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEN
+DING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {"fi
+eldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": 
+"DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"f
+ieldPath": "amount", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "roomId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCEND
+ING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order
+": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order
+": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "timestamp", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDI
+NG"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {
+"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "audienceKeys", "arrayConfig": "CONTAINS"}, {"fieldPath": "priority", "order": "
+DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "amount", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}],
+ "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "groupId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]
+, "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": 
+"DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}],
+ "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "startAt", "order": "ASCENDING"}, {"fieldPath": "endAt", "order": "ASCENDING"}, 
+{"fieldPath": "__name__", "order": "ASCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CONTAINS"}, {"fieldPath": "createdAt", "order": "D
+ESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "eventDate", "order": "DESCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DES
+CENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "date", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDIN
+G"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "type", "order": "ASCENDING"}, {"fieldPath": "searchTokens", "arrayConfig": "CON
+TAINS"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESCENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "eventDate", "order": "ASCENDING"}, {"fieldPath": "__name__", "order": "ASCEN
+DING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "accountId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "DESC
+ENDING"}], "unknownOptions": {"density": "SPARSE_ALL"}}
+
+查詢： boxes/fields/openedAt
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "openedAt", "order": "ASCENDING"}], "unknownOptions": {}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "openedAt", "order": "DESCENDING"}], "unknownOptions": {}}
+{"queryScope": "COLLECTION", "state": "READY", "fields": [{"fieldPath": "openedAt", "arrayConfig": "CONTAINS"}], "unknownOptions": {}}
+duncan_yen@cloudshell:~$ 
