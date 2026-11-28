@@ -1,5 +1,7 @@
 # 三個索引新增計畫：待授權，未執行
 
+> 最新（2026-11-29）：使用者已執行審閱後的三個索引新增，回傳全部READY，索引前置條件通過。先前未建立／MISSING為歷史；整體發布仍NO_GO，未授權部署、參數初始化或移轉。詳見[完成紀錄](production-readonly-results.md#正式索引建立完成使用者回傳三項ready)。
+
 使用者要求準備「僅新增三個索引、保留既有索引」的指令，建立及等待READY須再經授權。本次只編寫工具及隔離測試，不建立正式索引、不部署、不改Rules、IAM、參數或玩家資產。
 
 工具：`scripts/prepare-refinement-indexes.py`。只使用Python stdlib與既有gcloud登入，固定homebasedb/default。限定兩個複合索引POST及boxes.openedAt的indexConfig PATCH，禁止DELETE和其他路徑。全部索引內容與phase-07-indexes.proposed.json一致；不使用整份Firebase索引deploy，不刪除任何其他索引。

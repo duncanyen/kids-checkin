@@ -1,0 +1,35 @@
+{
+  "source": "user-returned Cloud Shell terminal excerpt",
+  "reportedDateTaipei": "2026-11-29",
+  "exactExecutionTimestamp": "not provided",
+  "toolCommit": "81c900133f4d6b55564189f7be03ba6ec8c5b54f",
+  "project": "homebasedb",
+  "submittedPaths": [
+    "ops_refinement_records/indexes",
+    "ops_refinement_farm_snapshots/indexes",
+    "boxes/fields/openedAt?updateMask=indexConfig"
+  ],
+  "reportedProgress": [
+    "MISSING",
+    "CREATING",
+    "READY"
+  ],
+  "finalStates": {
+    "ops_refinement_records": "READY",
+    "ops_refinement_farm_snapshots": "READY",
+    "boxes.openedAt COLLECTION_GROUP ASCENDING": "READY"
+  },
+  "finalMessage": "三個索引均READY",
+  "evidenceLimitations": [
+    "No independent production query performed by this workspace",
+    "Full before.json, operation JSON and ready.json remain in user Cloud Shell; not supplied here",
+    "Post-PATCH preservation of all existing field indexes has not been independently re-read in this workspace"
+  ],
+  "doesNotAuthorize": [
+    "deployment",
+    "Rules changes",
+    "parameter initialization",
+    "production migration",
+    "feature activation"
+  ]
+}

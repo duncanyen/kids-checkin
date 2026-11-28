@@ -1,5 +1,7 @@
 # 武器精煉漸進發布計畫（Step A交付，尚未授權執行）
 
+> 最新（2026-11-29）：使用者已執行審閱後的三個索引新增，回傳全部READY，索引前置條件通過。先前未建立／MISSING為歷史；整體發布仍NO_GO，未授權部署、參數初始化或移轉。詳見[完成紀錄](production-readonly-results.md#正式索引建立完成使用者回傳三項ready)。
+
 > 2026-11-29 新增：新精煉／解除與營運 API 的真實 Auth HTTP 驗收 **27/27** 通過（新增21情境），單元725項、Firestore57項通過且來源proof符合。詳見 [HTTP驗收](refinement-http-acceptance.md) 與 [更新後發布前審查](predeploy-review-refinement-http.md)。正式發布仍NO_GO，沒有部署或操作正式資料。
 
 
