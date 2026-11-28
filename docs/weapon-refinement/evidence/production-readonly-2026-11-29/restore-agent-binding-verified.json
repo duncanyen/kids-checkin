@@ -1,0 +1,13 @@
+{
+  "evidenceSource": "user-returned gcloud storage ls and filtered project IAM binding",
+  "dateTaipei": "2026-11-29",
+  "metadataObject": "gs://homebasedb-refinement-backup-476832900272/refinement-release-20261128T224608Z-8a63b5d8/firestore/firestore.overall_export_metadata",
+  "metadataObjectListed": true,
+  "serviceAgent": "service-300594870235@gcp-sa-firestore.iam.gserviceaccount.com",
+  "projectRoleConfirmed": "roles/firestore.serviceAgent",
+  "directAccountDescribe": "IAM_PERMISSION_DENIED for iam.serviceAccounts.get; no grant requested to resolve it",
+  "bucketReadGrantsApplied": false,
+  "emptyTargetChecked": false,
+  "importExecuted": false,
+  "deployed": false
+}

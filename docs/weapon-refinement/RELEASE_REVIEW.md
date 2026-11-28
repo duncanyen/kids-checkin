@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：正式匯出已SUCCESSFUL、metadata物件存在、隔離Firestore服務代理的專案角色已確認。下一步為待核准的[兩項桶層讀取binding](isolated-restore-access-plan.md)；尚未修改IAM、核對空庫或執行import／部署。下方先前未匯出的狀態保留為歷史。
+
 > 最新：使用者回傳單次正式Firestore PITR export已SUCCESSFUL，143,239文件／124,156,899 bytes。尚未確認metadata物件／隔離import與資產驗證，不等於全平台備份或部署GO。詳見[匯出成功紀錄](closed-compat-release-plan.md#7-使用者回傳正式pitr匯出成功)。
 
 > 最新：使用者回傳隔離Firestore及私人備份桶metadata均HTTP200；台灣區、Native、桶屬正式project且uniform access／禁止公開均符合。先前403本輪未再出現，未改IAM。下一步只產生PITR匯出計畫，正式export／import／部署尚未執行；見[資源核對](backup-resource-creation-plan.md#8-資源metadata核對成功準備pitr計畫)。
