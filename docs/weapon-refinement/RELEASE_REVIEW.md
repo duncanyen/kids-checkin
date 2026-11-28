@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。
+
 > 最新：使用者已完成並確認隔離import代理的兩個備份桶讀取binding，condition均null；來源project角色未擴大。修正gcloud桶policy不支援--filter的查詢方式。下一步僅核對隔離庫是否有既存集合，import與部署尚未開始。
 
 > 最新：正式匯出已SUCCESSFUL、metadata物件存在、隔離Firestore服務代理的專案角色已確認。下一步為待核准的[兩項桶層讀取binding](isolated-restore-access-plan.md)；尚未修改IAM、核對空庫或執行import／部署。下方先前未匯出的狀態保留為歷史。

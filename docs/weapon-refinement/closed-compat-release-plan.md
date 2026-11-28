@@ -1,5 +1,7 @@
 # 關閉功能的相容版本發布包（準備完成，未授權執行）
 
+> 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。
+
 > 最新：正式匯出已SUCCESSFUL、metadata物件存在、隔離Firestore服務代理的專案角色已確認。下一步為待核准的[兩項桶層讀取binding](isolated-restore-access-plan.md)；尚未修改IAM、核對空庫或執行import／部署。下方先前未匯出的狀態保留為歷史。
 
 > 最新：使用者回傳隔離Firestore及私人備份桶metadata均HTTP200；台灣區、Native、桶屬正式project且uniform access／禁止公開均符合。先前403本輪未再出現，未改IAM。下一步只產生PITR匯出計畫，正式export／import／部署尚未執行；見[資源核對](backup-resource-creation-plan.md#8-資源metadata核對成功準備pitr計畫)。

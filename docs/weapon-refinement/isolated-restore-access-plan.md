@@ -1,5 +1,7 @@
 # 隔離還原：服務代理與桶讀取權限（準備版）
 
+> 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。
+
 日期：2026-11-29（台灣）。正式export已SUCCESSFUL、overall_export_metadata物件已由使用者ls確認；隔離專案300594870235的Firestore服務代理在專案IAM綁定roles/firestore.serviceAgent亦已確認。[證據](evidence/production-readonly-2026-11-29/restore-agent-binding-verified.json)。
 
 先前iam.serviceAccounts.get拒絕不再作為讀取帳號詳細資料的必要前置；不授Owner／Service Account Admin／Token Creator、不改服務帳號角色，不推論disabled狀態已獨立讀取。從既有專案binding已可核對預期服務代理；後續實際import如回報其他錯誤，先查具體錯誤再決定處理。

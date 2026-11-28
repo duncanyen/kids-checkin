@@ -1,0 +1,53 @@
+{
+  "evidenceSource": "user-returned operation list",
+  "project": "gugu-rf-restore-476832900272",
+  "dateTaipei": "2026-11-29",
+  "inputUriPrefix": "gs://homebasedb-refinement-backup-476832900272/refinement-release-20261128T224608Z-8a63b5d8/firestore",
+  "operations": [
+    {
+      "id": "AiA4MjUyYzcxZDQxMzMtNmVhYS0xZDY0LTZjMjEtNzRlODlhMWYkGnNlbmlsZXBpcAkKMxI",
+      "done": true,
+      "state": "CANCELLED",
+      "endTime": "2026-11-28T23:10:35.284857Z",
+      "completedDocuments": 40133,
+      "completedBytes": 39988175,
+      "errorCode": 1
+    },
+    {
+      "id": "AiA4NmJjMWE3NmQ4NDQtODE4OS1hNDE0LTQ4MTQtNjMzMjMzYzckGnNlbmlsZXBpcAkKMxI",
+      "done": true,
+      "state": "CANCELLED",
+      "endTime": "2026-11-28T23:10:43.389350Z",
+      "completedDocuments": 43798,
+      "completedBytes": 42165914,
+      "errorCode": 1
+    },
+    {
+      "id": "AiBjZDNkMmViNjhkNGEtNmEzYS1lYWY0LTYyZDgtMGM0M2ZiMGEkGnNlbmlsZXBpcAkKMxI",
+      "done": true,
+      "state": "SUCCESSFUL",
+      "endTime": "2026-11-28T23:10:59.488628Z",
+      "completedDocuments": 143239,
+      "completedBytes": 126745069
+    },
+    {
+      "id": "AiA3MGYwZWNiZGE2M2YtZWRiYi1kOTE0LTA2MmYtMTFhYjFkNDAkGnNlbmlsZXBpcAkKMxI",
+      "done": true,
+      "state": "CANCELLED",
+      "endTime": "2026-11-28T23:10:48.479024Z",
+      "completedDocuments": null,
+      "completedBytes": null,
+      "errorCode": 1
+    }
+  ],
+  "activeImportsInReturnedList": 0,
+  "successfulImportDocumentCountMatchesExport": true,
+  "assetAuditPerformed": false,
+  "deploymentPerformed": false,
+  "notes": [
+    "cancelled code1 is expected cancellation, not failure of the retained successful job",
+    "do not add counts across repeated imports to infer unique documents or billed writes",
+    "completedBytes differ from export; no byte/hash equality attested",
+    "terminal operations all reference the same isolated project and backup prefix"
+  ]
+}
