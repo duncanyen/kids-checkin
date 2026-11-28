@@ -1,0 +1,110 @@
+# 備份桶與隔離還原專案建立方案（尚未執行）
+
+日期：2026-11-29（台灣）。使用者確認資源尚未建立，授權先準備建立方案。**本文件不是建立專案、連結計費、啟用API、建立桶／資料庫、IAM授權、正式備份／隔離還原或部署的執行授權。** 本次只提交文件及指令語法驗證。
+
+## 1. 建議資源
+
+| 項目 | 建議值 | 狀態 |
+|---|---|---|
+| 正式來源 | homebasedb／476832900272／Firestore(default) asia-east1 | 已由前輪metadata確認 |
+| Firestore備份桶 | gs://homebasedb-refinement-backup-476832900272 | 僅提案，尚未查可用性或建立；全域名稱若被占用需重新指定，不採用未知擁有者的桶 |
+| 桶所屬project | homebasedb | 便於來源Firestore服務存取；建立屬正式project配置寫入，須核准 |
+| 桶區域 | asia-east1 | 與Firestore相容；不在新加坡建桶 |
+| 隔離專案 | gugu-rf-restore-476832900272 | 僅提案，尚未查可用性或建立，不假設project number |
+| 隔離Firestore | (default)，Native，asia-east1 | 僅作還原／私人驗證，須先建空庫 |
+| 計費 | 建議經同意沿用來源目前啟用的billing account | 尚未查證；不自動選其他帳戶或連結 |
+| 組織／folder | 由homebasedb的parent metadata確認 | 不自動複製組織IAM，不任意在組織外建專案 |
+| 保留 | 建議至少涵蓋30天觀察及回復窗口，待核准 | 本版不設定自動刪除lifecycle、不lock retention；軟刪除／版本儲存費須另核對 |
+
+備份桶本階段只存Firestore export，不混放Auth密碼雜湊、RTDB或照片，避免隔離import服務身分獲得多餘敏感資料。其他服務封存依closed-compat-release-plan另行規劃私人archive位置，不宣稱單一Firestore桶已是全平台備份。
+
+## 2. 現在先做的metadata核對
+
+以下只讀homebasedb的project parent及billing metadata，不列出其他專案／帳單、不讀玩家文件、Token或支付明細：
+
+```bash
+(
+  set -euo pipefail
+  gcloud projects describe homebasedb \
+    --format='json(projectId,projectNumber,parent)'
+  gcloud billing projects describe homebasedb \
+    --format='json(projectId,billingEnabled,billingAccountName)'
+)
+```
+
+billingAccountName是作業資源識別，不是付款資料，但可選擇遮去帳戶ID回傳，只告知billingEnabled與是否同意沿用；實際連結時由使用者在Cloud Shell私人填入。若403／未啟用，不當成沒有billing，不自動授權、啟用API或改帳戶。
+
+後續再以metadata核對候選名稱是否可用。project／bucket不存在與無權存取要區別；不能因describe失敗就直接建立或取用。若source parent為folder，使用folder ID；若為organization，使用organization ID；沒有parent時確認是否允許無組織建立，不能自行猜測。
+
+## 3. 核准後分步建立（現在不要執行）
+
+所有變數均需經核准；指令各段分開執行並回報，不是一鍵執行整份文件。以--project明確指定，不改gcloud預設project。下列為已做bash語法檢查的範本，雲端權限／CLI實際支援尚未驗證。
+
+### A. 建立隔離專案與計費連結
+
+```bash
+set -euo pipefail
+NEXUS_RESTORE_PROJECT=gugu-rf-restore-476832900272
+: "${NEXUS_BILLING_ACCOUNT:?核准後私人填入billing account ID}"
+test "$NEXUS_RESTORE_PROJECT" != homebasedb
+# 先核對候選ID未被使用，再依已確認的parent只選一行。
+# parent為folder時：
+gcloud projects create "$NEXUS_RESTORE_PROJECT" \
+  --name='Gugu refinement restore' --folder="$NEXUS_PARENT_FOLDER"
+# parent為organization時，改用 --organization="$NEXUS_PARENT_ORG"。
+# 不同parent類型不可照抄folder命令；沒有parent須另確認。
+# 專案建立成功且ID/parent符合，才另外核准連結：
+gcloud billing projects link "$NEXUS_RESTORE_PROJECT" \
+  --billing-account="$NEXUS_BILLING_ACCOUNT"
+```
+
+不複製來源IAM角色、Auth使用者或業務服務；隔離專案只讓核准操作人與必要服務代理存取。若組織政策／project quota／billing權限阻擋，停止回報，不授Owner或換計費帳戶繞過。
+
+### B. 啟用隔離Firestore與建立空庫
+
+```bash
+gcloud services enable firestore.googleapis.com \
+  --project="$NEXUS_RESTORE_PROJECT"
+gcloud firestore databases create --project="$NEXUS_RESTORE_PROJECT" \
+  --database='(default)' --location=asia-east1 --type=firestore-native
+```
+
+不建立Firebase Web App、不部署Functions／Hosting／排程，不讓瀏覽器連入還原資料。後續import前核對project ID/number不同於正式、資料庫Native／台灣／空庫、Functions清單空，並留存metadata。若已存在資料庫，不清空、不直接覆蓋，重新審查用途。
+
+### C. 建立私人Firestore備份桶
+
+```bash
+NEXUS_BACKUP_BUCKET=gs://homebasedb-refinement-backup-476832900272
+gcloud storage buckets create "$NEXUS_BACKUP_BUCKET" \
+  --project=homebasedb --location=asia-east1 \
+  --uniform-bucket-level-access --public-access-prevention
+# metadata核對：位置、uniform access、publicAccessPrevention、soft-delete與IAM。
+gcloud storage buckets describe "$NEXUS_BACKUP_BUCKET" --format=json
+```
+
+不加allUsers／allAuthenticatedUsers、不建立公開網址、不設定自動刪除。採Google預設加密；若組織要求CMEK，先確認專用key與兩方服務權限，再另提方案，不能在建立時任意選擇他專案KMS。
+
+### D. 最小跨專案匯入權限（與建立資源分開核准）
+
+來源服務代理預期為 `service-476832900272@gcp-sa-firestore.iam.gserviceaccount.com`；隔離服務代理需等Firestore API／database建立後，以實際project number核對是否存在，不能把不存在的帳號當成已就緒。若來源仍使用舊App Engine服務身分，要先核對export設定，不能一律假設代理。
+
+同project的來源export先核對既有服務權限，不重複授予廣泛Storage Admin。隔離import代理只取得上述Firestore專用桶的物件讀取與必要bucket metadata／listing，候選桶層角色為roles/storage.objectViewer及（若metadata需要）roles/storage.legacyBucketReader。這些都不在project層授予、不取得來源Firestore讀寫、不授權修改備份物件；實際最小權限依API錯誤／官方IAM需求核對，不因403直接擴大成Owner。
+
+本階段不附自動IAM寫入腳本；先列出實際代理與桶policy差異供審閱，再核准具體binding。不建立／下載服務帳號私鑰，不將人員ADC複製給測試App。
+
+## 4. 建立後驗收及下一個授權
+
+建立資源後僅表示備份目的地就緒，須保存：
+
+- bucket實際name／projectNumber／location、publicAccessPrevention=enforced與uniform access；IAM無公開成員。
+- 隔離project ID／number／parent／billingEnabled、空Firestore(default)位置與type。
+- 無live Functions／Hosting／外發排程；必要操作身分的具體IAM最小差異。
+- 留存期限、費用承擔者及演練後隔離資料撤除日期；不自動刪除。
+
+完成後才核准正式PITR export，使用唯一prefix與固定snapshot-time；接著另核准隔離import／資產驗證。沒有成功備份／還原證據之前，不執行相容部署。固定程式版本仍為363621c，三個索引READY證據不受此次文件更新影響。
+
+## 5. 成本與未執行狀態
+
+project本身不代表固定月費，Firestore、GCS實際儲存、export讀、import寫、驗證讀、soft-delete／版本與資料傳輸會計費。資料量未取得，不虛構金額；不得保證新的隔離project必有可用免費額度。可規劃budget alert，但不是支出硬上限，本次不建立budget。
+
+目前唯一可請使用者執行的是第2節metadata核對；其餘建立、計費連結、API啟用、IAM及備份／還原全為待核准步驟。沒有資源已存在或已建立的宣稱。
