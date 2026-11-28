@@ -152,3 +152,15 @@ project本身不代表固定月費，Firestore、GCS實際儲存、export讀、i
 建立成功不等於後續所有API已可讀；暫時的IAM／API傳播、驗證身分／quota及其他權限原因都待查證。此403未附Google ErrorInfo，不能直接斷定缺Owner、要求重新建立或自動加角色。
 
 下一步僅對隔離Firestore(default)及已建立桶做GET metadata，沿用已核對的homebasedb作quota project，回傳過濾後error message／reason及安全metadata。不要重跑建立、刪除資源、改billing、授IAM或以正式專案作import替代。若確實需權限差異，取得明確錯誤及核准後再作最小調整。
+
+## 8. 資源metadata核對成功，準備PITR計畫
+
+使用者回傳兩個GET均HTTP200：[資源核對證據](evidence/production-readonly-2026-11-29/backup-resources-verified.json)。隔離Firestore確為Native／asia-east1；桶屬homebasedb編號476832900272、ASIA-EAST1，uniformBucketLevelAccess=true，publicAccessPrevention=enforced。先前403此次未再出現，不加IAM；不能僅憑成功就認定先前根因一定是quota或傳播。
+
+uniform access的lockedTime不是物件備份retention lock，本次沒有設定retention lock或自動刪除。這份metadata未查詢隔離文件，故不能單憑它宣稱已實測空庫或還原成功。
+
+新增 `scripts/plan-firestore-backup.py`，只檢查本機gcloud help與GET來源database metadata，以--billing-project=homebasedb明確指定quota。無export/import/deploy執行路徑，無Token或玩家內容輸出。選擇UTC現在減5分鐘、向下取整完整分鐘，並核對PITR已啟用、earliestVersionTime、可選latestRecoveryTime；不符則停止，不退回一般非時間點export。
+
+計畫包含固定來源homebasedb/default、指定私人桶唯一prefix、UTC及台灣snapshot時間、完整資料庫匯出命令與費用／覆蓋範圍。只列出備份命令，不執行；snapshot以後的遊玩成果不在此次備份，不能拿來整批覆蓋正式庫。輸出資料夾0700、plan.json0600且拒絕覆寫。
+
+7項Python離線測試及Node包覆測試通過；雲端planner尚待使用者執行。回傳具體plan後再核准單次正式export，export SUCCESSFUL與metadata確認後另行核准import。資源已就緒不等於備份／還原已完成，B1部署仍待前置證據。

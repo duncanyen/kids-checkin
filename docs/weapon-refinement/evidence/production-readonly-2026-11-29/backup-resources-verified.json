@@ -1,0 +1,25 @@
+{
+  "source": "user-returned authenticated GET metadata",
+  "dateTaipei": "2026-11-29",
+  "quotaProject": "homebasedb",
+  "restoreDatabase": {
+    "httpStatus": 200,
+    "name": "projects/gugu-rf-restore-476832900272/databases/(default)",
+    "locationId": "asia-east1",
+    "type": "FIRESTORE_NATIVE"
+  },
+  "backupBucket": {
+    "httpStatus": 200,
+    "name": "homebasedb-refinement-backup-476832900272",
+    "projectNumber": "476832900272",
+    "location": "ASIA-EAST1",
+    "uniformBucketLevelAccess": true,
+    "publicAccessPrevention": "enforced"
+  },
+  "permissionFailureObservedInThisCheck": false,
+  "rootCauseOfPrevious403": "not established; metadata succeeded with explicit quota project",
+  "iamChangedByAssistant": false,
+  "exportExecuted": false,
+  "importExecuted": false,
+  "deploymentExecuted": false
+}

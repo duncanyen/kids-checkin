@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者回傳隔離Firestore及私人備份桶metadata均HTTP200；台灣區、Native、桶屬正式project且uniform access／禁止公開均符合。先前403本輪未再出現，未改IAM。下一步只產生PITR匯出計畫，正式export／import／部署尚未執行；見[資源核對](backup-resource-creation-plan.md#8-資源metadata核對成功準備pitr計畫)。
+
 > 資源建立最新：使用者已建隔離專案300594870235及台灣Firestore、已連結計費；桶建立命令返回，metadata未完成核對。隔離Firestore後續describe為403，先唯讀診斷，不重建或改IAM；備份／匯入／部署尚未開始。詳見[部分結果](backup-resource-creation-plan.md#7-使用者實際建立結果部分驗證待完成)。
 
 > 使用者已確認備份桶及隔離專案尚未建立；[資源建立方案](backup-resource-creation-plan.md)已準備，先核對來源parent／billing metadata。資源名稱只是提案，未建立、未連結計費、未備份或部署。
