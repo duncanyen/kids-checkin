@@ -108,3 +108,37 @@ gcloud storage buckets describe "$NEXUS_BACKUP_BUCKET" --format=json
 project本身不代表固定月費，Firestore、GCS實際儲存、export讀、import寫、驗證讀、soft-delete／版本與資料傳輸會計費。資料量未取得，不虛構金額；不得保證新的隔離project必有可用免費額度。可規劃budget alert，但不是支出硬上限，本次不建立budget。
 
 目前唯一可請使用者執行的是第2節metadata核對；其餘建立、計費連結、API啟用、IAM及備份／還原全為待核准步驟。沒有資源已存在或已建立的宣稱。
+
+## 6. 來源計費／parent已核對：無parent版具體命令
+
+使用者回傳homebasedb／476832900272且billingEnabled=true，存在billingAccountName；本次輸出沒有parent欄位。過濾紀錄見[evidence](evidence/production-readonly-2026-11-29/backup-prerequisites-redacted.json)。計費帳戶ID不提交Git。先前「尚未查證billing」為歷史，本節取代。
+
+以下提案沿用來源現有billing，projects create不帶folder／organization。沒有parent欄位不保證執行人有建專案權限，也不允許繞過組織政策；遭拒就停止。**尚未取得資源建立授權，未執行**；核准範圍需包含建立隔離project、計費連結、隔離Firestore API／空庫、正式project下私人備份桶。不包含正式export、import、IAM變更或Functions部署。
+
+```bash
+(
+  set -euo pipefail
+  NEXUS_RESTORE_PROJECT=gugu-rf-restore-476832900272
+  NEXUS_BACKUP_BUCKET=gs://homebasedb-refinement-backup-476832900272
+  test "$(gcloud billing projects describe homebasedb --format='value(billingEnabled)')" = True
+  NEXUS_BILLING_NAME="$(gcloud billing projects describe homebasedb --format='value(billingAccountName)')"
+  NEXUS_BILLING_ACCOUNT="${NEXUS_BILLING_NAME#billingAccounts/}"
+  test -n "$NEXUS_BILLING_ACCOUNT"
+
+  gcloud projects create "$NEXUS_RESTORE_PROJECT" --name='Gugu refinement restore'
+  gcloud billing projects link "$NEXUS_RESTORE_PROJECT"     --billing-account="$NEXUS_BILLING_ACCOUNT"
+  gcloud services enable firestore.googleapis.com --project="$NEXUS_RESTORE_PROJECT"
+  gcloud firestore databases create --project="$NEXUS_RESTORE_PROJECT"     --database='(default)' --location=asia-east1 --type=firestore-native
+
+  gcloud storage buckets create "$NEXUS_BACKUP_BUCKET"     --project=homebasedb --location=asia-east1     --uniform-bucket-level-access --public-access-prevention
+
+  gcloud projects describe "$NEXUS_RESTORE_PROJECT"     --format='json(projectId,projectNumber,parent)'
+  gcloud billing projects describe "$NEXUS_RESTORE_PROJECT"     --format='json(projectId,billingEnabled)'
+  gcloud firestore databases describe --project="$NEXUS_RESTORE_PROJECT"     --database='(default)' --format='json(name,locationId,type)'
+  gcloud storage buckets describe "$NEXUS_BACKUP_BUCKET" --format=json
+)
+```
+
+建立命令不是冪等續跑器；若有步驟失敗，不要整段重跑、不刪除已建立資源。先回報最後成功與失敗的步驟，核對部分完成狀態。名稱被占用時不要改用同名未知資源；重新選名並審閱。gcloud value布林值預期True，若CLI版本輸出不同導致檢查停止，先核對實際metadata，不跳過billing核對。
+
+下一步只核對資源metadata，不開始備份。成功後再確認服務代理／必要跨專案讀取權，正式PITR export與隔離import仍分別需要授權。任何建立費用與存放費均依實際服務計費，不宣稱免費。上述範本只經本機bash -n，不宣稱雲端已驗證。

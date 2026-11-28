@@ -1,0 +1,12 @@
+{
+  "source": "user returned gcloud project/billing describe",
+  "dateTaipei": "2026-11-29",
+  "projectId": "homebasedb",
+  "projectNumber": "476832900272",
+  "parentFieldReturned": false,
+  "billingEnabled": true,
+  "billingAccountNamePresent": true,
+  "billingAccountId": "REDACTED_NOT_COMMITTED",
+  "resourcesCreatedByAssistant": false,
+  "authorizationScope": "resource creation commands preparation only"
+}
