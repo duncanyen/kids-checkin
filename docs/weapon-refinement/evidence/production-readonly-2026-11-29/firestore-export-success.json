@@ -1,0 +1,22 @@
+{
+  "evidenceSource": "user-returned gcloud firestore operations describe JSON",
+  "sourceProject": "homebasedb",
+  "database": "(default)",
+  "name": "projects/homebasedb/databases/(default)/operations/ASA0MjcxYjdhYzBjZjYtY2U3OS1mODA0LTY4MDYtNjdiZTlhM2UkGnNlbmlsZXBpcAkKMxI",
+  "done": true,
+  "operationState": "SUCCESSFUL",
+  "errorPresent": false,
+  "snapshotTime": "2026-11-28T22:41:00Z",
+  "startTime": "2026-11-28T22:47:34.185883Z",
+  "endTime": "2026-11-28T22:48:22.374660Z",
+  "outputUriPrefix": "gs://homebasedb-refinement-backup-476832900272/refinement-release-20261128T224608Z-8a63b5d8/firestore",
+  "completedDocuments": 143239,
+  "completedBytes": 124156899,
+  "estimatedDocuments": 123191,
+  "estimatedBytes": 97428474,
+  "metadataObjectExistenceVerified": false,
+  "restoreImportExecuted": false,
+  "restoredAssetValidationPassed": false,
+  "functionsDeployed": false,
+  "authorizationNote": "user executed reviewed single export; no authorization inferred for import, IAM changes, migration or deployment"
+}

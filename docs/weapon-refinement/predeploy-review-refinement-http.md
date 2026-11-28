@@ -1,5 +1,7 @@
 # 更新部署前審查：新精煉與營運 API 真實驗收完成
 
+> 最新：使用者回傳單次正式Firestore PITR export已SUCCESSFUL，143,239文件／124,156,899 bytes。尚未確認metadata物件／隔離import與資產驗證，不等於全平台備份或部署GO。詳見[匯出成功紀錄](closed-compat-release-plan.md#7-使用者回傳正式pitr匯出成功)。
+
 > 已準備[關閉功能相容發布包](closed-compat-release-plan.md)：固定363621c、B1四個callable雙區、備份／隔離還原與關閉狀態部署命令。176來源檔與既有測試proof相符，尚未執行正式備份／還原／部署；B2觀測器、B3 Hosting及玩家開放另行核准。
 
 > 最新（2026-11-29）：使用者已執行審閱後的三個索引新增，回傳全部READY，索引前置條件通過。先前未建立／MISSING為歷史；整體發布仍NO_GO，未授權部署、參數初始化或移轉。詳見[完成紀錄](production-readonly-results.md#正式索引建立完成使用者回傳三項ready)。

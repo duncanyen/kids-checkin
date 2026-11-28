@@ -180,3 +180,11 @@ firebase deploy --project homebasedb --config game-admin/firebase.json \
 ## 本次準備驗證
 
 離線checker核對固定候選176檔及六個關閉開關成功；6項新安全檢查及Node包覆測試通過；本文件4段bash命令通過bash -n語法檢查。這些檢查不驗證gcloud線上旗標、IAM、匯出還原、Cloud Build或正式服務交易；雲端作業尚未執行。
+
+## 7. 使用者回傳正式PITR匯出成功
+
+正式export已由使用者執行並回報done=true、operationState=SUCCESSFUL、無error，outputUriPrefix與審閱計畫相同；[過濾證據](evidence/production-readonly-2026-11-29/firestore-export-success.json)。snapshot為UTC2026-11-28 22:41:00／台灣2026-11-29 06:41:00，開始06:47:34、結束06:48:22（台灣），約48.19秒。
+
+完成143,239文件、124,156,899 bytes（124.2MB十進位），高於初始估算123,191／97,428,474；採completedWork，不以估計冒充完成。這是Firestore snapshot匯出完成，不是最新時間點、整平台備份、可還原演練或上線通過；匯出後的正式遊玩成果保留原庫，不以備份覆蓋。
+
+下一步只讀檢查overall_export_metadata物件是否存在，以及隔離project 300594870235的Firestore服務代理（預期service-300594870235@gcp-sa-firestore.iam.gserviceaccount.com）是否存在及disabled狀態。不要因帳號查不到直接建私鑰或加Owner；確認實際服務身分後，列出最小跨專案桶讀取binding與空庫驗證供另行授權。隔離import／IAM／資產驗證仍未執行；Auth／RTDB／Storage封存也未因本次Firestore成功而標完成。B1相容部署繼續等待還原驗證與授權。
