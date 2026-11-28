@@ -52,6 +52,20 @@ class Tests(unittest.TestCase):
     def test_index_permission_failure_never_becomes_missing_or_ready(self):
         with tempfile.TemporaryDirectory() as t:
             r=M.Inventory(FakeClient(lambda u:(403,{'error':{'status':'PERMISSION_DENIED'}})),Path(t)).indexes();self.assertTrue(all(x['status']=='UNKNOWN' for x in r['composite']));self.assertTrue(all(x['status']=='UNVERIFIED' for x in r['collectionGroupFields']))
+    def test_indexes_use_concrete_groups_and_preserve_independent_status(self):
+        def reply(url):
+            if '/ops_refinement_records/indexes' in url:return 200,{}
+            return 403,{'error':{'status':'PERMISSION_DENIED'}}
+        with tempfile.TemporaryDirectory() as t:
+            client=FakeClient(reply);r=M.Inventory(client,Path(t)).indexes()
+            self.assertEqual([x['status'] for x in r['composite']],['MISSING','UNKNOWN'])
+            self.assertFalse(any('/-/indexes' in x['url'] for x in client.requests))
+            self.assertFalse(M.allowed_url('https://firestore.googleapis.com/v1/projects/homebasedb/databases/(default)/collectionGroups/-/indexes'))
+    def test_rtdb_uses_project_number_and_keeps_permission_errors(self):
+        with tempfile.TemporaryDirectory() as t:
+            client=FakeClient(lambda u:(403,{'error':{'status':'PERMISSION_DENIED'}}));inv=M.Inventory(client,Path(t));r=inv.database()
+            self.assertIn('/projects/476832900272/',client.requests[0]['url'])
+            self.assertFalse(r['complete']);self.assertEqual(inv.errors[0]['httpStatus'],403)
     def test_missing_auth_writes_blocked_report_without_requests(self):
         with tempfile.TemporaryDirectory() as t,patch.object(M,'access_token',side_effect=RuntimeError('GCLOUD_AUTH_UNAVAILABLE')),contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(M.main(['--output',t]),2);r=json.loads((Path(t)/'summary.json').read_text());self.assertEqual(r['status'],'BLOCKED');self.assertEqual(r['requests'],[]);self.assertFalse(r['productionWrites']);self.assertEqual(r['playerDocumentReads'],0)

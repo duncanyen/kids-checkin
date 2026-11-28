@@ -42,8 +42,8 @@ def allowed_url(url):
       'cloudfunctions.googleapis.com':r'/v2/projects/homebasedb/locations/(?:asia-east1|asia-southeast1)/functions',
       'firebaserules.googleapis.com':r'/v1/projects/'+project+r'/(?:releases|rulesets/[A-Za-z0-9_-]+)',
       'firebasehosting.googleapis.com':r'/v1beta1/projects/homebasedb/sites',
-      'firebasedatabase.googleapis.com':r'/v1beta/projects/homebasedb/locations/-/instances',
-      'firestore.googleapis.com':r'/v1/projects/homebasedb/databases/\(default\)(?:/collectionGroups/-/indexes|/collectionGroups/(?:boxes|users)/fields/(?:openedAt|farm\.stolenEggs20261123|farm\.monsterKills20261123)|/documents/(?:ops_identity_state/global|ops_refinement_release/current|ops_game_config/(?:refinement|refinement-reset|refinement-stones)|ops_refinement_(?:versions|reset_versions|stone_versions)/[A-Za-z0-9_-]{1,80}))?'
+      'firebasedatabase.googleapis.com':r'/v1beta/projects/476832900272/locations/-/instances',
+      'firestore.googleapis.com':r'/v1/projects/homebasedb/databases/\(default\)(?:/collectionGroups/(?:ops_refinement_records|ops_refinement_farm_snapshots)/indexes|/collectionGroups/(?:boxes|users)/fields/(?:openedAt|farm\.stolenEggs20261123|farm\.monsterKills20261123)|/documents/(?:ops_identity_state/global|ops_refinement_release/current|ops_game_config/(?:refinement|refinement-reset|refinement-stones)|ops_refinement_(?:versions|reset_versions|stone_versions)/[A-Za-z0-9_-]{1,80}))?'
     }
     if u.hostname in ('homebasedb-default-rtdb.asia-southeast1.firebasedatabase.app','homebasedb-default-rtdb.firebaseio.com','homebasedb.firebaseio.com'):
         valid = p == '/.settings/rules.json'
@@ -113,15 +113,17 @@ class Inventory:
         return {region:{'complete':v['complete'],'count':len(v['functions']),'missingExistingCallables':sorted(set(CALLABLES)-{x['name'].split('/')[-1] for x in v['functions']}) if v['complete'] else None,'notActive':[x['name'].split('/')[-1] for x in v['functions'] if x['state']!='ACTIVE'],'parameters':{x['name'].split('/')[-1]:x['parameters'] for x in v['functions'] if x['name'].split('/')[-1] in CALLABLES}} for region,v in by_region.items()}
     def indexes(self):
         parent='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/collectionGroups/'
-        rows,complete=self.pages('indexes',parent+'-/indexes?pageSize=100','indexes')
-        self.save('indexes.json',{'complete':complete,'indexes':rows})
-        checks=[]
+        rows=[]; completeness={}; checks=[]
         for expected in REQUIRED_INDEXES:
+            group=expected['collectionGroup']
+            group_rows,complete=self.pages('indexes:'+group,parent+group+'/indexes?pageSize=100','indexes')
+            rows.extend(group_rows);completeness[group]=complete
             def matches(row):
                 fields=[{k:v for k,v in x.items() if k in ('fieldPath','order','arrayConfig')} for x in row.get('fields',[]) if x.get('fieldPath')!='__name__']
                 return '/collectionGroups/'+expected['collectionGroup']+'/' in row.get('name','') and row.get('queryScope')==expected['queryScope'] and fields==expected['fields']
-            found=[x for x in rows if matches(x)]
+            found=[x for x in group_rows if matches(x)]
             checks.append({'collectionGroup':expected['collectionGroup'],'status':'READY' if any(x.get('state')=='READY' for x in found) else 'NOT_READY' if found else 'MISSING' if complete else 'UNKNOWN','states':[x.get('state') for x in found]})
+        self.save('indexes.json',{'complete':all(completeness.values()),'collectionGroups':completeness,'indexes':rows})
         fields=[]
         for group,field,order in [('boxes','openedAt','ASCENDING'),('users','farm.stolenEggs20261123','DESCENDING'),('users','farm.monsterKills20261123','DESCENDING')]:
             data=self.get('field-index:'+field,parent+group+'/fields/'+field,optional=True)
@@ -163,7 +165,7 @@ class Inventory:
             self.save('parameters-'+channel+'.json',safe)
         result['readStatuses']=self.doc_status;self.save('parameters.json',result);return result
     def database(self):
-        rows,complete=self.pages('database-instances','https://firebasedatabase.googleapis.com/v1beta/projects/'+PROJECT+'/locations/-/instances?pageSize=100','instances');result=[]
+        rows,complete=self.pages('database-instances','https://firebasedatabase.googleapis.com/v1beta/projects/'+PROJECT_NUMBER+'/locations/-/instances?pageSize=100','instances');result=[]
         for row in rows:
             item={k:row.get(k) for k in ('name','project','state','type','databaseUrl')};url=row.get('databaseUrl','').rstrip('/')+'/.settings/rules.json'
             if not allowed_url(url):item['rulesStatus']='UNSUPPORTED_TARGET';result.append(item);continue
