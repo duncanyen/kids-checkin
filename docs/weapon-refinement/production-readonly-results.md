@@ -1,4 +1,4 @@
-# 正式唯讀盤點第一輪結果
+# 正式唯讀盤點結果：盤點完成、發布仍 NO_GO
 
 日期：2026-11-29（台灣時間）。來源為使用者Cloud Shell回傳，採集時間05:49:49～05:49:58，工具commit `baacb8c`。證據見[回傳摘要片段](evidence/production-readonly-2026-11-29/user-returned-summary-excerpt.txt)。貼文末尾缺JSON結尾大括號，因此保留為txt片段，不補造完整原始JSON。本機沒有重新連線正式專案。
 
@@ -44,3 +44,26 @@
 確認索引400是pageSize=100不被此API接受，而非已確認的collectionGroup路徑錯誤。修正為pageSize=0。RTDB加入僅限該Management API的 `X-Goog-User-Project: homebasedb` 請求header；不修改ADC檔、gcloud設定、IAM或啟用API。這次SERVICE_DISABLED附帶明確缺quota project說明，不能單憑reason推論API尚未啟用。補header後如仍失敗，保留錯誤再定位，不擅自授權serviceusage.services.use。
 
 新增 `--metadata-gaps-only`：只補查索引及RTDB，0營運文件讀取，不重跑服務／已確認Rules。本機14項Python安全測試及Node包覆測試通過；正式API修正後結果尚待Cloud Shell回傳，仍NO_GO。後續下載固定commit單一Python檔即可，不必git fetch整個shallow歷史。
+
+## 最終補查：唯讀盤點範圍已完成
+
+採集時間2026-11-29 06:07:10～06:07:12（台灣），工具commit `9e3e278`。使用者回傳[完整補查摘要](evidence/production-readonly-2026-11-29/gaps-final-summary.json)，toolSha256與固定commit工具一致；7次GET、0營運文件／玩家文件讀取、0寫入，errors為空。這是Cloud Shell使用者回傳證據，本機未另外登入正式環境。
+
+本次索引／RTDB結果與前兩輪服務、Firestore／Storage Rules及參數證據合併後，完成本次明確限定的正式唯讀盤點。各輪採集時間不同，不宣稱為單一原子時間點、完整IAM稽核或候選artifact已正式部署。
+
+| 項目 | 最終證據 | 後續 |
+|---|---|---|
+| 精煉交易複合索引 | ops_refinement_records MISSING | 待另行授權建立並等待READY |
+| 農場統計快照複合索引 | ops_refinement_farm_snapshots MISSING | 同上 |
+| 寶箱統計補算單欄位索引 | boxes.openedAt CG ASC MISSING | 建立時須保留正式既有其他索引，不能直接整份覆蓋 |
+| 兩個20261123週榜索引 | READY | 本次無異動 |
+| RTDB | homebasedb-default-rtdb，ACTIVE，asia-southeast1 | 現有RTDB仍在新加坡，不能稱所有資料庫都在台灣；本次不遷移 |
+| RTDB Rules | canonical hash fab4967858646cb3a48dee72e4c88490305d4ff72cbe37d302b1b337e3461de2，與候選JSON一致 | 無須為本輪差異重部署Rules |
+
+先前400／403的盤點連線阻擋已解除。READ_ONLY_METADATA_COLLECTED只代表已取得證據，不代表缺少的索引已建立。先前未查證／尚待修正結果段落保留為歷史紀錄，以本節為最新。
+
+### 正式發布狀態與建議順序
+
+**NO_GO**：3個索引未建立，精煉發布控制及三種參數pointer仍未初始化（05:59正式讀取證據）；相容artifact部署／權限、正式備份與隔離還原、專用測試scope、移轉及資產對帳仍須依release-plan逐項完成。不可因讀取API成功直接開放玩家或宣稱功能已上線。
+
+下一個最小正式變更建議為「只新增上述3個索引、保留既有索引、等待READY後唯讀複查」，提交具體命令／差異供核准後執行。此為索引配置寫入，超出目前唯讀授權，本輪沒有執行。後續仍分開安排相容版本部署、參數關閉狀態初始化、備份還原／移轉與白名單驗收，不同時全服開放。實機DEFERRED_BY_USER維持原狀，不補為PASS。

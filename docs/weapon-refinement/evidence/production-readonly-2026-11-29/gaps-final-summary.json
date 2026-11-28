@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "toolSha256": "cc3fafe88ebebe7b4839181e50ff18a665dbec6f343d0d83da12d912a417d39c",
+  "project": "homebasedb",
+  "expectedProjectNumber": "476832900272",
+  "mode": "READ_ONLY",
+  "collectedAt": "2026-11-29T06:07:10.256622+08:00",
+  "productionWrites": false,
+  "playerDocumentReads": 0,
+  "releaseApproval": false,
+  "scope": "INDEXES_AND_RTDB_ONLY",
+  "sections": {
+    "indexes": {
+      "composite": [
+        {
+          "collectionGroup": "ops_refinement_records",
+          "status": "MISSING",
+          "states": []
+        },
+        {
+          "collectionGroup": "ops_refinement_farm_snapshots",
+          "status": "MISSING",
+          "states": []
+        }
+      ],
+      "collectionGroupFields": [
+        {
+          "collectionGroup": "boxes",
+          "fieldPath": "openedAt",
+          "status": "MISSING",
+          "states": []
+        },
+        {
+          "collectionGroup": "users",
+          "fieldPath": "farm.stolenEggs20261123",
+          "status": "READY",
+          "states": [
+            "READY"
+          ]
+        },
+        {
+          "collectionGroup": "users",
+          "fieldPath": "farm.monsterKills20261123",
+          "status": "READY",
+          "states": [
+            "READY"
+          ]
+        }
+      ]
+    },
+    "database": {
+      "complete": true,
+      "instances": [
+        {
+          "name": "projects/476832900272/locations/asia-southeast1/instances/homebasedb-default-rtdb",
+          "project": "projects/476832900272",
+          "state": "ACTIVE",
+          "type": "DEFAULT_DATABASE",
+          "databaseUrl": "https://homebasedb-default-rtdb.asia-southeast1.firebasedatabase.app",
+          "rulesCanonicalSha256": "fab4967858646cb3a48dee72e4c88490305d4ff72cbe37d302b1b337e3461de2",
+          "exactCandidateJsonMatch": true
+        }
+      ]
+    }
+  },
+  "findings": [
+    "索引未確認READY：ops_refinement_records/composite",
+    "索引未確認READY：ops_refinement_farm_snapshots/composite",
+    "索引未確認READY：boxes/openedAt"
+  ],
+  "errors": [],
+  "status": "READ_ONLY_METADATA_COLLECTED",
+  "completedAt": "2026-11-29T06:07:12.845223+08:00",
+  "requests": [
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:10.830980+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_records/indexes"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:11.119024+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_farm_snapshots/indexes"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:11.407564+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/boxes/fields/openedAt"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:11.459082+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/users/fields/farm.stolenEggs20261123"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:11.494847+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/users/fields/farm.monsterKills20261123"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:11.540990+00:00",
+      "host": "firebasedatabase.googleapis.com",
+      "path": "/v1beta/projects/476832900272/locations/-/instances"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T22:07:12.704449+00:00",
+      "host": "homebasedb-default-rtdb.asia-southeast1.firebasedatabase.app",
+      "path": "/.settings/rules.json"
+    }
+  ],
+  "configurationDocumentReads": 0
+}
