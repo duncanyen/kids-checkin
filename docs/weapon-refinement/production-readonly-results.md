@@ -36,3 +36,11 @@
 兩個明確collectionGroup索引查詢依然各400 INVALID_ARGUMENT，RTDB改project number後仍403 PERMISSION_DENIED。前輪「修正」只是候選調整，未解決正式錯誤；不能宣稱查詢方式是已確認唯一根因，不能把UNKNOWN補為MISSING。
 
 其他證據與第一輪一致。整體仍INCOMPLETE_METADATA／NO_GO。先前工具過度縮減錯誤內容，只保留status，無法定位400原因或403的權限／服務原因。下一步僅針對這3個失敗metadata GET取回有長度限制、移除Token及email的錯誤message與ErrorInfo reason，保留成功時索引定義。不重跑營運文件、不讀取玩家、不啟用API／變更IAM、不再要求下載116MiB。正式真實原因需以補查回應為準。
+
+## 錯誤說明補查：已定位請求缺口
+
+使用者提供三項API錯誤message：兩個Firestore索引均為 `Invalid page size. Only 0 is supported.`；RTDB為使用local ADC卻未指定quota project，附帶reason SERVICE_DISABLED。
+
+確認索引400是pageSize=100不被此API接受，而非已確認的collectionGroup路徑錯誤。修正為pageSize=0。RTDB加入僅限該Management API的 `X-Goog-User-Project: homebasedb` 請求header；不修改ADC檔、gcloud設定、IAM或啟用API。這次SERVICE_DISABLED附帶明確缺quota project說明，不能單憑reason推論API尚未啟用。補header後如仍失敗，保留錯誤再定位，不擅自授權serviceusage.services.use。
+
+新增 `--metadata-gaps-only`：只補查索引及RTDB，0營運文件讀取，不重跑服務／已確認Rules。本機14項Python安全測試及Node包覆測試通過；正式API修正後結果尚待Cloud Shell回傳，仍NO_GO。後續下載固定commit單一Python檔即可，不必git fetch整個shallow歷史。

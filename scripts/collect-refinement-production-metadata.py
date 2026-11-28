@@ -58,7 +58,9 @@ class Client:
     def get(self,url):
         if not allowed_url(url): raise ValueError('Refusing non-inventory URL')
         self.requests.append({'method':'GET','observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'host':urllib.parse.urlsplit(url).hostname,'path':urllib.parse.urlsplit(url).path})
-        request=urllib.request.Request(url,headers={'Authorization':'Bearer '+self._token,'Accept':'application/json'},method='GET')
+        headers={'Authorization':'Bearer '+self._token,'Accept':'application/json'}
+        if urllib.parse.urlsplit(url).hostname=='firebasedatabase.googleapis.com':headers['X-Goog-User-Project']=PROJECT
+        request=urllib.request.Request(url,headers=headers,method='GET')
         try:
             with self.opener.open(request,timeout=30) as response:
                 raw=response.read(MAX_RESPONSE+1)
@@ -116,7 +118,7 @@ class Inventory:
         rows=[]; completeness={}; checks=[]
         for expected in REQUIRED_INDEXES:
             group=expected['collectionGroup']
-            group_rows,complete=self.pages('indexes:'+group,parent+group+'/indexes?pageSize=100','indexes')
+            group_rows,complete=self.pages('indexes:'+group,parent+group+'/indexes?pageSize=0','indexes')
             rows.extend(group_rows);completeness[group]=complete
             def matches(row):
                 fields=[{k:v for k,v in x.items() if k in ('fieldPath','order','arrayConfig')} for x in row.get('fields',[]) if x.get('fieldPath')!='__name__']
@@ -223,13 +225,17 @@ def access_token():
     return token
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',required=True);args=parser.parse_args(argv)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',required=True);parser.add_argument('--metadata-gaps-only',action='store_true',help='Only inspect indexes and RTDB; no configuration document reads');args=parser.parse_args(argv)
     output=Path(args.output).expanduser().resolve();output.mkdir(parents=True,exist_ok=True,mode=0o700)
     if any(output.iterdir()):raise RuntimeError('Output must be an empty directory; previous evidence is preserved')
     output.chmod(0o700);client=None;inventory=None
     report={'schema':1,'toolSha256':sha(Path(__file__).read_bytes()),'project':PROJECT,'expectedProjectNumber':PROJECT_NUMBER,'mode':'READ_ONLY','collectedAt':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),'productionWrites':False,'playerDocumentReads':0,'releaseApproval':False}
     try:
-        client=Client(access_token());inventory=Inventory(client,output);report['sections']=inventory.run();report['findings']=findings(report['sections']);report['errors']=inventory.errors;report['status']='READ_ONLY_METADATA_COLLECTED' if not inventory.errors else 'INCOMPLETE_METADATA'
+        client=Client(access_token());inventory=Inventory(client,output)
+        if args.metadata_gaps_only:
+            report['scope']='INDEXES_AND_RTDB_ONLY';report['sections']={'indexes':inventory.indexes(),'database':inventory.database()};report['findings']=[x for x in findings(report['sections']) if x.startswith(('索引','RTDB'))]
+        else:report['sections']=inventory.run();report['findings']=findings(report['sections'])
+        report['errors']=inventory.errors;report['status']='READ_ONLY_METADATA_COLLECTED' if not inventory.errors else 'INCOMPLETE_METADATA'
     except Exception as e:report['status']='BLOCKED';report['error']=str(e) if isinstance(e,(RuntimeError,ValueError)) else 'Inventory unavailable; no credentials were printed'
     report['completedAt']=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat();report['requests']=[] if client is None else client.requests;report['configurationDocumentReads']=0 if inventory is None else inventory.config_reads
     path=output/'summary.json';path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');path.chmod(0o600)

@@ -56,3 +56,7 @@ python3 "$NEXUS_META_DIR/collect.py" --output "$NEXUS_META_DIR/report"
 10個 Python 離線安全測試通過，由1項 Node 測試包覆；整體Node單元測試726/726通過。覆蓋只讀路徑、GET、拒絕轉址、秘密值過濾、錯誤參數、權限未知、分頁不完整與無登入不能聲稱完成。本機 BLOCKED 原始報告及測試日誌存於 `evidence/production-readonly-preparation-2026-11-29/`。
 
 目前只能標「唯讀盤點已授權、工具就緒，待取得正式結果」。不將本機 fixture 或候選檔更新為正式證據；整體發布仍 NO_GO。
+
+## 缺口補查模式
+
+`python3 collect.py --output NEW_EMPTY_DIR --metadata-gaps-only` 僅讀索引、RTDB metadata及既有實例Rules，不讀取5個營運文件。索引pageSize固定0；RTDB Management請求以X-Goog-User-Project指定homebasedb作為quota project，不更改本機ADC／雲端權限。此模式不重新證明Functions、Firestore／Storage Rules或參數，需併讀先前完整盤點證據；回傳成功也不等於發布GO。

@@ -30,6 +30,23 @@ class Tests(unittest.TestCase):
         self.assertEqual(c.get('https://cloudresourcemanager.googleapis.com/v3/projects/homebasedb')[0],200)
         self.assertEqual(opener.method,'GET');self.assertNotIn('fixture-token',json.dumps(c.requests))
         self.assertIsNone(M.NoRedirect().redirect_request(None,None,302,'',None,'https://other.example'))
+    def test_quota_project_header_only_applies_to_rtdb_management(self):
+        class Response(io.BytesIO):status=200
+        class Opener:
+            def open(self,req,timeout):self.request=req;return Response(b'{}')
+        c=M.Client('fixture-token');c.opener=Opener()
+        c.get('https://firebasedatabase.googleapis.com/v1beta/projects/476832900272/locations/-/instances')
+        self.assertEqual(c.opener.request.get_header('X-goog-user-project'),'homebasedb')
+        c.get('https://firestore.googleapis.com/v1/projects/homebasedb/databases/(default)')
+        self.assertIsNone(c.opener.request.get_header('X-goog-user-project'))
+    def test_gaps_only_performs_no_configuration_document_reads(self):
+        class Client(FakeClient):
+            def __init__(self,token):super().__init__(lambda u:(200,{}))
+        with tempfile.TemporaryDirectory() as t,patch.object(M,'access_token',return_value='fixture-token'),patch.object(M,'Client',Client),contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(M.main(['--output',t,'--metadata-gaps-only']),0)
+            r=json.loads((Path(t)/'summary.json').read_text())
+            self.assertEqual(r['configurationDocumentReads'],0);self.assertEqual(set(r['sections']),{'indexes','database'})
+            self.assertTrue(all('/documents/' not in x['url'] for x in r['requests']))
     def test_function_parameters_drop_secret_values(self):
         raw={'functions':[{'name':'projects/homebasedb/locations/asia-east1/functions/gameOpsAdmin','state':'ACTIVE','serviceConfig':{'environmentVariables':{'SECRET_KEY':'sensitive-value','NEXUS_PRIVATE_IDENTITY_ENABLED':'true','NEXUS_FARM_BACKEND_ENABLED':'false','NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED':'not-boolean-secret'}}}]}
         with tempfile.TemporaryDirectory() as t:
@@ -60,6 +77,7 @@ class Tests(unittest.TestCase):
             client=FakeClient(reply);r=M.Inventory(client,Path(t)).indexes()
             self.assertEqual([x['status'] for x in r['composite']],['MISSING','UNKNOWN'])
             self.assertFalse(any('/-/indexes' in x['url'] for x in client.requests))
+            self.assertTrue(all('pageSize=0' in x['url'] for x in client.requests if '/indexes' in x['url']))
             self.assertFalse(M.allowed_url('https://firestore.googleapis.com/v1/projects/homebasedb/databases/(default)/collectionGroups/-/indexes'))
     def test_rtdb_uses_project_number_and_keeps_permission_errors(self):
         with tempfile.TemporaryDirectory() as t:
