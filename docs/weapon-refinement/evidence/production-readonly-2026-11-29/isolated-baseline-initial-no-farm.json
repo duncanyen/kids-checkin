@@ -1,0 +1,23 @@
+{
+  "evidenceSource": "user-returned first isolated baseline audit",
+  "project": "gugu-rf-restore-476832900272",
+  "userDocumentsReturned": 45,
+  "farmScopesChecked": 0,
+  "legacyFarms": 0,
+  "v2Farms": 0,
+  "refinementCollectionCounts": {
+    "ops_weapon_owners": 0,
+    "ops_refinement_transactions": 0,
+    "ops_refinement_wallet": 0
+  },
+  "errorCount": 0,
+  "gaps": [
+    "NO_FARM_OBSERVED"
+  ],
+  "status": "REVIEW_REQUIRED",
+  "apiRequests": 5,
+  "writes": false,
+  "productionDocumentReads": 0,
+  "releaseApproval": false,
+  "interpretation": "first audit skipped Firestore resource names due to HTTP-URL prefix bug; not evidence of missing farm assets; corrected audit result pending"
+}

@@ -3,7 +3,7 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 root=Path(__file__).resolve().parents[1];spec=importlib.util.spec_from_file_location('audit',root/'scripts/audit-restored-farm-baseline.py');M=importlib.util.module_from_spec(spec);spec.loader.exec_module(M)
 class Fake:
-    def __init__(self):self.rows=[{'document':{'name':M.BASE+'/documents/groups/group/users/account','fields':{'farm':{'mapValue':{'fields':{'coins':{'integerValue':'42'}}}}}}}];self.counts={};self.calls=0
+    def __init__(self):self.rows=[{'document':{'name':M.RESOURCE+'/documents/groups/group/users/account','fields':{'farm':{'mapValue':{'fields':{'coins':{'integerValue':'42'}}}}}}}];self.counts={};self.calls=0
     def request(self,method,url,body=None):
         self.calls+=1
         if method=='GET':return {'name':'projects/'+M.PROJECT+'/databases/(default)','locationId':'asia-east1','type':'FIRESTORE_NATIVE'}
@@ -25,6 +25,25 @@ class Tests(unittest.TestCase):
         c=Fake();c.rows=c.rows*501;r=M.collect(c);self.assertIn('USER_QUERY_CAP_REACHED',r['gaps'])
     def test_no_farms_not_pass_and_no_raw_identifiers_in_report(self):
         c=Fake();c.rows=[];self.assertEqual(M.collect(c)['status'],'REVIEW_REQUIRED');self.assertNotIn('groups/group/users/account',str(M.collect(Fake())))
+    def test_shapes_diagnostic_masks_ids_and_values(self):
+        r=M.diagnose_shapes(Fake());self.assertEqual(r['status'],'DIAGNOSTIC_ONLY');self.assertFalse(r['releaseApproval'])
+        self.assertEqual(r['diagnostics']['relativePathShapes'],{'groups/*/users/*':1});self.assertEqual(r['diagnostics']['knownFarmFieldPresence'],{'coins':1})
+        self.assertNotIn('groups/group/users/account',str(r));self.assertNotIn('42',str(r))
+    def test_namespace_alias_is_diagnosed_not_silently_declared_pass(self):
+        c=Fake();c.rows[0]['document']['name']=c.rows[0]['document']['name'].replace(M.PROJECT,'300594870235')
+        r=M.diagnose_shapes(c);self.assertEqual(r['diagnostics']['documentNamespaceKinds'],{'RESTORE_PROJECT_NUMBER':1});self.assertEqual(r['status'],'DIAGNOSTIC_ONLY')
+    def test_absent_projection_is_visible_and_only_one_query(self):
+        c=Fake();c.rows[0]['document']['fields']={};r=M.diagnose_shapes(c)
+        self.assertEqual(c.calls,1);self.assertEqual(r['diagnostics']['projectedFarmRepresentation'],{'absent':1})
+    def test_resource_names_are_distinct_from_http_request_urls(self):
+        self.assertEqual(M.document_parts(M.RESOURCE+'/documents/groups/g/users/a'),['groups','g','users','a'])
+        with self.assertRaises(ValueError):M.document_parts(M.BASE+'/documents/groups/g/users/a')
+    def test_production_namespace_response_is_rejected(self):
+        c=Fake();c.rows[0]['document']['name']=c.rows[0]['document']['name'].replace(M.PROJECT,'homebasedb')
+        with self.assertRaises(ValueError):M.collect(c)
+    def test_numeric_restore_namespace_audits_real_farm(self):
+        c=Fake();c.rows[0]['document']['name']=c.rows[0]['document']['name'].replace(M.PROJECT,'300594870235')
+        r=M.collect(c);self.assertEqual(r['farmScopesChecked'],1);self.assertEqual(r['status'],'BASELINE_CHECKS_PASSED')
     def test_route_rejects_production_writes_and_unrelated_endpoints(self):
         c=object.__new__(M.Client)
         for method,url in [('GET','https://firestore.googleapis.com/v1/projects/homebasedb/databases/(default)'),('PATCH',M.BASE),('POST',M.BASE+'/documents:commit'),('GET','https://example.com')]:

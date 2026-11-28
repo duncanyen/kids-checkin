@@ -21,3 +21,15 @@
 BASELINE_CHECKS_PASSED只代表此範圍的隔離舊農場基準通過，不是全部資料庫hash、最新正式餘額、全服歷史收據或正式發布GO。若沒有觀察到farm／超限／格式錯誤／缺權限，保留REVIEW_REQUIRED／BLOCKED。檢查期間隔離庫不可有其他寫入；不同query不冒充原子全庫快照。
 
 本次8項Python測試及Node包覆通過，尚未在雲端跑本工具。下一步取得使用者回傳的summary後再更新備份還原／資產前置條件。後續B1部署、管理Hosting、統計觀測器、參數初始化、正式移轉／玩家啟用均未執行，也不因還原成功自動取得授權。
+
+## 首次雲端核對未通過：資源名稱解析錯誤已修復
+
+使用者回傳45筆users、0個farm、三個精煉集合count均0、NO_FARM_OBSERVED／REVIEW_REQUIRED。[首次結果](evidence/production-readonly-2026-11-29/isolated-baseline-initial-no-farm.json)。不能因errorCount=0或精煉集合為0就標資產對帳通過，也不能據此斷定資料遺失。
+
+檢查發現collect原本將HTTP URL `https://firestore.googleapis.com/v1/projects/...` 當成document.name前綴；Firestore回傳的是不含HTTP host的resource name `projects/.../databases/(default)/documents/...`。removeprefix沒有移除成功，導致路徑長度／groups判定不符而全部略過。原Fake fixture也錯用HTTP URL，遮蔽此缺陷；不是正式Firestore權限或匯入失敗。
+
+修正為分開RESOURCE與BASE，只接受固定隔離project ID或已確認的number 300594870235之resource prefix，其他project／HTTP document URL直接拒絕，不任意接受回傳namespace。fixture改為實際API的resource-name格式，新增同名HTTP URL拒絕、數字project alias、來源homebasedb namespace拒絕等測試。14項Python及Node包覆通過；沒有改正式程式／資料或放寬NO_FARM_OBSERVED。
+
+新版summary附去識別的projectionDiagnostics：namespace分類、集合路徑形狀（文件ID替換*，未知collection遮蔽）、farm投影類型與已知欄位存在數，不輸出餘額、ID／姓名或原始內容。--diagnose-shapes-only只做一次投影query並回DIAGNOSTIC_ONLY，不能當對帳PASS；一般模式仍做有界資產核對。重新跑前檢查不是查最新正式資產，仍只讀隔離庫。
+
+目前首次失敗證據保留；修正後的真實隔離audit尚待使用者重跑，發布仍NO_GO。不要重匯入或清庫來解決工具路徑解析問題。

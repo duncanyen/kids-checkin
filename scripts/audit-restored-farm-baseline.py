@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Bounded read-only baseline audit of one fixed isolated restore database, never production."""
-import argparse, hashlib, json, math, os, subprocess, urllib.error, urllib.request
+import argparse, collections, hashlib, json, math, os, subprocess, urllib.error, urllib.request
 from pathlib import Path
 PROJECT='gugu-rf-restore-476832900272'
-BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)'
+RESOURCE='projects/'+PROJECT+'/databases/(default)'
+BASE='https://firestore.googleapis.com/v1/'+RESOURCE
 WEAPONS=('mace','battleaxe','ironhammer','katana','shortbow','huntingbow','paladinbow')
 BOWS={'shortbow','huntingbow','paladinbow'}
 MAX_SAFE=9007199254740991
@@ -52,6 +53,35 @@ class Client:
                 return json.loads(raw)
         except urllib.error.HTTPError as e:raise ValueError('隔離唯讀API HTTP '+str(e.code)+'；未修改權限／資料') from None
 
+def projection_shapes(documents):
+    namespaces=collections.Counter();shapes=collections.Counter();types=collections.Counter();present=collections.Counter()
+    known_collections={'groups','users','members','profiles'}
+    known_fields={x.split('.',1)[1] for x in FIELDS}
+    for doc in documents:
+        name=doc.get('name','');prefix,sep,tail=name.partition('/documents/')
+        pid=prefix.split('/')[1] if prefix.startswith('projects/') else None
+        namespaces['RESTORE_PROJECT_ID' if pid==PROJECT else 'RESTORE_PROJECT_NUMBER' if pid=='300594870235' else 'OTHER_OR_MALFORMED']+=1
+        parts=tail.split('/') if sep else []
+        shape='/'.join('*' if i%2 else part if part in known_collections else 'OTHER_COLLECTION' for i,part in enumerate(parts)) if parts else 'MALFORMED'
+        shapes[shape]+=1
+        farm=doc.get('fields',{}).get('farm')
+        kind='absent' if farm is None else next((k for k in ('mapValue','stringValue','nullValue','arrayValue','integerValue','doubleValue','booleanValue') if k in farm),'other')
+        types[kind]+=1
+        if kind=='mapValue':
+            for field in farm['mapValue'].get('fields',{}):
+                if field in known_fields:present[field]+=1
+    return {'returnedDocuments':len(documents),'queryLimitReached':len(documents)>=501,'documentNamespaceKinds':dict(namespaces),'relativePathShapes':dict(shapes),'projectedFarmRepresentation':dict(types),'knownFarmFieldPresence':dict(present)}
+
+def diagnose_shapes(client):
+    rows=client.request('POST',BASE+'/documents:runQuery',{'structuredQuery':{'from':[{'collectionId':'users','allDescendants':True}],'select':{'fields':[{'fieldPath':x} for x in FIELDS]},'limit':501}})
+    if not isinstance(rows,list):raise ValueError('診斷回應不完整')
+    return {'schema':1,'status':'DIAGNOSTIC_ONLY','project':PROJECT,'productionDocumentReads':0,'writes':False,'releaseApproval':False,'diagnostics':projection_shapes([x['document'] for x in rows if 'document' in x]),'note':'path shapes and selected field types/counts only; no IDs, values or names; not an asset audit pass'}
+
+def document_parts(name):
+    for prefix in (RESOURCE+'/documents/',RESOURCE.replace(PROJECT,'300594870235')+'/documents/'):
+        if isinstance(name,str) and name.startswith(prefix):return name[len(prefix):].split('/')
+    raise ValueError('回傳文件namespace不符隔離專案，停止，不略過後宣稱通過')
+
 def collect(client):
     metadata=client.request('GET',BASE)
     if metadata.get('name')!='projects/'+PROJECT+'/databases/(default)' or metadata.get('locationId')!='asia-east1' or metadata.get('type')!='FIRESTORE_NATIVE':raise ValueError('隔離資料庫識別不符')
@@ -61,7 +91,7 @@ def collect(client):
     errors=[];gaps=[];farms=0;legacy=0;v2=0
     if len(documents)>500:gaps.append('USER_QUERY_CAP_REACHED')
     for doc in documents[:500]:
-        name=doc.get('name','');parts=name.removeprefix(BASE+'/documents/').split('/')
+        name=doc.get('name','');parts=document_parts(name)
         if len(parts)!=4 or parts[0]!='groups' or parts[2]!='users':continue
         fields={k:decode(v) for k,v in doc.get('fields',{}).items()};farm=fields.get('farm')
         if not isinstance(farm,dict) or not farm:continue
@@ -80,18 +110,18 @@ def collect(client):
         if not nonnegative(n):raise ValueError('彙總值無效')
         counts[collection]=n
         if n:gaps.append('EXTENDED_REFINEMENT_AUDIT_REQUIRED:'+collection)
-    return {'schema':1,'project':PROJECT,'mode':'ISOLATED_READ_ONLY_BASELINE','productionDocumentReads':0,'writes':False,'sourceModified':False,'userDocumentsReturned':len(documents),'farmScopesChecked':farms,'legacyFarms':legacy,'v2Farms':v2,'refinementCollectionCounts':counts,'errorCount':len(errors),'errors':errors,'gaps':sorted(set(gaps)),'status':'BASELINE_CHECKS_PASSED' if not errors and not gaps else 'REVIEW_REQUIRED','releaseApproval':False,'limitations':['not a full database unique-document count or byte/hash equality audit','not a comparison with current production assets','no full V2/history/wallet audit when refinement records exist','bounded to 500 users documents and selected farm fields; no auth/chat/photo content','per-query reads; keep isolated database free of concurrent writes during audit']}
+    return {'schema':1,'project':PROJECT,'mode':'ISOLATED_READ_ONLY_BASELINE','productionDocumentReads':0,'writes':False,'sourceModified':False,'userDocumentsReturned':len(documents),'projectionDiagnostics':projection_shapes(documents),'farmScopesChecked':farms,'legacyFarms':legacy,'v2Farms':v2,'refinementCollectionCounts':counts,'errorCount':len(errors),'errors':errors,'gaps':sorted(set(gaps)),'status':'BASELINE_CHECKS_PASSED' if not errors and not gaps else 'REVIEW_REQUIRED','releaseApproval':False,'limitations':['not a full database unique-document count or byte/hash equality audit','not a comparison with current production assets','no full V2/history/wallet audit when refinement records exist','bounded to 500 users documents and selected farm fields; no auth/chat/photo content','per-query reads; keep isolated database free of concurrent writes during audit']}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);p.add_argument('--diagnose-shapes-only',action='store_true');a=p.parse_args()
     out=Path(a.output).expanduser();out.mkdir(parents=True,exist_ok=True,mode=0o700)
     if any(out.iterdir()):raise ValueError('輸出目錄必須為空')
     out.chmod(0o700);client=None
-    try:client=Client();report=collect(client)
+    try:client=Client();report=diagnose_shapes(client) if a.diagnose_shapes_only else collect(client)
     except Exception as e:report={'status':'BLOCKED','project':PROJECT,'writes':False,'releaseApproval':False,'error':str(e) if isinstance(e,ValueError) else '隔離核對未完成；未輸出憑證'}
     report['apiRequests']=0 if client is None else client.calls
     path=out/'summary.json';fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,'w') as f:json.dump(report,f,ensure_ascii=False,indent=2)
     print(json.dumps(report,ensure_ascii=False,indent=2));print('核對摘要：'+str(path))
-    return 0 if report['status']=='BASELINE_CHECKS_PASSED' else 2
+    return 0 if report['status'] in ('BASELINE_CHECKS_PASSED','DIAGNOSTIC_ONLY') else 2
 if __name__=='__main__':raise SystemExit(main())
