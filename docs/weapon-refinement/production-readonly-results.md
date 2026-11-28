@@ -28,3 +28,11 @@
 ## 下一步與邊界
 
 使用修正版唯讀工具重跑，確認兩個精煉複合索引及RTDB。若仍403，先定位唯讀存取缺口。不建立索引、初始化參數、修改Rules／IAM、部署、備份或移轉。正式寫入均須後續明確授權。
+
+## 第二輪：修正尚未解除錯誤
+
+使用者回傳工具commit `dffd7ea`，採集時間2026-11-29 05:59:15～05:59:23（台灣）。[第二輪正式摘要](evidence/production-readonly-2026-11-29/second-summary.json)為完整JSON，19次GET、5次營運文件請求、0玩家讀取與0正式寫入。
+
+兩個明確collectionGroup索引查詢依然各400 INVALID_ARGUMENT，RTDB改project number後仍403 PERMISSION_DENIED。前輪「修正」只是候選調整，未解決正式錯誤；不能宣稱查詢方式是已確認唯一根因，不能把UNKNOWN補為MISSING。
+
+其他證據與第一輪一致。整體仍INCOMPLETE_METADATA／NO_GO。先前工具過度縮減錯誤內容，只保留status，無法定位400原因或403的權限／服務原因。下一步僅針對這3個失敗metadata GET取回有長度限制、移除Token及email的錯誤message與ErrorInfo reason，保留成功時索引定義。不重跑營運文件、不讀取玩家、不啟用API／變更IAM、不再要求下載116MiB。正式真實原因需以補查回應為準。

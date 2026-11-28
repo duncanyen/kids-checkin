@@ -1,0 +1,389 @@
+{
+  "schema": 1,
+  "toolSha256": "a6a9e0709fecdca13f4d5b9d9b347ddea148700033e73c9b0400441981607846",
+  "project": "homebasedb",
+  "expectedProjectNumber": "476832900272",
+  "mode": "READ_ONLY",
+  "collectedAt": "2026-11-29T05:59:15.726609+08:00",
+  "productionWrites": false,
+  "playerDocumentReads": 0,
+  "releaseApproval": false,
+  "sections": {
+    "project": {
+      "name": "projects/476832900272",
+      "projectId": "homebasedb",
+      "state": "ACTIVE"
+    },
+    "firestore": {
+      "name": "projects/homebasedb/databases/(default)",
+      "locationId": "asia-east1",
+      "type": "FIRESTORE_NATIVE",
+      "concurrencyMode": "PESSIMISTIC",
+      "pointInTimeRecoveryEnablement": "POINT_IN_TIME_RECOVERY_ENABLED"
+    },
+    "functions": {
+      "asia-east1": {
+        "complete": true,
+        "count": 12,
+        "missingExistingCallables": [],
+        "notActive": [],
+        "parameters": {
+          "photoSession": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "nexusIdentity": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsRedeem": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsAdmin": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "growthForest": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "liveSession": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsFarmTransaction": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsAnnouncements": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsGuardDog": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsDailyChallenges": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          }
+        }
+      },
+      "asia-southeast1": {
+        "complete": true,
+        "count": 17,
+        "missingExistingCallables": [],
+        "notActive": [],
+        "parameters": {
+          "photoSession": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "nexusIdentity": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsRedeem": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsAdmin": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "growthForest": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "liveSession": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": "UNSPECIFIED",
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsFarmTransaction": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsAnnouncements": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsGuardDog": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          },
+          "gameOpsDailyChallenges": {
+            "NEXUS_PRIVATE_IDENTITY_ENABLED": true,
+            "NEXUS_FARM_BACKEND_ENABLED": true,
+            "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+          }
+        }
+      }
+    },
+    "indexes": {
+      "composite": [
+        {
+          "collectionGroup": "ops_refinement_records",
+          "status": "UNKNOWN",
+          "states": []
+        },
+        {
+          "collectionGroup": "ops_refinement_farm_snapshots",
+          "status": "UNKNOWN",
+          "states": []
+        }
+      ],
+      "collectionGroupFields": [
+        {
+          "collectionGroup": "boxes",
+          "fieldPath": "openedAt",
+          "status": "MISSING",
+          "states": []
+        },
+        {
+          "collectionGroup": "users",
+          "fieldPath": "farm.stolenEggs20261123",
+          "status": "READY",
+          "states": [
+            "READY"
+          ]
+        },
+        {
+          "collectionGroup": "users",
+          "fieldPath": "farm.monsterKills20261123",
+          "status": "READY",
+          "states": [
+            "READY"
+          ]
+        }
+      ]
+    },
+    "rules": {
+      "releaseListComplete": true,
+      "releases": [
+        {
+          "kind": "firestore",
+          "release": "projects/homebasedb/releases/cloud.firestore",
+          "ruleset": "projects/homebasedb/rulesets/0e375f9a-7ca0-40f1-8a70-241e403ea324",
+          "updateTime": "2026-11-14T10:16:14.459590Z",
+          "fileHashes": [
+            "7a11f36306c195c659426b8e01641dc984ebbcb4c6c994710f80bae9cd693a3b"
+          ],
+          "exactCandidateMatch": true
+        },
+        {
+          "kind": "storage",
+          "release": "projects/homebasedb/releases/firebase.storage/homebasedb.firebasestorage.app",
+          "ruleset": "projects/homebasedb/rulesets/80b78c90-efd4-4fab-b303-c9e3b0a78162",
+          "updateTime": "2026-11-14T10:16:13.281833Z",
+          "fileHashes": [
+            "88537bf4dbb31bef2c4ced5643867777911ea5fd4837024469bf02fbd0566733"
+          ],
+          "exactCandidateMatch": true
+        }
+      ],
+      "unverifiedKinds": []
+    },
+    "parameters": {
+      "privateBackendReady": {
+        "ready": true,
+        "farmReady": true
+      },
+      "releaseControl": null,
+      "refining": {
+        "configured": false,
+        "readStatus": "ABSENT"
+      },
+      "reset": {
+        "configured": false,
+        "readStatus": "ABSENT"
+      },
+      "stones": {
+        "configured": false,
+        "readStatus": "ABSENT"
+      },
+      "readStatuses": {
+        "ops_identity_state/global": "READ",
+        "ops_refinement_release/current": "ABSENT",
+        "ops_game_config/refinement": "ABSENT",
+        "ops_game_config/refinement-reset": "ABSENT",
+        "ops_game_config/refinement-stones": "ABSENT"
+      }
+    },
+    "database": {
+      "complete": false,
+      "instances": []
+    },
+    "hosting": {
+      "complete": true,
+      "sites": [
+        {
+          "name": "projects/homebasedb/sites/homebasedb",
+          "defaultUrl": "https://homebasedb.web.app",
+          "type": "DEFAULT_SITE"
+        }
+      ],
+      "localTargetBindings": []
+    }
+  },
+  "findings": [
+    "索引未確認READY：ops_refinement_records/composite",
+    "索引未確認READY：ops_refinement_farm_snapshots/composite",
+    "索引未確認READY：boxes/openedAt"
+  ],
+  "errors": [
+    {
+      "section": "indexes:ops_refinement_records",
+      "httpStatus": 400,
+      "reason": "INVALID_ARGUMENT"
+    },
+    {
+      "section": "indexes:ops_refinement_farm_snapshots",
+      "httpStatus": 400,
+      "reason": "INVALID_ARGUMENT"
+    },
+    {
+      "section": "database-instances",
+      "httpStatus": 403,
+      "reason": "PERMISSION_DENIED"
+    }
+  ],
+  "status": "INCOMPLETE_METADATA",
+  "completedAt": "2026-11-29T05:59:23.306125+08:00",
+  "requests": [
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:16.254185+00:00",
+      "host": "cloudresourcemanager.googleapis.com",
+      "path": "/v3/projects/homebasedb"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:17.198705+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:17.283315+00:00",
+      "host": "cloudfunctions.googleapis.com",
+      "path": "/v2/projects/homebasedb/locations/asia-east1/functions"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.011924+00:00",
+      "host": "cloudfunctions.googleapis.com",
+      "path": "/v2/projects/homebasedb/locations/asia-southeast1/functions"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.761749+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_records/indexes"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.799785+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_farm_snapshots/indexes"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.819148+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/boxes/fields/openedAt"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.889691+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/users/fields/farm.stolenEggs20261123"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.938859+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/collectionGroups/users/fields/farm.monsterKills20261123"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:18.983408+00:00",
+      "host": "firebaserules.googleapis.com",
+      "path": "/v1/projects/homebasedb/releases"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:19.273635+00:00",
+      "host": "firebaserules.googleapis.com",
+      "path": "/v1/projects/homebasedb/rulesets/0e375f9a-7ca0-40f1-8a70-241e403ea324"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:20.388154+00:00",
+      "host": "firebaserules.googleapis.com",
+      "path": "/v1/projects/homebasedb/rulesets/80b78c90-efd4-4fab-b303-c9e3b0a78162"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.447031+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/documents/ops_identity_state/global"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.492586+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/documents/ops_refinement_release/current"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.534701+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/documents/ops_game_config/refinement"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.564047+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/documents/ops_game_config/refinement-reset"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.609191+00:00",
+      "host": "firestore.googleapis.com",
+      "path": "/v1/projects/homebasedb/databases/(default)/documents/ops_game_config/refinement-stones"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:21.633798+00:00",
+      "host": "firebasedatabase.googleapis.com",
+      "path": "/v1beta/projects/476832900272/locations/-/instances"
+    },
+    {
+      "method": "GET",
+      "observedAt": "2026-11-28T21:59:22.623221+00:00",
+      "host": "firebasehosting.googleapis.com",
+      "path": "/v1beta1/projects/homebasedb/sites"
+    }
+  ],
+  "configurationDocumentReads": 5
+}
