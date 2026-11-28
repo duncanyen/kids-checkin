@@ -1,0 +1,29 @@
+{
+  "source": "user-returned Cloud Shell output",
+  "dateTaipei": "2026-11-29",
+  "restoreProject": {
+    "projectId": "gugu-rf-restore-476832900272",
+    "projectNumber": "300594870235",
+    "creationOperationCompleted": true,
+    "billingEnabled": true,
+    "billingAccountId": "REDACTED_NOT_COMMITTED"
+  },
+  "restoreDatabase": {
+    "creationDone": true,
+    "locationId": "asia-east1",
+    "type": "FIRESTORE_NATIVE",
+    "createTime": "2026-11-28T22:37:25.441377Z",
+    "pitrEnabled": false,
+    "deleteProtectionEnabled": false,
+    "followupDescribe": "PERMISSION_DENIED"
+  },
+  "backupBucket": {
+    "uri": "gs://homebasedb-refinement-backup-476832900272",
+    "creationCommandReturnedBeforeNextCommand": true,
+    "metadataAndPrivacyVerified": false
+  },
+  "productionExportStarted": false,
+  "restoreImportStarted": false,
+  "functionsDeployed": false,
+  "nextAction": "read-only diagnosis of isolated database and bucket metadata; no recreation or IAM changes"
+}

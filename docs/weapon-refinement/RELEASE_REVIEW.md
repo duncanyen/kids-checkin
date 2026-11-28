@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 資源建立最新：使用者已建隔離專案300594870235及台灣Firestore、已連結計費；桶建立命令返回，metadata未完成核對。隔離Firestore後續describe為403，先唯讀診斷，不重建或改IAM；備份／匯入／部署尚未開始。詳見[部分結果](backup-resource-creation-plan.md#7-使用者實際建立結果部分驗證待完成)。
+
 > 使用者已確認備份桶及隔離專案尚未建立；[資源建立方案](backup-resource-creation-plan.md)已準備，先核對來源parent／billing metadata。資源名稱只是提案，未建立、未連結計費、未備份或部署。
 
 > 已準備[關閉功能相容發布包](closed-compat-release-plan.md)：固定363621c、B1四個callable雙區、備份／隔離還原與關閉狀態部署命令。176來源檔與既有測試proof相符，尚未執行正式備份／還原／部署；B2觀測器、B3 Hosting及玩家開放另行核准。

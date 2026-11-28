@@ -142,3 +142,13 @@ project本身不代表固定月費，Firestore、GCS實際儲存、export讀、i
 建立命令不是冪等續跑器；若有步驟失敗，不要整段重跑、不刪除已建立資源。先回報最後成功與失敗的步驟，核對部分完成狀態。名稱被占用時不要改用同名未知資源；重新選名並審閱。gcloud value布林值預期True，若CLI版本輸出不同導致檢查停止，先核對實際metadata，不跳過billing核對。
 
 下一步只核對資源metadata，不開始備份。成功後再確認服務代理／必要跨專案讀取權，正式PITR export與隔離import仍分別需要授權。任何建立費用與存放費均依實際服務計費，不宣稱免費。上述範本只經本機bash -n，不宣稱雲端已驗證。
+
+## 7. 使用者實際建立結果：部分驗證待完成
+
+使用者已自行執行核准後建立指令並回傳輸出：[過濾後紀錄](evidence/production-readonly-2026-11-29/resource-creation-partial.json)。隔離project為gugu-rf-restore-476832900272／300594870235，project create完成，billingEnabled=true。Firestore create回應done=true、FIRESTORE_NATIVE、asia-east1，createTime為2026-11-28T22:37:25.441377Z（台灣11/29 06:37:25），PITR與delete protection預設關閉是隔離庫狀態，不代表正式庫PITR被關閉。
+
+備份桶create命令後繼續執行了project describe，依set -e流程可知create命令未報非零；但Firestore followup describe回PERMISSION_DENIED，因而未執行最後bucket describe。尚未取得桶位置／private設定的獨立metadata驗證，不補為完成。沒有匯出、匯入或部署結果，不宣稱已開始備份。
+
+建立成功不等於後續所有API已可讀；暫時的IAM／API傳播、驗證身分／quota及其他權限原因都待查證。此403未附Google ErrorInfo，不能直接斷定缺Owner、要求重新建立或自動加角色。
+
+下一步僅對隔離Firestore(default)及已建立桶做GET metadata，沿用已核對的homebasedb作quota project，回傳過濾後error message／reason及安全metadata。不要重跑建立、刪除資源、改billing、授IAM或以正式專案作import替代。若確實需權限差異，取得明確錯誤及核准後再作最小調整。
