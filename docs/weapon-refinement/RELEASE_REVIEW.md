@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已於/tmp完成固定候選準備，READY_FOR_CLOSED_DEPLOY_REVIEW、六個開關關閉、既有後端保留、8個實例檢查通過；尚未部署。下一步僅提交[B1四函式雙區部署授權審核](closed-compat-deploy-approval-review.md)，不是全服精煉GO或自動部署授權。
+
 > 最新：八個函式的平台變數值／revision／invoker與176個候選檔已核對，僅卡home剩676MB、不足npm ci前門檻。下一步改/tmp工作區與快取，不降低門檻、不刪回退檔；準備仍INCOMPLETE，未部署或改IAM。
 
 > 最新準備阻擋為Cloud Shell磁碟滿，不是正式部署失敗。已修正完整搜尋既有Node／Firebase工具、安裝前空間檢查及ENOSPC摘要；13項測試通過，待僅清可重建快取後重跑。既有備份／回退來源保留，不部署、不改IAM。

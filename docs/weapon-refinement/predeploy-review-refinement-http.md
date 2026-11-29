@@ -1,5 +1,7 @@
 # 更新部署前審查：新精煉與營運 API 真實驗收完成
 
+> 最新：使用者已於/tmp完成固定候選準備，READY_FOR_CLOSED_DEPLOY_REVIEW、六個開關關閉、既有後端保留、8個實例檢查通過；尚未部署。下一步僅提交[B1四函式雙區部署授權審核](closed-compat-deploy-approval-review.md)，不是全服精煉GO或自動部署授權。
+
 > 最新：修正版隔離農場基準已由使用者回報通過（27個V1農場、無錯誤／缺口、三個精煉集合為0）。匯出／隔離還原及限定基準前置已完成；尚未部署或開功能。下一步為[原正式Functions來源保全](closed-function-source-archive.md)，仍須審閱回退與其他前置，不把基準PASS當全服發布GO。
 
 > 最新：使用者回傳單次正式Firestore PITR export已SUCCESSFUL，143,239文件／124,156,899 bytes。尚未確認metadata物件／隔離import與資產驗證，不等於全平台備份或部署GO。詳見[匯出成功紀錄](closed-compat-release-plan.md#7-使用者回傳正式pitr匯出成功)。

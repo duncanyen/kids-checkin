@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "preparedAtTaipei": "2026-11-29T10:42:37.147967+08:00",
+  "status": "READY_FOR_CLOSED_DEPLOY_REVIEW",
+  "project": "homebasedb",
+  "candidateCommit": "363621ced38e9ca704b16ee61ff2213866766510",
+  "liveChecksCompleted": 8,
+  "checks": [
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-east1",
+      "revision": "gameopsfarmtransaction-00020-bud",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-east1",
+      "revision": "gameopsadmin-00009-buw",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-east1",
+      "revision": "gameopsdailychallenges-00005-dam",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-east1",
+      "revision": "gameopsredeem-00004-mah",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-southeast1",
+      "revision": "gameopsfarmtransaction-00032-rug",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-southeast1",
+      "revision": "gameopsadmin-00033-len",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-southeast1",
+      "revision": "gameopsdailychallenges-00020-nor",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-southeast1",
+      "revision": "gameopsredeem-00028-guf",
+      "functionTarget": "MATCHES_FUNCTION",
+      "signatureType": "HTTP_OR_DEFAULT",
+      "nodeBuildScripts": "EMPTY_OR_DEFAULT",
+      "otherCustomEnvironment": false,
+      "existingIdentityAndFarmBackend": true,
+      "newRefinementGateClosed": true,
+      "publicInvokerAlreadyPresent": true
+    }
+  ],
+  "error": null,
+  "deploymentExecuted": false,
+  "iamChanged": false,
+  "productionPlayerDocumentReads": 0,
+  "sixNewDefaultsClosed": true,
+  "existingBackendParamsRetained": true,
+  "candidatePreparedLocally": true,
+  "deploymentAuthorized": false,
+  "scope": {
+    "functions": [
+      "gameOpsFarmTransaction",
+      "gameOpsAdmin",
+      "gameOpsDailyChallenges",
+      "gameOpsRedeem"
+    ],
+    "regions": [
+      "asia-east1",
+      "asia-southeast1"
+    ],
+    "excluded": [
+      "Rules",
+      "indexes",
+      "Hosting",
+      "new observers",
+      "player frontend",
+      "migration",
+      "config document initialization",
+      "feature activation"
+    ]
+  },
+  "limitations": [
+    "live metadata is a pre-deploy observation, not a service lock; recheck if another operator deploys",
+    "not a complete cross-service disaster recovery rehearsal",
+    "full source backups/policies remain private; share summary only"
+  ],
+  "evidenceSource": "user-returned temporary-workspace preparation summary",
+  "preparationDirectory": "/tmp/nexus-closed-deploy-prep.ZsAliO/result"
+}
