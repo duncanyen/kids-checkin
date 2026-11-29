@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "project": "homebasedb",
+  "mode": "READ_ONLY_DEPLOYED_SOURCE_ARCHIVE",
+  "productionServiceChanges": false,
+  "playerDocumentReads": 0,
+  "iamChanges": false,
+  "deploymentExecuted": false,
+  "releaseApproval": false,
+  "archivesCompleted": 8,
+  "functions": [
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-east1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsfarmtransaction-00020-bud",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 117591,
+      "sourceArchiveSha256": "8a1d9053d395294e2f0b0ad66c72f83596c29ca6d5617b8c5caa3030f2c3ef87",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-east1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsadmin-00009-buw",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 117066,
+      "sourceArchiveSha256": "922b098920b4c33ebe49fda4a9992eb1e3c278e7bf324ceaba44ded3013df94e",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-east1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsdailychallenges-00005-dam",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 112867,
+      "sourceArchiveSha256": "f19c2ab52df42cecfbbada3f3baf1e875388ccbf99874fc291c25edc650ec93a",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-east1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsredeem-00004-mah",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 110661,
+      "sourceArchiveSha256": "8ff80c7249697ab4f5dfa49736b00ea8e366042962a93ad6b88b08743fc53ded",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-southeast1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsfarmtransaction-00032-rug",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 117591,
+      "sourceArchiveSha256": "8a1d9053d395294e2f0b0ad66c72f83596c29ca6d5617b8c5caa3030f2c3ef87",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-southeast1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsadmin-00033-len",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 117066,
+      "sourceArchiveSha256": "922b098920b4c33ebe49fda4a9992eb1e3c278e7bf324ceaba44ded3013df94e",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-southeast1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsdailychallenges-00020-nor",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 112867,
+      "sourceArchiveSha256": "f19c2ab52df42cecfbbada3f3baf1e875388ccbf99874fc291c25edc650ec93a",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-southeast1",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceRevision": "gameopsredeem-00028-guf",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "UNSPECIFIED"
+      },
+      "sourceArchiveBytes": 110661,
+      "sourceArchiveSha256": "8ff80c7249697ab4f5dfa49736b00ea8e366042962a93ad6b88b08743fc53ded",
+      "gaps": [
+        "OTHER_ENVIRONMENT_VALUES_REQUIRE_PRIVATE_REVIEW",
+        "BUILD_ENVIRONMENT_VALUES_REQUIRE_REVIEW"
+      ]
+    }
+  ],
+  "status": "SOURCE_ARCHIVES_SAVED",
+  "error": null,
+  "limitations": [
+    "source archives are private program artifacts, not player database backups",
+    "unknown env values are not persisted; require private review if flagged",
+    "source backups do not prove a tested rollback deployment or invoker-IAM snapshot",
+    "no emulator/full regression rerun or formal deployment performed"
+  ]
+}
