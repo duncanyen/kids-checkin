@@ -1,0 +1,34 @@
+{
+  "dateTaipei": "2026-11-29",
+  "source": "explicit user approval in chat",
+  "project": "homebasedb",
+  "candidateCommit": "363621ced38e9ca704b16ee61ff2213866766510",
+  "functions": [
+    "gameOpsFarmTransaction",
+    "gameOpsAdmin",
+    "gameOpsDailyChallenges",
+    "gameOpsRedeem"
+  ],
+  "regions": [
+    "asia-east1",
+    "asia-southeast1"
+  ],
+  "newFeaturesMustRemainClosed": true,
+  "excluded": [
+    "Hosting",
+    "Rules",
+    "player frontend",
+    "statistics triggers",
+    "data migration",
+    "refinement activation"
+  ],
+  "executionEnvironment": "user authenticated Cloud Shell, fixed prepared workspace",
+  "deploymentExecutedByAssistant": false,
+  "approvalDoesNotAuthorize": [
+    "automatic retry after an unclear/partial deployment",
+    "unrelated API enablement or IAM changes",
+    "merging main",
+    "configuration documents or allowlist activation",
+    "unapproved player transaction tests"
+  ]
+}

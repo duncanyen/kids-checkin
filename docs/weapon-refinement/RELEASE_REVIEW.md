@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已明確授權B1四callable雙區相容部署、所有新功能關閉；不再以舊的「待授權」段落阻擋此範圍。已準備[單次守門部署入口](b1-authorized-deployment.md)，工作區尚未執行正式deploy，等待Cloud Shell實際回傳。
+
 > 最新：使用者已於/tmp完成固定候選準備，READY_FOR_CLOSED_DEPLOY_REVIEW、六個開關關閉、既有後端保留、8個實例檢查通過；尚未部署。下一步僅提交[B1四函式雙區部署授權審核](closed-compat-deploy-approval-review.md)，不是全服精煉GO或自動部署授權。
 
 > 最新：八個函式的平台變數值／revision／invoker與176個候選檔已核對，僅卡home剩676MB、不足npm ci前門檻。下一步改/tmp工作區與快取，不降低門檻、不刪回退檔；準備仍INCOMPLETE，未部署或改IAM。

@@ -1,5 +1,7 @@
 # B1關閉功能相容部署：準備完成、待執行授權
 
+> 最新：使用者已明確授權B1四callable雙區相容部署、所有新功能關閉；不再以舊的「待授權」段落阻擋此範圍。已準備[單次守門部署入口](b1-authorized-deployment.md)，工作區尚未執行正式deploy，等待Cloud Shell實際回傳。
+
 日期：2026-11-29；使用者回傳準備時間10:42:37（台灣）。[原始過濾摘要](evidence/production-readonly-2026-11-29/closed-preparation-ready-for-review.json)。
 
 ## 準備結果

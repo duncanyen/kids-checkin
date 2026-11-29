@@ -44,6 +44,8 @@
 
 最新正式唯讀盤點授權（2026-11-29 台灣時間）：使用者明確授權核對正式服務、Rules、索引及參數。可讀取 homebasedb 專案 metadata 與明確限定的少量非玩家營運設定，不讀取玩家資產／個體／交易內容，不修改正式配置、不呼叫遊戲交易、不部署、不建立索引／發布Rules／改IAM。可用既有Cloud Shell登入執行唯讀工具，不要求或保存Token；若連線不可用，明列未查證，不再重複請求同一唯讀授權。其他正式寫入仍需另行授權。
 
+最新B1正式部署授權（2026-11-29 台灣）：使用者明確核准只部署homebasedb的gameOpsFarmTransaction、gameOpsAdmin、gameOpsDailyChallenges、gameOpsRedeem於asia-east1及asia-southeast1，固定候選363621ced38e9ca704b16ee61ff2213866766510、六個新功能預設與精煉主開關保持關閉。允許準備並透過使用者已登入Cloud Shell執行這筆相容部署及必要的唯讀部署後metadata核對；不包含Hosting、Rules、玩家前端、新統計trigger、移轉或精煉啟用，不合併main、不修改其他IAM／API或設定文件。較早「B1未授權」是歷史狀態；準備摘要中的deploymentAuthorized=false不應被手改為真，當前授權以這次使用者指示為準。若結果未明／部分完成先查metadata，不能自動重送或擴大範圍。
+
 本文件依使用者本次「在工作目錄重新建立」的要求及先前已確認需求新建，並非從原檔還原。先前 Phase 1 盤點時此檔案不存在的紀錄仍為事實；本文件不追溯宣稱已完成規範核對，也不代表開始 Phase 2、部署或資料移轉。
 
 ## 1. 適用範圍與階段邊界
