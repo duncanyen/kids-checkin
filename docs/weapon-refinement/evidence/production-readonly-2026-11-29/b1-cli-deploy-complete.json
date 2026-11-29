@@ -1,0 +1,26 @@
+{
+  "evidenceSource": "user-returned Firebase Deploy complete and launcher result",
+  "project": "homebasedb",
+  "candidateCommit": "363621ced38e9ca704b16ee61ff2213866766510",
+  "status": "CLI_FINISHED_POSTCHECK_REQUIRED",
+  "firebaseExitCode": 0,
+  "finishedAtTaipei": "2026-11-29T10:55:52.836725+08:00",
+  "deploymentCommandStarted": true,
+  "allFunctionsVerified": false,
+  "newFeaturesRequestedClosed": true,
+  "noAutomaticRetry": true,
+  "preparedDirectory": "/tmp/nexus-closed-deploy-prep.ZsAliO/result",
+  "scope": {
+    "functions": [
+      "gameOpsFarmTransaction",
+      "gameOpsAdmin",
+      "gameOpsDailyChallenges",
+      "gameOpsRedeem"
+    ],
+    "regions": [
+      "asia-east1",
+      "asia-southeast1"
+    ]
+  },
+  "note": "actual B1 deployment command finished; per-instance source/metadata verification is pending; no inference of Hosting/Rules/player rollout acceptance"
+}

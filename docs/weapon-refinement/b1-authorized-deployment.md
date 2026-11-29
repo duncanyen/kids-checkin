@@ -1,5 +1,7 @@
 # 已授權B1單次部署入口
 
+> 最新：使用者已完成B1 Firebase部署，exit0（11/29 10:55:52台灣）。不再標尚未執行；下一步僅[部署後metadata／實際source ZIP核對](b1-readonly-postcheck.md)，allFunctionsVerified仍待實際結果，不重送部署或啟用新功能。
+
 日期：2026-11-29。使用者已明確核准四個callable雙區相容部署，所有新功能關閉。[授權範圍](evidence/production-readonly-2026-11-29/b1-explicit-deployment-authorization.json)。不再重複要求同一B1批准；其他Phase8寫入仍不在範圍。
 
 ## 使用方式

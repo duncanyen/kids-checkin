@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已完成B1 Firebase部署，exit0（11/29 10:55:52台灣）。不再標尚未執行；下一步僅[部署後metadata／實際source ZIP核對](b1-readonly-postcheck.md)，allFunctionsVerified仍待實際結果，不重送部署或啟用新功能。
+
 > 最新：使用者已明確授權B1四callable雙區相容部署、所有新功能關閉；不再以舊的「待授權」段落阻擋此範圍。已準備[單次守門部署入口](b1-authorized-deployment.md)，工作區尚未執行正式deploy，等待Cloud Shell實際回傳。
 
 > 最新：使用者已於/tmp完成固定候選準備，READY_FOR_CLOSED_DEPLOY_REVIEW、六個開關關閉、既有後端保留、8個實例檢查通過；尚未部署。下一步僅提交[B1四函式雙區部署授權審核](closed-compat-deploy-approval-review.md)，不是全服精煉GO或自動部署授權。
