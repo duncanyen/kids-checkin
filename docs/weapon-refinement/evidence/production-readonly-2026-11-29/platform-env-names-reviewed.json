@@ -1,0 +1,94 @@
+{
+  "evidenceSource": "user-returned private metadata variable names only",
+  "dateTaipei": "2026-11-29",
+  "functions": [
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-east1",
+      "runtimeVariableNames": [
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-east1",
+      "runtimeVariableNames": [
+        "FUNCTION_SIGNATURE_TYPE",
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-east1",
+      "runtimeVariableNames": [
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-east1",
+      "runtimeVariableNames": [
+        "FUNCTION_SIGNATURE_TYPE",
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-southeast1",
+      "runtimeVariableNames": [
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-southeast1",
+      "runtimeVariableNames": [
+        "FUNCTION_SIGNATURE_TYPE",
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-southeast1",
+      "runtimeVariableNames": [
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-southeast1",
+      "runtimeVariableNames": [
+        "FUNCTION_SIGNATURE_TYPE",
+        "FUNCTION_TARGET"
+      ],
+      "buildVariableNames": [
+        "GOOGLE_NODE_RUN_SCRIPTS"
+      ]
+    }
+  ],
+  "classification": "standard Functions/Node platform names, not custom game parameters or secret values",
+  "valuesVerified": false,
+  "deploymentExecuted": false,
+  "note": "names alone do not verify entrypoint/http signature or empty/default build scripts; preparation checks values privately"
+}

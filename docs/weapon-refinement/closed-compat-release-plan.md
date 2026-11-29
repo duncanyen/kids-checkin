@@ -1,5 +1,7 @@
 # 關閉功能的相容版本發布包（準備完成，未授權執行）
 
+> 已確認額外名稱只有平台FUNCTION_TARGET／FUNCTION_SIGNATURE_TYPE與GOOGLE_NODE_RUN_SCRIPTS；值仍需核對。下一步合併至[關閉部署準備工具](closed-compat-preparation.md)，核對實際值與revision、保存invoker policy、準備固定363621c及關閉env；不執行deploy。
+
 > 最新：修正版隔離農場基準已由使用者回報通過（27個V1農場、無錯誤／缺口、三個精煉集合為0）。匯出／隔離還原及限定基準前置已完成；尚未部署或開功能。下一步為[原正式Functions來源保全](closed-function-source-archive.md)，仍須審閱回退與其他前置，不把基準PASS當全服發布GO。
 
 > 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。

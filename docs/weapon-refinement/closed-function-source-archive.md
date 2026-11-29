@@ -1,5 +1,7 @@
 # 四個相容Functions的舊版來源保全
 
+> 已確認額外名稱只有平台FUNCTION_TARGET／FUNCTION_SIGNATURE_TYPE與GOOGLE_NODE_RUN_SCRIPTS；值仍需核對。下一步合併至[關閉部署準備工具](closed-compat-preparation.md)，核對實際值與revision、保存invoker policy、準備固定363621c及關閉env；不執行deploy。
+
 日期：2026-11-29。隔離還原舊農場基準27/27、無錯誤／缺口已由使用者回傳；B1候選固定363621ced38e9ca704b16ee61ff2213866766510未改。下一步只備妥原正式程式回退檔案，不部署。
 
 工具 `scripts/archive-closed-function-sources.py` 僅對gameOpsFarmTransaction／gameOpsAdmin／gameOpsDailyChallenges／gameOpsRedeem的asia-east1與asia-southeast1（8實例）執行gcloud functions describe，並把原始GCS source archive固定到generation後複製到Cloud Shell私人本機目錄。不是正式Firestore匯出，不讀玩家文件、不寫雲端bucket、不調整IAM、不啟用API、不改服務或deploy。

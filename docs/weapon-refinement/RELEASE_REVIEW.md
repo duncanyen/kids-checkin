@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 已確認額外名稱只有平台FUNCTION_TARGET／FUNCTION_SIGNATURE_TYPE與GOOGLE_NODE_RUN_SCRIPTS；值仍需核對。下一步合併至[關閉部署準備工具](closed-compat-preparation.md)，核對實際值與revision、保存invoker policy、準備固定363621c及關閉env；不執行deploy。
+
 > 最新：4個callable兩區共8份原正式來源已保存，同函式跨區hash一致；每個實例仍有runtime／build env待審閱，不因SOURCE_ARCHIVES_SAVED宣稱部署GO。下一步只讀本機metadata列出變數名稱，不能上傳來源備份或明文變數值。見[來源保全結果](closed-function-source-archive.md#使用者實際來源保全結果8份完成env仍待審閱)。
 
 > 最新：修正版隔離農場基準已由使用者回報通過（27個V1農場、無錯誤／缺口、三個精煉集合為0）。匯出／隔離還原及限定基準前置已完成；尚未部署或開功能。下一步為[原正式Functions來源保全](closed-function-source-archive.md)，仍須審閱回退與其他前置，不把基準PASS當全服發布GO。
