@@ -1,0 +1,22 @@
+{
+  "mode": "LOCAL_DEPLOYMENT_TOOL_VALIDATION",
+  "applicationCandidate": "7209a85730d6d42b1c067e8f6f9fd9700f9b5d38",
+  "b3HostingAuthorized": true,
+  "productionDeploymentExecuted": false,
+  "productionWrites": false,
+  "tests": {
+    "command": "python3 tests/b3-hosting-deploy-tests.py",
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+  },
+  "existingRealFirestoreSourceProofMatches": true,
+  "manualNewWebsiteAcceptance": "PENDING",
+  "b2AlreadyCompleted": true,
+  "functionsRedeployed": false,
+  "featureActivation": false,
+  "sourceSha256": {
+    "scripts/deploy-approved-b3-hosting.py": "1724fd3072b9d67f3935c9c09d3e881b35ce44952f1183727377685872799303",
+    "tests/b3-hosting-deploy-tests.py": "51c2b01151d18ec8e80c575bba5e61e95e40f7ee425aacc2b5e4bdc3df9b8792"
+  }
+}

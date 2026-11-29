@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新B3：使用者已核准『僅固定候選營運中心Hosting、保持所有開關不變』並要求執行。已備妥[單次部署及唯讀後檢](b3-authorized-deployment.md)，10項隔離工具測試通過；尚待已登入Cloud Shell執行及新版網站人工驗收。B2完成不重送，歷史未核准記錄保留，不表示現在仍需重問。
+
 > B2完成：使用者已回傳八項create成功、CLI exit0、B2_CLOSED_DEPLOYMENT_VERIFIED／8，統計false、原服務／IAM／Hosting未變，errors空。[B2完成報告](b2-completion-report.md)。不重送或重做核對；實際事件／通知仍未測，B3仍未核准，沒有自動部署網站或開功能。
 
 > 最新：使用者唯讀診斷確認B2目標0、IAM／Hosting未變，四舊metadata即時重讀不穩定。已完成[條件式續行](b2-conditional-continuation.md)：只用filter排列精確還原原整份hash後才橋接canonical基準，再由正常CLI確認已核准retry；不force、不弱化真實漂移檢查。14續行＋19回歸及真正CLI/PTy互動測試通過，尚待Cloud Shell單次執行，B3仍未核准。
