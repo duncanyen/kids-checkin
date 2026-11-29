@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "source": "USER_REPORTED_CLOUD_SHELL_RESULT_AND_MANUAL_ACCEPTANCE",
+  "dateTaipei": "2026-11-29",
+  "project": "homebasedb",
+  "uidSha256": "aa59c361b9db39ad6a3ba5f5858eadac457d01e5fabaec5b69854e320293c062",
+  "auth": {
+    "status": "APPLIED_AND_READBACK_VERIFIED",
+    "beforeHash": "78f00e6526ea513465c83fdfe6eb9a999a3f405cb023ddfabc26a2f24c8cb148",
+    "afterHash": "b1a1f5076ab509caf59f4cde8d180cf31034366d8032de0566eca62a09ae40fd",
+    "requestedRights": [
+      "read",
+      "edit",
+      "publish",
+      "risk"
+    ],
+    "readbackVerified": true,
+    "otherClaimsPreserved": true,
+    "legacyAccessPreserved": true
+  },
+  "hostingPrep": "/home/duncan_yen/nexus-admin-approved.IH6XC5/run/hosting-prep",
+  "localTargetBound": true,
+  "legacyManagementUserReportedPass": true,
+  "newRefinementPageProductionTested": false,
+  "jwtCapturedOrInspected": false,
+  "preciseManualTestTimeAndDevice": "NOT_PROVIDED",
+  "hostingDeployed": false,
+  "functionsDeployed": false,
+  "playerDataWrites": 0,
+  "featureActivation": false,
+  "b2DeploymentAuthorized": false,
+  "b3DeploymentAuthorized": false
+}

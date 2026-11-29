@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "candidate": "7209a85730d6d42b1c067e8f6f9fd9700f9b5d38",
+  "project": "homebasedb",
+  "mode": "LOCAL_REVIEW_ONLY",
+  "productionWrites": false,
+  "deploymentExecuted": false,
+  "b2": {
+    "approval": "NOT_GRANTED",
+    "region": "asia-east1",
+    "functions": [
+      "gameOpsRefinementReceipt",
+      "gameOpsRefinementDailyStone",
+      "gameOpsRefinementGiftStone",
+      "gameOpsRefinementChestStone",
+      "gameOpsRefinementEconomy",
+      "gameOpsRefinementBattle",
+      "gameOpsRefinementState",
+      "gameOpsRefinementFarmSnapshot"
+    ],
+    "codebase": "nexus-ops",
+    "parameters": {
+      "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+      "NEXUS_FARM_BACKEND_ENABLED": "true",
+      "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false",
+      "NEXUS_REFINEMENT_STATISTICS_ENABLED": "false"
+    },
+    "playerFlags": {
+      "weaponInstanceEnabled": false,
+      "weaponRefinementEnabled": false,
+      "refinementResetEnabled": false,
+      "refinementCombatBonusEnabled": false,
+      "refinementStoneRewardEnabled": false,
+      "refinementReleaseControlEnabled": false
+    },
+    "statisticsCollectionEnabled": false,
+    "maxInstancesPerObserver": 3,
+    "retry": true,
+    "sourceFileCount": 63,
+    "commandAfterApproval": [
+      "firebase",
+      "deploy",
+      "--project=homebasedb",
+      "--config={B2_PREP_DIRECTORY}/firebase.json",
+      "--only=functions:nexus-ops:gameOpsRefinementReceipt,functions:nexus-ops:gameOpsRefinementDailyStone,functions:nexus-ops:gameOpsRefinementGiftStone,functions:nexus-ops:gameOpsRefinementChestStone,functions:nexus-ops:gameOpsRefinementEconomy,functions:nexus-ops:gameOpsRefinementBattle,functions:nexus-ops:gameOpsRefinementState,functions:nexus-ops:gameOpsRefinementFarmSnapshot"
+    ],
+    "rollbackAutomatic": false,
+    "doesNotUpdateB1Callables": true
+  },
+  "b3": {
+    "approval": "NOT_GRANTED",
+    "site": "homebasedb",
+    "target": "nexus-game-admin",
+    "preparedByUser": "/home/duncan_yen/nexus-admin-approved.IH6XC5/run/hosting-prep",
+    "expectedSiteFiles": {
+      "app.js": "f5f7192d0c1fc2f73c8857f00786445de821a44d89bb0a1baa7a8e14672ed0f9",
+      "config.js": "d9958d21809d9c0aedaf42944a8400abf7899bd57a6cf95b7011fe9266883367",
+      "index.html": "652dd72ef53d23a258feecce545b3048e946e7ed8f77a95de694a7b33ab79e8a",
+      "login.html": "dd20f0a379018b0257240cf560acee6f930a6d47541b7483246141bebcc0ece9",
+      "login.js": "278b3a3bf50eeca292095206d9b1c0b631964094b8edf8872cde48a764d7cd8a",
+      "management.js": "16b17b769d00904e9d4997939338fe731891fa363636802c17e9be212260243c",
+      "refinement.js": "9823e9a1dc608fb2759b5b45c2268e5d28caf5c393d19c3846f405eda8243e60",
+      "report.js": "1b8c81c4791a350fc1812c256abfbc6303fb6519a836a086de72652f464a339a",
+      "runtime.js": "79952cb418a28232a8aa9649f86dddf8ece20468ca2e8220a0fb38a070108b06",
+      "styles.css": "3cbb118fb31304e9e95f0e8c9b731b54652b0d9c1e8d3178ecb50f78955146c3"
+    },
+    "commandAfterApproval": [
+      "firebase",
+      "deploy",
+      "--project=homebasedb",
+      "--config=/home/duncan_yen/nexus-admin-approved.IH6XC5/run/hosting-prep/firebase.json",
+      "--only=hosting:nexus-game-admin"
+    ],
+    "rollbackVersion": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+    "rollbackCommandAfterSeparateApproval": [
+      "firebase",
+      "hosting:clone",
+      "homebasedb@a1c8db8ea7bb3871",
+      "homebasedb:live",
+      "--project=homebasedb"
+    ],
+    "changesHostingOnly": true
+  },
+  "excluded": [
+    "B1 callable updates",
+    "other regions",
+    "Rules",
+    "player frontend",
+    "player migration",
+    "feature activation",
+    "config publication",
+    "Auth/IAM changes",
+    "alert policy creation",
+    "automatic retry or rollback"
+  ]
+}

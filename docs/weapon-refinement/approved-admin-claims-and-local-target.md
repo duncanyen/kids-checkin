@@ -1,5 +1,7 @@
 # 已核准：單一營運帳號權限及新Hosting準備目錄
 
+> 完成更新：使用者已回傳APPLIED_AND_READBACK_VERIFIED、otherClaimsPreserved／legacyAccessPreserved／localTargetBound均true，並確認原有營運功能正常。[實際結果與人工驗收](evidence/b2-b3-approval-2026-11-29/admin-completion-and-user-acceptance.json)。本次Auth與本機target任務已完成，不要重跑；下方「待Cloud Shell」保留為準備階段歷史。後續只有分開的[B2](b2-observers-deployment-review.md)／[B3](b3-admin-hosting-deployment-review.md)審核，未授權部署或開功能。
+
 2026-11-29（台灣）。使用者已明確授權指定UID補上read/edit/publish/risk、保留其他claims與原有營運能力，並在新準備目錄建立本機Hosting綁定。資源限定homebasedb、UID SHA256=`aa59c361b9db39ad6a3ba5f5858eadac457d01e5fabaec5b69854e320293c062`；原UID不寫入公開Git。
 
 **狀態：工具已準備並通過15項隔離測試；正式Auth變更尚未由本工作區執行。** 本工作區沒有使用者Cloud Shell憑證，實際完成須以Cloud Shell工具讀回結果為準。這項已核准操作不再要求重複授權；也不是B2/B3部署或精煉啟用的授權。

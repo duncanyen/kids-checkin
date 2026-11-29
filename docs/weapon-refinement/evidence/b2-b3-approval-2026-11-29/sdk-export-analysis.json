@@ -1,0 +1,161 @@
+{
+  "mode": "LOCAL_REAL_SDK_EXPORT_ANALYSIS",
+  "project": "demo-nexus-private-farm",
+  "deployed": false,
+  "firestoreCalls": false,
+  "node": "v22.23.4",
+  "entries": [
+    {
+      "name": "gameOpsRefinementReceipt",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_refinement_transactions/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementDailyStone",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_daily_grants/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementGiftStone",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_redemptions/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementChestStone",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_farm_chests/{owner}/boxes/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementEconomy",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_farm_report_events/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementBattle",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_verified_farm_events/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementState",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "ops_weapon_owners/{owner}/states/{id}"
+        },
+        "retry": true
+      }
+    },
+    {
+      "name": "gameOpsRefinementFarmSnapshot",
+      "region": [
+        "asia-east1"
+      ],
+      "platform": "gcfv2",
+      "maxInstances": 3,
+      "eventTrigger": {
+        "eventType": "google.cloud.firestore.document.v1.written",
+        "eventFilters": {
+          "database": "(default)",
+          "namespace": "(default)"
+        },
+        "eventFilterPathPatterns": {
+          "document": "groups/{groupId}/users/{accountId}"
+        },
+        "retry": true
+      }
+    }
+  ]
+}

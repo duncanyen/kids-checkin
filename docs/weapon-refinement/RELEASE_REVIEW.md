@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已確認Auth更新後原營運功能正常，單帳號權限／新本機target任務完成。已分開完成[B2台灣八observer、統計先關閉](b2-observers-deployment-review.md)與[B3僅營運中心Hosting](b3-admin-hosting-deployment-review.md)部署審核，固定7209a85應用來源、63檔B2／10檔B3網站與逐檔manifest、明確排除及驗收／回復範圍；4項產物測試通過。不部署、不啟用、不合併main，等待各自明確核准。
+
 > 最新：指定UID補四項權限／保留原claims與legacy能力及新本機Hosting target已獲使用者明確授權；已備妥[單次執行工具及備份／讀回方案](approved-admin-claims-and-local-target.md)、15項隔離測試通過。不重問授權；目前尚待使用者Cloud Shell實際結果，沒有部署、移轉或啟用精煉，不能將工具準備完成當作Auth已更新。
 
 > 最新指定帳號唯讀結果：site與目前FINALIZED回復版本均確認，UID為啟用中admin，但四項精煉權限全缺；B1準備目錄有效Hosting target未綁。已記錄[結果與最小變更提案](statistics-safety-and-admin-readiness.md#最新指定帳號與hosting結果唯讀完成權限及target尚缺)，包含新增細分權限時保留原legacy存取的相容性處理；未授權、未部署或修改正式claims。
