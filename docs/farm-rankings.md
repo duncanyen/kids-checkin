@@ -1,13 +1,44 @@
-# 固定期間偷蛋排行榜
+# 偷蛋王與打怪王排行榜
 
-右下通知信封上方新增木質獎盃 SVG 按鈕，開啟偷蛋排行榜，顯示公開村落玩家 Top 10、玩家名稱、村落及成功偷蛋顆數。開啟排行榜暫停遊戲操作，關閉／Escape 還原；支援手機直向、橫向及桌面捲動。
+本期記錄期間：**2026/11/30 06:00:00～2026/12/07 00:00:00（Asia/Taipei）**。包含開始時間、不包含截止時間；UTC為2026-11-29T22:00:00Z～2026-12-06T16:00:00Z。11/30午夜至06:00不累積本期分數。
 
-本期記錄時間固定為 **2026/11/9 00:00:00 至 2026/11/15 00:00:00，Asia/Taipei**；包含開始時間，不包含截止那一刻。期間外不再加計，但截止後仍可查看累積成績。視窗顯示「尚未開始／記錄中／已截止」與完整期間，跨越開始或截止點時重讀。下方公告顯示「截止後依排名發放獎勵，這次除金幣外還會有額外驚喜獎品，請大家繼續努力偷蛋，爭取好成績」。本次只更新公告，沒有新增自動發獎／領獎流程。
+兩榜共用 `js/farm/ranking-core.js` 的時間與欄位設定；偷蛋王使用 `farm.stolenEggs20261130`、打怪王使用 `farm.monsterKills20261130`。缺欄位視為0，首次有效成功結算加1，不批次清空玩家文件。上期1123與更早欄位保留，不帶入新榜、不回填發布前的成功紀錄、不新增自動發獎。
 
-每次成功偷一顆任意品種的蛋，在同一筆偷蛋 transaction 增加來源農場的 `farm.stolenEggs20261109`。分類獨立於舊 stolenEggsTotal，不混用舊累計；交易前沿用農場 HTTP Date 校時，交易重試重新檢查時窗。來源群組必須在交易中讀取為公開；被護衛犬攔截、冷卻、空雞舍、滿倉、交易失敗及期間外都不加計。一般偷蛋及匿名訪客通知照常保留。
+偷蛋沿用有效成功偷蛋計數；怪物包含大野狼、老虎、地鼠、烈火龍、巨飛鷹、毒牙眼鏡蛇王、大金剛、遠古巨人、虎頭蜂，共九種。原公開村落資格、群組＋帳號區隔、Top10、同分排序、移除帳號排除、收據冪等與獎勵規則保持。舊週期收據在新週期重送不加分，也不重發雞蛋／戰利品。
 
-排行以 groupId＋accountId 分開計算，同一帳號在不同群組會各自列名、各自累積，不再跨群組加總；玩家名稱下方顯示群組名稱。改名不影響身分；同分依 accountId、groupId 固定排序。僅列出有正數紀錄、帳號未移除且仍屬於該公開村落的玩家；讀取途中村落轉私人或退出成員者不納入。私人村落成員可以查看公開排行，但私人村落的偷蛋不計數。資料於開啟或手動重新整理時讀取，最多同時查四個村落，不持續輪詢全村落。
+## 修改與發布範圍
 
-本期使用新欄位 `stolenEggs20261109` 達成所有玩家本期歸零：缺少該欄位即視為 0，首次成功偷蛋記為 1；上期 `stolenEggs20261102` 與舊累計保留供查考，不參與本期計分或排行。新版本發布後玩家需重新整理村落；不回填發布前的次數。本功能沒有新增 Firebase Functions 或排程，不需要後端部署或批次改寫所有玩家存檔。
+時間、欄位與文字只改共用ranking-core；更新客戶端release marker，避免舊分頁在正式更新後默默繼續操作。既有 `scripts/prepare-game-admin.cjs` 將共用模型封裝至Functions，前後端需同版本；兩者scoreField不符時既有UI顯示同步提示，不能回退全服掃描。相關測試fixture改為新週期，舊週期資料另明確保留作跨週回歸測試。
 
-驗證：`node tests/farm-ranking.test.mjs` 檢查台灣時間邊界、固定期間、公開村落資格、改名可用的群組＋固定帳號區隔、Top 10、同分及舊累計隔離；`FARM_BASE_URL=http://127.0.0.1:8012 node tests/farm-mail-browser.cjs` 使用實際 Phaser 與隔離 Firebase，檢查成功／失敗偷蛋、通知上方入口、活動日期、排行、手機與桌面版面及信箱不受影響。
+正式發布需要既有 `gameOpsFarmTransaction`（可信任累計）與 `gameOpsAnnouncements`（排行查詢）的相容版本，並更新玩家GitHub Pages。正式服務實際region清單及固定來源需於部署方案核對；這次沒有部署Functions、推main、修改正式資料或啟用精煉／統計。原B1/B2/B3成果不重做；新的排行榜更新不能聲稱已在正式區生效。
+
+## 兩個本期索引
+
+需要users collection-group、DESCENDING：
+
+- `farm.stolenEggs20261130`
+- `farm.monsterKills20261130`
+
+既有獨立工具會從共用設定取得兩欄，先唯讀檢查，另行核准後用 `--apply` 新增並保留各欄既有索引；不部署整份indexes.json，不刪上期索引。
+
+```bash
+node scripts/ensure-farm-ranking-index.cjs --project homebasedb
+# 另行核准本期兩個索引後才執行
+node scripts/ensure-farm-ranking-index.cjs --project homebasedb --apply
+# 重複此唯讀檢查直到兩個均READY，未READY不可發布榜單查詢
+node scripts/ensure-farm-ranking-index.cjs --project homebasedb --require-ready
+```
+
+## 驗證
+
+全部765項單元測試通過；其中相關50項單元／後端整合／索引測試通過：台灣起訖毫秒邊界、六小時空窗、1123成績保留、舊偷蛋與打怪收據跨週重送不加分、九種怪物、公開資格、Top10及索引保留。
+
+```bash
+node scripts/prepare-game-admin.cjs
+node --test tests/farm-ranking.test.mjs tests/farm-ranking-index.test.cjs game-admin/tests/farm-ranking-query.test.cjs game-admin/tests/farm-backend-integration.test.cjs game-admin/tests/combat-v2.test.cjs
+WEEKLY_RANKING_TESTS=1 node tests/farm-private-backend-browser.cjs
+```
+
+隔離瀏覽器從原遊戲排行榜入口通過：兩頁籤日期、上期歸零、實際後端驗證擊殺／重送、1025隻顯示、公開資格及320/390/768px。使用真實Phaser＋Chromium與MemoryDB／隔離SDK，沒有正式登入或資料寫入。截圖／記錄見 `docs/weapon-refinement/evidence/weekly-rankings-20261130/`。
+
+更新release marker後，同版本安全恢復測試fixture改讀目前FARM_CLIENT_RELEASE，避免把正常版本誤當舊版而提前停止；沒有放寬實際更新檢查。此次新source已不同於上一輪精煉66項Emulator證據的雜湊，不可拿舊source proof直接核准這個新候選。

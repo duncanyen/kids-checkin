@@ -8,14 +8,14 @@ module.exports=async function checkRankings(page,{docs,owner,errors,probe}){
  const close=async()=>{await panel.getByRole('button',{name:'關閉',exact:true}).click();};
  const sceneId=await page.evaluate(()=>{window.__rankingOriginalScene=__farmGame.scene.getScene('MyFarmScene');return true;});assert.equal(sceneId,true);
  await open();assert.equal(await page.locator('.farm-ranking-row').count(),0);assert.equal(await page.locator('.farm-ranking-empty').isVisible(),true);assert.match(await page.locator('.farm-ranking-status').innerText(),/記錄中.*公開村落.*Top 10/);await close();
- docs['users/self']={accountId:'self',name:'單人測試'};docs[owner].farm.stolenEggs20261123=23;
+ docs['users/self']={accountId:'self',name:'單人測試'};docs[owner].farm.stolenEggs20261130=23;
  await open();assert.equal(await page.locator('.farm-ranking-row').count(),1);assert.equal(await page.locator('.farm-ranking-row--gold img').count(),1);await close();
- docs['users/neighbor']={accountId:'neighbor',name:'第二位成員'};docs['groups/A/users/neighbor'].farm.stolenEggs20261123=12;
+ docs['users/neighbor']={accountId:'neighbor',name:'第二位成員'};docs['groups/A/users/neighbor'].farm.stolenEggs20261130=12;
  await open();assert.equal(await page.locator('.farm-ranking-row').count(),2);await close();
  const groupName='這是非常非常長的村落名稱用來確認不會破版'.repeat(3);
  docs['groups/Rank']={name:groupName,members:Array.from({length:12},(_,i)=>'rank'+i),farmVillageVisibility:'public'};
- for(let i=0;i<12;i++){docs['users/rank'+i]={accountId:'rank'+i,name:i===0?'非常非常長的玩家名稱'.repeat(8):'測試成員'+i};docs['groups/Rank/users/rank'+i]={farm:{stolenEggs20261123:10000-i*100}};}
- docs['groups/B/users/self'].farm.stolenEggs20261123=999999;
+ for(let i=0;i<12;i++){docs['users/rank'+i]={accountId:'rank'+i,name:i===0?'非常非常長的玩家名稱'.repeat(8):'測試成員'+i};docs['groups/Rank/users/rank'+i]={farm:{stolenEggs20261130:10000-i*100}};}
+ docs['groups/B/users/self'].farm.stolenEggs20261130=999999;
  await open();assert.equal(await page.locator('.farm-ranking-row').count(),10);assert.match(await page.locator('.farm-ranking-score').first().textContent(),/10,000 顆/);assert.equal(await page.locator('.farm-ranking-row--normal .farm-ranking-place-number').allTextContents().then(rows=>rows.join(',')),'4,5,6,7,8,9,10');
  assert.equal(await page.locator('.farm-ranking-person strong').first().evaluate(node=>getComputedStyle(node).textOverflow),'ellipsis');
  assert.equal(await page.evaluate(()=>__farmGame.input.enabled),false);

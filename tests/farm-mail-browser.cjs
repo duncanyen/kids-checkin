@@ -214,8 +214,8 @@ const owner = 'groups/A/users/self', welcome = owner + '/farm_notifications/welc
         assert.equal(docs['groups/A/users/neighbor'].farm.eggsReady, eggsBefore - 1);
         assert.deepEqual(Object.keys(visits[0][1]).sort(), ['createdAt', 'note', 'readAt', 'title', 'type']);
         assert.equal(docs[owner].farm.stolenEggsTotal,undefined);
-        const during=Date.now()>=Date.parse('2026-11-23T06:00:00+08:00')&&Date.now()<Date.parse('2026-11-30T00:00:00+08:00');
-        assert.equal(docs[owner].farm.stolenEggs20261123,during?2:undefined);
+        const during=Date.now()>=Date.parse('2026-11-30T06:00:00+08:00')&&Date.now()<Date.parse('2026-12-07T00:00:00+08:00');
+        assert.equal(docs[owner].farm.stolenEggs20261130,during?2:undefined);
         assert.equal(Object.keys(docs).some(path=>path.startsWith('farm_theft_events/')),false);
         await require('./helpers/farm-hud-checks.cjs').clickBack(page,'VisitScene');
         await page.waitForFunction(()=>__farmGame.scene.isActive('LobbyScene'));
@@ -276,18 +276,18 @@ const owner = 'groups/A/users/self', welcome = owner + '/farm_notifications/welc
         await page.getByRole('button',{name:'關閉',exact:true}).click();
         // Global ranking includes only public villages, separates the same account in different groups and caps at ten.
         docs['users/self']={accountId:'self',name:'測試玩家'};
-        docs[owner].farm.stolenEggs20261109=9999;delete docs[owner].farm.stolenEggs20261123;
+        docs[owner].farm.stolenEggs20261109=9999;delete docs[owner].farm.stolenEggs20261130;
         await page.getByRole('button',{name:'開啟排行榜',exact:true}).click();
         await page.locator('.farm-ranking-panel [role=status]').filter({hasText:'尚無本期成功偷蛋紀錄'}).waitFor();
         assert.equal(await page.locator('.farm-ranking-row').count(),0,'old scores must not appear in the new contest');
         await page.getByRole('button',{name:'關閉',exact:true}).click();
-        docs[owner].farm.stolenEggs20261123=50;
+        docs[owner].farm.stolenEggs20261130=50;
         docs['groups/Public']={name:'排行榜村',members:['self',...Array.from({length:12},(_,i)=>'r'+i)],farmVillageVisibility:'public'};
-        docs['groups/Public/users/self']={farm:{stolenEggs20261123:100}};
-        docs['groups/B/users/self'].farm.stolenEggs20261123=9999; // B remains private.
+        docs['groups/Public/users/self']={farm:{stolenEggs20261130:100}};
+        docs['groups/B/users/self'].farm.stolenEggs20261130=9999; // B remains private.
         for(let i=0;i<12;i++){
             docs['users/r'+i]={accountId:'r'+i,name:'排行玩家'+i};
-            docs['groups/Public/users/r'+i]={farm:{stolenEggs20261123:i+1}};
+            docs['groups/Public/users/r'+i]={farm:{stolenEggs20261130:i+1}};
         }
         await page.getByRole('button',{name:'開啟排行榜',exact:true}).click();
         await page.waitForSelector('.farm-ranking-row');

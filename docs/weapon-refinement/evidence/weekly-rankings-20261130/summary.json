@@ -1,0 +1,40 @@
+{
+  "periodTaipei": {
+    "startInclusive": "2026-11-30T06:00:00+08:00",
+    "endExclusive": "2026-12-07T00:00:00+08:00"
+  },
+  "scoreFields": [
+    "farm.stolenEggs20261130",
+    "farm.monsterKills20261130"
+  ],
+  "allUnit": {
+    "tests": 765,
+    "pass": 765,
+    "fail": 0
+  },
+  "rankingUnit": {
+    "tests": 50,
+    "pass": 50,
+    "fail": 0
+  },
+  "browser": {
+    "passed": true,
+    "realPhaser": true,
+    "memoryDB": true,
+    "actualGameRankingEntry": true,
+    "viewportWidths": [
+      320,
+      390,
+      768
+    ]
+  },
+  "archivedScoresPreserved": true,
+  "sourceSha256": {
+    "js/farm/ranking-core.js": "c7032b4470fcdf8d4c60ffa86326bd7d22726883db67d7089c7081bf74b64edd",
+    "js/farm/client-release.js": "c1cc66cd05d8cdec145a3aa62cb8a5c5f713d1548b4be6ab4379b78448f36eea"
+  },
+  "productionWrites": false,
+  "deployed": false,
+  "indexesCreated": false,
+  "featureActivation": false
+}

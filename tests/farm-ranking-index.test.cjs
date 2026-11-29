@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{ensure}=require('../scripts/ensure-farm-ranking-index.cjs');
-const field='farm.stolenEggs20261123';
+const field='farm.stolenEggs20261130';
 const indexes=['ASCENDING','DESCENDING','CONTAINS'].map(value=>({queryScope:'COLLECTION',state:'READY',fields:[{fieldPath:field,...(value==='CONTAINS'?{arrayConfig:value}:{order:value})}]}));
 test('ranking index PATCH preserves all existing indexes, including array indexes, and uses explicit scope',async()=>{
  const calls=[],logs=[];let request;
@@ -28,6 +28,6 @@ test('API and credential errors do not disclose tokens or raw response bodies',a
 
 test('default index plan checks both current contest fields and READY gate blocks missing/building indexes',async()=>{
  const fields=[];await ensure({project:'demo-p',requireReady:true,log:()=>{},run:args=>{const field=args[4];fields.push(field);return JSON.stringify({indexConfig:{indexes:[{queryScope:'COLLECTION_GROUP',state:'READY',fields:[{fieldPath:field,order:'DESCENDING'}]}]}})}});
- assert.deepEqual(fields,['farm.stolenEggs20261123','farm.monsterKills20261123']);
+ assert.deepEqual(fields,['farm.stolenEggs20261130','farm.monsterKills20261130']);
  for(const state of ['CREATING',null])await assert.rejects(ensure({project:'demo-p',requireReady:true,fields:[field],log:()=>{},run:()=>JSON.stringify({indexConfig:{indexes:state?[{queryScope:'COLLECTION_GROUP',state,fields:[{fieldPath:field,order:'DESCENDING'}]}]:[]}})}),/READY|缺少索引/);
 });

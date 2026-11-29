@@ -94,7 +94,7 @@ test('actual custom-token refresh, scoped callable transaction, daily grant and 
  await db.doc('ops_game_config/encounters').set({monsters:hornetPolicy,revision:3});
  await activeRef.delete();await ownerRef.update({'farm.coopLevel':2,'farm.paladinbow':1,'farm.equippedBow':'paladinbow','farm.honey':0});
  await db.doc('groups/emulator-group').update({farmVillageVisibility:'public'});
- const beforeHornetRank=(await ownerRef.get()).data().farm.monsterKills20261123||0;
+ const beforeHornetRank=(await ownerRef.get()).data().farm.monsterKills20261130||0;
  // Negotiate the same V2 page protocol as the real browser before spawning.
  const battlePageId=require('node:crypto').randomUUID();
  const openedPage=await call('gameOpsFarmTransaction',{groupId:'emulator-group',action:'beginBattlePage',battlePageId,combatProtocol:4,requestId:'emulator-hornet-page'},token);
@@ -134,7 +134,7 @@ test('actual custom-token refresh, scoped callable transaction, daily grant and 
  assert.equal((await ownerRef.get()).data().farm.honey,1);
  const rankingCore=await import('../functions/game/ranking-core.js'),settledAt=hornetWins[0].data.result.serverNow;
  const hornetRank=beforeHornetRank+(settledAt>=rankingCore.THEFT_RANKING_START&&settledAt<rankingCore.THEFT_RANKING_END?1:0);
- assert.equal((await ownerRef.get()).data().farm.monsterKills20261123||0,hornetRank);
+ assert.equal((await ownerRef.get()).data().farm.monsterKills20261130||0,hornetRank);
  const monsterRank=await call('gameOpsAnnouncements',{groupId:'emulator-group',action:'ranking',ranking:'monsterKills'},token);assert.equal(monsterRank.status,200,JSON.stringify(monsterRank.data.error||{}));assert.equal(monsterRank.data.result.ranking,'monsterKills');assert.equal(monsterRank.data.result.rows.find(r=>r.accountId===accountId)?.score||0,hornetRank);
  const honeySale={groupId:'emulator-group',battlePageId,action:'sellItem',item:'honey',quantity:1,price:999999,requestId:'emulator-honey-sale'},beforeHoneySale=(await ownerRef.get()).data().farm.coins;
  assert.equal((await call('gameOpsFarmTransaction',honeySale,token)).status,200);assert.equal((await call('gameOpsFarmTransaction',honeySale,token)).status,200);
