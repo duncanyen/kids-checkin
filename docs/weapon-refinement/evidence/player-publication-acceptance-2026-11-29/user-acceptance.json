@@ -1,0 +1,20 @@
+{
+  "source": "user supplied Cloud Shell postcheck and later explicit manual confirmation",
+  "publicationCommit": "34fbba302f1d2357a1840edb9e34557d4dade885",
+  "status": "PLAYER_COMPAT_ARTIFACTS_VERIFIED",
+  "fileCount": 38,
+  "manualV1Acceptance": "USER_CONFIRMED_ALL_NORMAL",
+  "userStatement": "已全部驗收正常",
+  "acceptedAreas": [
+    "login/load",
+    "collect/steal eggs",
+    "cleaning",
+    "shop/inventory/buy/sell/equip",
+    "daily activities",
+    "relogin persistence"
+  ],
+  "deviceBrowserAndExactManualTestTime": "not supplied; do not infer iPhone/Safari test",
+  "noNewFeatureActivationRequested": true,
+  "migrationStillNotAuthorized": true,
+  "independentlyLoggedIntoProductionFromWorkspace": false
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "LOCAL_READ_ONLY_REFRESH_TOOL_TESTS",
+  "tests": {
+    "pass": 7,
+    "fail": 0
+  },
+  "productionPlayerReadsExecutedFromWorkspace": 0,
+  "productionWrites": false,
+  "migrationExecuted": false,
+  "offMachineBackupCreated": false,
+  "fullScopeSnapshotIndependentlyRestored": false,
+  "releaseApproval": false,
+  "sourceSha256": {
+    "scripts/refresh-migration-review-readonly.py": "3df016143f9ec180461e0fc9468f0edf02467e884580144797d88da198147b81",
+    "tests/migration-review-refresh-tests.py": "d51f584ce2634aeecf92fc793e4e4cb8c914f1559f9323f741f4c1ed573f9490"
+  },
+  "existingRealFirestoreSourceProofMatches": true
+}

@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已回傳玩家前端34fbba3正式檔案後檢通過，並明確確認V1全部實際驗收正常；不重做發布或原操作驗收。依要求準備[更新單農場dry-run與備份保護](migration-refresh-review.md)：固定原唯讀工具、同readTime完整farm本機私人快照／雜湊、新planHash與原PITR差異審查，7本機測試通過。正式新讀回仍待Cloud Shell；沒有移轉、異機新備份或功能啟用，不把snapshot保存當成移轉核准。
+
 > 最新：依玩家前端『單次部署與回復指令』準備要求，已完成[操作Runbook](player-compat-deploy-runbook.md)與準備工具。以alternate index建立只改38檔的發布commit／回復候選、23原檔備份及小型bundle，不變更工作樹或main；5項本機bare-Git實際傳輸／漂移／防重送／回復條件測試通過。準備產物不會執行發布，正式Pages設定與關閉參數仍待Cloud Shell唯讀前檢，發布／回復未授權也未執行，B1/B2/B3不重部署。
 
 > 最新正式審查：玩家站21檔中9個V2／安全模組404、倉庫／商店／backend-client三檔為舊版且SHA與新fetch的main 0233ffd一致，**移轉NO-GO**。備份metadata及隔離同scope13欄位比對通過，但快照早14時45分，非完整當前回復證據。已建立[前端相容更新審核範圍](player-compat-publication-review.md)：固定base→候選38檔、manifest及本機patch、3項產物／相依測試通過；未推main／部署／移轉／啟用。
