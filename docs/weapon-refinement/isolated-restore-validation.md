@@ -33,3 +33,13 @@ BASELINE_CHECKS_PASSED只代表此範圍的隔離舊農場基準通過，不是�
 新版summary附去識別的projectionDiagnostics：namespace分類、集合路徑形狀（文件ID替換*，未知collection遮蔽）、farm投影類型與已知欄位存在數，不輸出餘額、ID／姓名或原始內容。--diagnose-shapes-only只做一次投影query並回DIAGNOSTIC_ONLY，不能當對帳PASS；一般模式仍做有界資產核對。重新跑前檢查不是查最新正式資產，仍只讀隔離庫。
 
 目前首次失敗證據保留；修正後的真實隔離audit尚待使用者重跑，發布仍NO_GO。不要重匯入或清庫來解決工具路徑解析問題。
+
+## 修正版真實隔離核對通過
+
+使用者回傳[修正版基準結果](evidence/production-readonly-2026-11-29/isolated-baseline-passed.json)：45份users投影中，27份groups/*/users/*農場、18份全域users；27個farm為map，均為V1。未達501上限，errorCount=0、gaps=[]、BASELINE_CHECKS_PASSED。coins／舊武器數量／裝備檢查通過；refinementStones欄位未出現在投影presence中，按既有規則缺值視0，不能宣稱觀察到27份已存在的精煉石欄位。
+
+ops_weapon_owners／ops_refinement_transactions／ops_refinement_wallet各count=0。這說明該還原快照未觀察到新版個體或精煉交易，不是「已執行全部新版歷史／退款對帳」；沒有歷史可驗者標不適用，不補造紀錄。舊URL解析錯誤已由真實27個農場核對結果解除，首次REVIEW_REQUIRED證據仍保留。
+
+已完成：Firestore snapshot匯出SUCCESSFUL、同備份隔離匯入SUCCESSFUL／143,239文件、三重送作業已取消且無活動import、限定舊農場資產基準通過。仍非全平台備份／全庫hash對照／最新正式餘額／正式精煉開放驗收。releaseApproval=false。
+
+下一步部署前保全四個callable雙區原始source artifact與必要metadata。既有來源版本／回退建置尚未實際保存與驗證，不把目前候選Git當作舊正式artifact。只讀工具保存私人來源檔，不改正式服務、IAM或玩家資料；B1部署仍待具體審閱授權。

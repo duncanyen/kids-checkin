@@ -1,0 +1,56 @@
+{
+  "evidenceSource": "user-returned corrected baseline audit summary",
+  "dateTaipei": "2026-11-29",
+  "project": "gugu-rf-restore-476832900272",
+  "mode": "ISOLATED_READ_ONLY_BASELINE",
+  "productionDocumentReads": 0,
+  "writes": false,
+  "sourceModified": false,
+  "userDocumentsReturned": 45,
+  "farmScopesChecked": 27,
+  "legacyFarms": 27,
+  "v2Farms": 0,
+  "refinementCollectionCounts": {
+    "ops_weapon_owners": 0,
+    "ops_refinement_transactions": 0,
+    "ops_refinement_wallet": 0
+  },
+  "errorCount": 0,
+  "errors": [],
+  "gaps": [],
+  "status": "BASELINE_CHECKS_PASSED",
+  "releaseApproval": false,
+  "projectionDiagnostics": {
+    "queryLimitReached": false,
+    "documentNamespaceKinds": {
+      "RESTORE_PROJECT_ID": 45
+    },
+    "relativePathShapes": {
+      "groups/*/users/*": 27,
+      "users/*": 18
+    },
+    "projectedFarmRepresentation": {
+      "mapValue": 27,
+      "absent": 18
+    },
+    "knownFarmFieldPresence": {
+      "coins": 27,
+      "equippedWeapon": 27,
+      "equippedBow": 16,
+      "mace": 12,
+      "huntingbow": 11,
+      "battleaxe": 15,
+      "ironhammer": 6,
+      "paladinbow": 8,
+      "shortbow": 8,
+      "katana": 2
+    }
+  },
+  "apiRequests": 5,
+  "limitations": [
+    "bounded selected-field restored legacy farm baseline; not a current-production comparison",
+    "no byte/hash or global unique document count attestation",
+    "no V2 or refinement history observed; history validation not exercised",
+    "no auth/chat/photo or full inventory validation"
+  ]
+}

@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：修正版隔離農場基準已由使用者回報通過（27個V1農場、無錯誤／缺口、三個精煉集合為0）。匯出／隔離還原及限定基準前置已完成；尚未部署或開功能。下一步為[原正式Functions來源保全](closed-function-source-archive.md)，仍須審閱回退與其他前置，不把基準PASS當全服發布GO。
+
 > 隔離資產首次核對為REVIEW_REQUIRED：45文件／0農場，確認為audit混用HTTP URL與resource name的解析錯誤。工具及fixture已修復、14測試通過，等待實際隔離重跑；不推定資產遺失，不重匯或部署。詳見[修復紀錄](isolated-restore-validation.md#首次雲端核對未通過資源名稱解析錯誤已修復)。
 
 > 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。

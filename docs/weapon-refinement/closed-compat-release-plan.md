@@ -1,5 +1,7 @@
 # 關閉功能的相容版本發布包（準備完成，未授權執行）
 
+> 最新：修正版隔離農場基準已由使用者回報通過（27個V1農場、無錯誤／缺口、三個精煉集合為0）。匯出／隔離還原及限定基準前置已完成；尚未部署或開功能。下一步為[原正式Functions來源保全](closed-function-source-archive.md)，仍須審閱回退與其他前置，不把基準PASS當全服發布GO。
+
 > 最新：隔離import已SUCCESSFUL，143,239文件與export相符；3筆重送作業均CANCELLED，回傳清單無活動import。下一步為[有界隔離資產基準](isolated-restore-validation.md)，不能把作業完成等同資產全部對帳或部署GO。
 
 > 最新：正式匯出已SUCCESSFUL、metadata物件存在、隔離Firestore服務代理的專案角色已確認。下一步為待核准的[兩項桶層讀取binding](isolated-restore-access-plan.md)；尚未修改IAM、核對空庫或執行import／部署。下方先前未匯出的狀態保留為歷史。
