@@ -1,0 +1,12 @@
+{
+  "firebaseTools": "14.18.0",
+  "node": "22.23.4",
+  "ptyUsed": true,
+  "nonInteractive": false,
+  "force": false,
+  "acceptedOnlyLocalFakeRetryPrompt": true,
+  "exitCode": 0,
+  "passed": true,
+  "realDeploymentCalled": false,
+  "cloudApiCalled": false
+}

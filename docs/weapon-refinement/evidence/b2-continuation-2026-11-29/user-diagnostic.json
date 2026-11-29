@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "USER_RETURNED_READONLY_DIAGNOSTIC",
+  "dateTaipei": "2026-11-29",
+  "evidenceDir": "/home/duncan_yen/nexus-b2-evidence.qjERSB/result",
+  "expectedTargetsPresent": 0,
+  "unexpectedNewFunctions": [],
+  "protectedFunctionsAdded": [],
+  "protectedFunctionsRemoved": [],
+  "protectedFunctionMetadataChanged": [
+    "projects/homebasedb/locations/asia-east1/functions/gameOpsAnnouncementVersion",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveFarmMirror",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveIdentityMirror",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveProfileMirror"
+  ],
+  "metadataChangesOnImmediateRepeat": [
+    "projects/homebasedb/locations/asia-east1/functions/gameOpsAnnouncementVersion",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveFarmMirror",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveIdentityMirror",
+    "projects/homebasedb/locations/asia-southeast1/functions/liveProfileMirror"
+  ],
+  "protectedRunIamChanged": [],
+  "projectIamChanged": false,
+  "hostingReleaseChanged": false,
+  "retryPolicyConfirmationRequired": true,
+  "functionCreateOrUpdateLogged": false,
+  "sourceUploadSuccessLogged": false,
+  "filterOrderProvenFromLiveValues": false,
+  "nextAction": "conditional cryptographic filter-order proof, then same approved B2 interactive continuation only",
+  "b3Authorized": false
+}

@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者唯讀診斷確認B2目標0、IAM／Hosting未變，四舊metadata即時重讀不穩定。已完成[條件式續行](b2-conditional-continuation.md)：只用filter排列精確還原原整份hash後才橋接canonical基準，再由正常CLI確認已核准retry；不force、不弱化真實漂移檢查。14續行＋19回歸及真正CLI/PTy互動測試通過，尚待Cloud Shell單次執行，B3仍未核准。
+
 > 最新B2結果：首跑被Firebase CLI14.18.0 retry政策非互動確認擋下，CLI exit1／verified0；整體protected基準有差異尚未分類。已本機重現真正CLI guard、修正分項診斷與缺少目標分類，19項工具測試通過。[下一步僅唯讀診斷原作業](b2-retry-confirmation-diagnostic.md)，保留證據／席位、不force、不重送、不自動rollback。不能宣稱B2完成，也不開始B3。
 
 > 最新：B2八支台灣observer關閉狀態部署已獲明確核准，並再次要求繼續。已完成[單次部署／來源後檢工具](b2-authorized-deployment.md)與15項隔離測試，固定7209a85及26b20f7 manifest，HOME持久化席位防重送；尚未取得正式執行結果，不冒稱已部署。B3保持未核准，其他權限／玩家資料與開關不改。

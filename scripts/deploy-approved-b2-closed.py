@@ -5,6 +5,7 @@ import datetime as dt
 import fcntl
 import hashlib
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args):return None
 def sha(data):return hashlib.sha256(data).hexdigest()
 def digest(value):return sha(json.dumps(value,sort_keys=True,separators=(',',':')).encode())
+def canonical_metadata(row):
+ # Only this API filter array is an unordered conjunction; retain every value,
+ # duplicate, secret binding, revision and all other array ordering unchanged.
+ result=json.loads(json.dumps(row))
+ filters=result.get('eventTrigger',{}).get('eventFilters')
+ if isinstance(filters,list):result['eventTrigger']['eventFilters']=sorted(filters,key=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')))
+ return result
+def prove_legacy_filter_order(row,old_hash):
+ if digest(row)==old_hash:return 'EXACT_RAW_MATCH'
+ filters=row.get('eventTrigger',{}).get('eventFilters')
+ if not isinstance(filters,list) or len(filters)>6:return None
+ for permutation in itertools.permutations(filters):
+  candidate={**row,'eventTrigger':{**row['eventTrigger'],'eventFilters':list(permutation)}}
+  if digest(candidate)==old_hash:return 'EXACT_RAW_HASH_RECOVERED_BY_FILTER_PERMUTATION'
+ return None
 def save(path,value):
  fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.journal-')
  try:
@@ -87,16 +103,18 @@ def run_policy(row):
  if not m:raise Stop('UNEXPECTED_RUN_SERVICE')
  policy=json.loads(command(['gcloud','run','services','get-iam-policy',m[2],'--region='+m[1],'--project=homebasedb','--billing-project=homebasedb','--format=json']))
  return policy
-def snapshot(cloud,rows):
+def snapshot(cloud,rows,semantic=False):
  protected={}
  for name,row in rows.items():
   if name.rsplit('/',1)[-1] in DOCUMENTS:continue
   policy=run_policy(row)
-  protected[name]={'metadataHash':digest(row),'runPolicyHash':policy_hash(policy) if policy is not None else None}
+  protected[name]={'metadataHash':digest(canonical_metadata(row) if semantic else row),'runPolicyHash':policy_hash(policy) if policy is not None else None}
  project_policy=cloud.request('https://cloudresourcemanager.googleapis.com/v1/projects/homebasedb:getIamPolicy',{})
  if any(b.get('role')=='roles/run.invoker' and any(m in ('allUsers','allAuthenticatedUsers') for m in b.get('members',[])) for b in project_policy.get('bindings',[])):raise Stop('PROJECT_WIDE_PUBLIC_RUN_INVOKER_REQUIRES_REVIEW')
- return {'protected':protected,'projectIamHash':policy_hash(project_policy),
+ result={'protected':protected,'projectIamHash':policy_hash(project_policy),
          'hostingLive':cloud.request('https://firebasehosting.googleapis.com/v1beta1/sites/homebasedb/releases?pageSize=1')}
+ if semantic:result['metadataHashMode']='CANONICAL_EVENT_FILTERS_V1'
+ return result
 def snapshot_diff(before,after):
  old,new=before.get('protected',{}),after.get('protected',{})
  return {'protectedFunctionsAdded':sorted(set(new)-set(old)),
@@ -242,7 +260,7 @@ def postcheck(cloud,evidence):
  save(evidence/'target-checks.json',{'checks':checks,'checkedAt':dt.datetime.now(dt.timezone.utc).isoformat()})
  global_error=None;differences=None;diagnostics={}
  try:
-  after=snapshot(cloud,rows);unchanged=after==baseline;differences=snapshot_diff(baseline,after)
+  after=snapshot(cloud,rows,semantic=baseline.get('metadataHashMode')=='CANONICAL_EVENT_FILTERS_V1');unchanged=after==baseline;differences=snapshot_diff(baseline,after)
   save(evidence/'snapshot-after.json',after)
   if differences['projectIamChanged']:diagnostics['projectIamAudit']=iam_audit_notes(attempt['startedAt'])
   changed=differences['protectedFunctionMetadataChanged']
