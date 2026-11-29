@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：指定UID補四項權限／保留原claims與legacy能力及新本機Hosting target已獲使用者明確授權；已備妥[單次執行工具及備份／讀回方案](approved-admin-claims-and-local-target.md)、15項隔離測試通過。不重問授權；目前尚待使用者Cloud Shell實際結果，沒有部署、移轉或啟用精煉，不能將工具準備完成當作Auth已更新。
+
 > 最新指定帳號唯讀結果：site與目前FINALIZED回復版本均確認，UID為啟用中admin，但四項精煉權限全缺；B1準備目錄有效Hosting target未綁。已記錄[結果與最小變更提案](statistics-safety-and-admin-readiness.md#最新指定帳號與hosting結果唯讀完成權限及target尚缺)，包含新增細分權限時保留原legacy存取的相容性處理；未授權、未部署或修改正式claims。
 
 > 最新：已完成[統計安全修正及營運中心核對準備](statistics-safety-and-admin-readiness.md)：永久來源錯誤冪等隔離＋structured ERROR、刪除／九位時間排序、獨立預設false統計旗標。742單元、14套66項真實Firestore／Rules、5項唯讀工具測試通過；最終source proof匹配。八observer正式尚未部署、API已啟用的使用者回報已記錄。指定UID與Cloud Shell路徑未提供，權限／target／正式告警／回復能力仍待核對；沒有部署或改正式資料／開關。
