@@ -1,0 +1,30 @@
+✔ journal persists exact economic request across reload; same payload cannot mint a new ID (3.895683ms)
+✔ journal imports only scoped legacy economic commands; pure combat is never recovered (1.28878ms)
+✔ account/group scope, corrupted or unavailable durable storage never become an implicit successful recovery (0.984598ms)
+✔ two tabs cannot own the same farm; different farm scopes remain independent (18.380714ms)
+✔ explicit handoff waits for current request and pauses old tab before releasing its lock (5.885442ms)
+✔ missing Web Locks fails closed instead of treating a localStorage lease as atomic ownership (1.409642ms)
+✔ safe updater revalidates same-origin code graph, handles cycles, excludes SDK/assets/API and never clears storage (1.672205ms)
+✔ updater failure or too-large graph aborts update; protocol classifier does not mislabel a gameplay precondition (2.708369ms)
+✔ multiple legitimate in-flight writes can be journalled, unknown results block new unrelated writes (0.649616ms)
+✔ completed common recovery clears only matching specialized weapon/refinement pointers (4.420147ms)
+✔ updater refuses a release that changes while its graph is downloaded (0.609833ms)
+✔ runtime timeout retains a durable original ID; query unknown never invokes the old mutation (8.602318ms)
+✔ runtime stops a storage failure before transport and presents a recoverable safety message (0.807061ms)
+✔ explicit original-ID retry routes update and stale-page rejections without losing the unresolved transaction (3.348838ms)
+✔ client writes durable scope record before request, no attacker costs in payload and success clears it (17.297244ms)
+✔ offline before server accepts preserves pending; recovery queries then retries only original transaction ID (9.788894ms)
+✔ lost committed reset result recovery reads receipt without another refund request (9.958951ms)
+✔ definite stale quote rejection clears record for explicit new preview, not another automatic charge (6.347914ms)
+✔ cross-group pending records are isolated; storage failure prevents sending any economic request (2.671392ms)
+✔ pending operation forbids a new reset; tampered pending storage is not silently discarded (1.540809ms)
+✔ older backend missing Phase5 capability action keeps legacy instance controls available and refinement hidden (1.162813ms)
+✔ switching group while a request is in flight never returns the previous farm result to a new operation (8.557069ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.730961

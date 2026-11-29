@@ -1,0 +1,56 @@
+TAP version 13
+# Subtest: real Firestore migration twice gives 3 unique instances and keeps exact equipped weapon
+ok 1 - real Firestore migration twice gives 3 unique instances and keeps exact equipped weapon
+  ---
+  duration_ms: 614.016788
+  type: 'test'
+  ...
+# Subtest: real contention: parallel buys, response-loss replay and distinct-ID duplicate sale are atomic
+ok 2 - real contention: parallel buys, response-loss replay and distinct-ID duplicate sale are atomic
+  ---
+  duration_ms: 9679.002262
+  type: 'test'
+  ...
+# Subtest: real staging/resume blocks sale, keeps unrelated concurrent wallet update, validates all batches
+ok 3 - real staging/resume blocks sale, keeps unrelated concurrent wallet update, validates all batches
+  ---
+  duration_ms: 3110.930747
+  type: 'test'
+  ...
+# Subtest: real cross-owner ID access fails and transaction state remains unchanged
+ok 4 - real cross-owner ID access fails and transaction state remains unchanged
+  ---
+  duration_ms: 265.312914
+  type: 'test'
+  ...
+# [2026-11-29T21:51:33.749Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b32 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:33.801Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b34 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:33.834Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b35 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:33.859Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b36 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:33.966Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b37 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:34.008Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b39 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:34.036Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b3a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# [2026-11-29T21:51:34.058Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x2c484b3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L71, false for 'update' @ L71
+# Subtest: candidate Rules deny client access to owners, allocations, migration and quarantine documents
+ok 5 - candidate Rules deny client access to owners, allocations, migration and quarantine documents
+  ---
+  duration_ms: 742.146717
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14641.503817

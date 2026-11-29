@@ -1,0 +1,13 @@
+✔ valid migrated farm produces one-farm draft with atomic refinement/combat dependency and no reset/rewards (3.429517ms)
+✔ unpublished or invalid config and insufficient materials remain explicit gaps without minting (2.648078ms)
+✔ foreign owners, revoked membership, V1 and mismatching projections cannot pass review (0.814661ms)
+✔ bad release hash, duplicate scope and refinement without combat are rejected (0.474816ms)
+✔ active battles and already-open settings require separate review; CLI has no apply/project mode (1.563581ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.743913

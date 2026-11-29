@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),W=require('../../game-admin/functions/weapon-repository.cjs');
-exports.run=async({page,calls,db,errors,auth,service,setRoll,setReplyDelay})=>{
+exports.run=async({page,calls,db,errors,auth,service,setRoll,setFailBefore,setReplyDelay})=>{
  const own=()=>db.data.get('groups/A/users/alice').farm,dialog=page.locator('[data-result-kind=weapons]'),actor={uid:'alice',groupId:'A',accountId:'alice'},call=async(action,p={})=>(await service.farmTransaction({auth,data:{action,groupId:'A',requestId:crypto.randomUUID(),...p}})).result;
  const count=action=>calls.filter(c=>c.action===action).length;
  const shot=async name=>page.screenshot({path:'/tmp/nexus-phase5/'+name+'.png'});
@@ -35,8 +35,62 @@ exports.run=async({page,calls,db,errors,auth,service,setRoll,setReplyDelay})=>{
  setRoll(9999);await page.emulateMedia({reducedMotion:'reduce'});const beforeFailure=count('refineWeapon');await dialog.getByRole('button',{name:'開始精煉'}).dblclick();await dialog.getByText(/精煉失敗，仍為 \+1/).waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('[data-result-kind=weapons] button')].some(b=>b.textContent==='開始精煉'&&!b.disabled));assert.equal(own().coins,coins-3000);await shot('refinement-failure');assert.equal(count('refineWeapon'),beforeFailure+1);await page.emulateMedia({reducedMotion:'no-preference'});setRoll(0);
  await dialog.getByRole('button',{name:'返回詳細資訊'}).click();await waitDetail();await dialog.getByRole('button',{name:'解除精煉',exact:true}).click();await dialog.getByRole('button',{name:'確認解除'}).waitFor();assert.match(await dialog.textContent(),/300 金幣、0 顆精煉石/);const resetBefore=count('resetRefinement'),beforeCancel=structuredClone(own());await shot('reset-confirmation');await dialog.getByRole('button',{name:'取消',exact:true}).click();assert.equal(count('resetRefinement'),resetBefore);assert.deepEqual(own(),beforeCancel);
  await dialog.getByRole('button',{name:'解除精煉',exact:true}).click();await dialog.getByRole('button',{name:'確認解除'}).dblclick();await dialog.getByText(/解除完成：返還 300 金幣/).waitFor();await waitDetail();assert.equal(count('resetRefinement'),resetBefore+1);assert.equal((await call('getWeapon',{instanceId:id})).refineLevel,0);await shot('reset-result');
- // A lost response is recovered after reloading via the original ID and result query.
- await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();setReplyDelay(400);await page.evaluate(()=>window.__fixtureTimeoutMs=100);await dialog.getByRole('button',{name:'開始精煉'}).click();await dialog.getByRole('button',{name:'確認原交易結果'}).waitFor();const pending=calls.filter(c=>c.action==='refineWeapon').at(-1),committedCoins=own().coins;await page.reload({waitUntil:'domcontentloaded',timeout:30000});await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.entryChecked);await open();await dialog.getByRole('button',{name:'確認原交易結果'}).waitFor();await dialog.getByRole('button',{name:'確認原交易結果'}).click();await dialog.getByText('精煉成功！+1',{exact:true}).waitFor();assert.equal(calls.filter(c=>c.action==='getRefinementResult').at(-1).transactionId,pending.requestId);assert.equal(own().coins,committedCoins);await shot('recovered-original-transaction');setReplyDelay(0);await page.evaluate(()=>window.__fixtureTimeoutMs=undefined);
+ // The shared PWA journal owns completed receipt recovery after reload. It deliberately
+ // removes the specialized pointer; waiting for its old confirmation button is invalid.
+ const recovered=[];
+ async function recoverCommitted(action,startButton,expectedLevel){
+  const before=count(action),queriesBefore=count('getFarmTransactionResult'),money=own().coins,material=own().refinementStones;
+  setReplyDelay(400);await page.evaluate(()=>window.__fixtureTimeoutMs=100);
+  await dialog.getByRole('button',{name:startButton,exact:true}).click();
+  await page.getByRole('heading',{name:'交易結果確認中',exact:true}).waitFor();
+  const pending=calls.filter(c=>c.action===action).at(-1);
+  assert.equal(count(action),before+1);
+  const committedCoins=own().coins,committedStones=own().refinementStones;
+  assert.equal(committedCoins,action==='refineWeapon'?money-1000:money+300);
+  assert.equal(committedStones,action==='refineWeapon'?material-1:material);
+  const pointer=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('nexus.refinement.pending.v1:')).map(k=>JSON.parse(localStorage.getItem(k))));
+  assert.equal(pointer.length,1);assert.equal(pointer[0].requestId,pending.requestId);
+  await shot(action+'-timeout-before-reload');
+  await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+  await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.entryChecked);
+  const receipt=calls.filter(c=>c.action==='getFarmTransactionResult').slice(queriesBefore).find(c=>c.transactionId===pending.requestId);
+  assert.ok(receipt,'startup must query the original receipt');assert.equal(receipt.originalAction,action);
+  assert.equal(count(action),before+1,'receipt lookup must not resubmit the charge/refund');
+  assert.equal(own().coins,committedCoins);assert.equal(own().refinementStones,committedStones);
+  const stored=await page.evaluate(async()=>({pending:(await import('/js/farm/refinement-client.js')).pendingRefinement(),journal:(await import('/js/farm/backend-client.js')).farmSafety.journal.list()}));
+  assert.equal(stored.pending,null);assert.deepEqual(stored.journal,[]);
+  await open();const card=dialog.locator(`[data-weapon-instance-id="${id}"]`);await card.waitFor();assert.match(await card.textContent(),new RegExp('大鐵槌 \\+'+expectedLevel));
+  await card.getByRole('button',{name:'詳細資訊',exact:true}).click();await waitDetail();
+  assert.equal((await call('getWeapon',{instanceId:id})).refineLevel,expectedLevel);
+  assert.equal(await dialog.getByRole('button',{name:'確認原交易結果'}).count(),0);
+  await shot(action+'-recovered-original-transaction');
+  recovered.push({action,originalIdQueried:true,mutationRequests:count(action)-before,coinsAfterCommitUnchanged:true,stonesAfterCommitUnchanged:true,expectedLevel,pendingCleared:true});
+  setReplyDelay(0);await page.evaluate(()=>window.__fixtureTimeoutMs=undefined);
+ }
+ await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();
+ await recoverCommitted('refineWeapon','開始精煉',1);
+ await dialog.getByRole('button',{name:'解除精煉',exact:true}).click();await dialog.getByRole('button',{name:'確認解除'}).waitFor();
+ await recoverCommitted('resetRefinement','確認解除',0);
+ // If no receipt exists, neither startup nor query-only confirmation may charge.
+ // Only the player's explicit original-request retry may submit that same ID.
+ await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();
+ const unknownCoins=own().coins,unknownStones=own().refinementStones,unknownBefore=count('refineWeapon');setFailBefore(true);
+ await dialog.getByRole('button',{name:'開始精煉'}).click();await page.getByRole('heading',{name:'交易結果確認中',exact:true}).waitFor();
+ const unknownId=calls.filter(c=>c.action==='refineWeapon').at(-1).requestId;
+ assert.equal(own().coins,unknownCoins);assert.equal(own().refinementStones,unknownStones);
+ await page.reload({waitUntil:'domcontentloaded',timeout:30000});await page.getByRole('heading',{name:'交易結果確認中',exact:true}).waitFor();
+ const originalQueryCount=count('getFarmTransactionResult');await page.getByRole('button',{name:'確認原交易',exact:true}).click();
+ await page.waitForFunction(()=>!document.querySelector('.farm-safety-actions button:disabled'));
+ assert.ok(count('getFarmTransactionResult')>originalQueryCount);assert.equal(count('refineWeapon'),unknownBefore+1);assert.equal(own().coins,unknownCoins);assert.equal(own().refinementStones,unknownStones);
+ await shot('refineWeapon-unknown-no-auto-charge');
+ await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.getByRole('button',{name:'以原請求重試',exact:true}).click()]);
+ await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.entryChecked);
+ assert.equal(count('refineWeapon'),unknownBefore+2);assert.equal(calls.filter(c=>c.action==='refineWeapon').at(-1).requestId,unknownId);
+ assert.equal(own().coins,unknownCoins-1000);assert.equal(own().refinementStones,unknownStones-1);assert.equal((await call('getWeapon',{instanceId:id})).refineLevel,1);
+ await open();await dialog.locator(`[data-weapon-instance-id="${id}"]`).getByRole('button',{name:'詳細資訊',exact:true}).click();await waitDetail();
+ await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();
+ recovered.push({action:'refineWeapon',scenario:'not-accepted-before-disconnection',queryOnlyDidNotCharge:true,explicitRetrySameId:true,actualDebits:1});
+ require('node:fs').writeFileSync('/tmp/nexus-phase5/recovery-summary.json',JSON.stringify({passed:true,realPhaser:true,memoryDB:true,productionWrites:false,recovery:recovered},null,2));
  // Stale quote is rejected, without silently charging a newly generated proposal.
  await page.waitForFunction(()=>[...document.querySelectorAll('[data-result-kind=weapons] button')].some(b=>b.textContent==='開始精煉'&&!b.disabled));const snapshot=own().coins,statePath=W.statePath(actor,id);db.data.get(statePath).revision++;await dialog.getByRole('button',{name:'開始精煉'}).click();await dialog.getByText(/重新確認/).waitFor();await waitDetail();assert.equal(own().coins,snapshot);
  // Zero resources disables spending. Existing +9 inventory can still be read/reset.

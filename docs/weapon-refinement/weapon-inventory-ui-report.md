@@ -20,3 +20,7 @@ node --test tests/farm-art-cache.test.cjs
 [390px截圖](evidence/weapon-inventory-ui/mobile-390.png)／[320px截圖](evidence/weapon-inventory-ui/mobile-320.png)。截圖為合成測試帳號Alice與隔離武器，非正式指定農場。
 
 完整REFINEMENT_UI_TESTS另外執行兩次，均在「逾時後重新載入，等待確認原交易結果按鈕」15秒超時，未通過；不能將上述介面驗收當成完整精煉回歸通過。本次沒有修改交易恢復邏輯，失敗原因尚未確認。
+
+## 2026-11-30 恢復測試結案更新
+
+已確認原失敗為舊測試預期：共用PWA安全機制於重載自動查回completed原交易並清除精煉專用pointer，測試仍等待已不需要的專用按鈕。更新測試至目前共用恢復流程，新增精煉／解除回應遺失、請求到達前斷線與明確同ID重試案例，完整UI流程通過。原失敗證據保留，詳見refinement-recovery-and-single-farm-review.md。木棒與按鈕獨立commit `87fe9cf9f3ed7c8d90a4e2da3e280d1cf8b82ca3` 已推送發布分支，未發布main／GitHub Pages。

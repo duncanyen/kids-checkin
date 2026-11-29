@@ -1,0 +1,13 @@
+RECOVERY: timeout UI visible before reload
+RECOVERY after reload: {"queries":[{"action":"getFarmTransactionResult","transactionId":"83040858-a904-4393-bae6-00506f0c1bbd"}],"pending":[],"dialog":"關閉我的武器正在讀取武器…"}
+locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-result-kind=weapons]').getByRole('button', { name: '確認原交易結果' }) to be visible[22m
+
+    at exports.run (/workspace/kids-checkin/tests/helpers/refinement-ui-browser.cjs:39:1073)
+    at async /workspace/kids-checkin/tests/farm-private-backend-browser.cjs:170:45 {
+  log: [
+    "  - waiting for locator('[data-result-kind=weapons]').getByRole('button', { name: '確認原交易結果' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}

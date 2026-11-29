@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "realPhaser": true,
+  "memoryDB": true,
+  "productionWrites": false,
+  "recovery": [
+    {
+      "action": "refineWeapon",
+      "originalIdQueried": true,
+      "mutationRequests": 1,
+      "coinsAfterCommitUnchanged": true,
+      "stonesAfterCommitUnchanged": true,
+      "expectedLevel": 1,
+      "pendingCleared": true
+    },
+    {
+      "action": "resetRefinement",
+      "originalIdQueried": true,
+      "mutationRequests": 1,
+      "coinsAfterCommitUnchanged": true,
+      "stonesAfterCommitUnchanged": true,
+      "expectedLevel": 0,
+      "pendingCleared": true
+    },
+    {
+      "action": "refineWeapon",
+      "scenario": "not-accepted-before-disconnection",
+      "queryOnlyDidNotCharge": true,
+      "explicitRetrySameId": true,
+      "actualDebits": 1
+    }
+  ]
+}
