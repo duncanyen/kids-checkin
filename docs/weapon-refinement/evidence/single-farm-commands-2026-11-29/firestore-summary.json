@@ -1,0 +1,28 @@
+{
+  "project": "demo-nexus-private-farm",
+  "host": "127.0.0.1:8094",
+  "realFirestore": true,
+  "memoryDB": false,
+  "emulatorVersion": "1.19.8",
+  "jarSha256": "3aeacaf290bf13ad6e829f962858c141320a85d5d8badcb93847893a95b71510",
+  "sdkVersion": "13.10.0",
+  "tests": 3,
+  "pass": 3,
+  "fail": 0,
+  "exitCode": 0,
+  "sourceSha256": {
+    "scripts/lib/single-farm-migration-guard.cjs": "aefce9d676c0319e5880be0254be837ba84298fa7633aebc539f33b8002970c6",
+    "scripts/run-single-farm-migration.cjs": "ed9bdd071469eb6a038d9d391d64497570620e39a8a7b8e9d8fc04f83f8222cc",
+    "tests/single-farm-migration-guard.emulator.cjs": "dc186c7a4cd83f5628d35f1febaa85dbd9c0205ea83a1b52f9d54050be902a70",
+    "game-admin/functions/migrations/weapon-instances.cjs": "6443ceb4563b6d143565372bfdf594720afece3682ed8bc51aa99daba241b3fe",
+    "game-admin/functions/weapon-repository.cjs": "43e6e37c3405c2d51f065eb669c82f7964f10fed589846729f7f02452ecf3518",
+    "game-admin/functions/domain.cjs": "650e72f6ea0676a82107ed0ed768accb149041a03ec11652d502e1c324d5e5cc",
+    "scripts/lib/weapon-migration-plan.cjs": "b2724e04ac488abdd4ec8b34578e47081c98b02edf0717878100deea7209c6b8",
+    "scripts/lib/weapon-migration-job.cjs": "800145e8a53111bf8406340627f64fd7ac816a8b2e998ae6f533a19a7cc08ec8"
+  },
+  "sourceChangedDuringRun": false,
+  "productionData": false,
+  "deployed": false,
+  "fullOperationalCliCloudAuthTested": false,
+  "passed": true
+}

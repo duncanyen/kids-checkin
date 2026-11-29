@@ -1,5 +1,8 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：完成[同一農場移轉／對帳／條件式回復指令審核方案](single-farm-migration-runbook.md)，固定新be1919e5 plan、19b45ac0指紋與196136e3本機快照；10項guard、6項prepare、3項官方Firestore SDK測試通過。只準備指令，尚待Cloud Shell唯讀前檢及獨立移轉核准；未移轉／回復／啟用，最新快照未異機保存或隔離還原，B1/B2/B3及既有玩家驗收不重做。
+
+
 > 最新：使用者已回傳玩家前端34fbba3正式檔案後檢通過，並明確確認V1全部實際驗收正常；不重做發布或原操作驗收。依要求準備[更新單農場dry-run與備份保護](migration-refresh-review.md)：固定原唯讀工具、同readTime完整farm本機私人快照／雜湊、新planHash與原PITR差異審查，7本機測試通過。正式新讀回仍待Cloud Shell；沒有移轉、異機新備份或功能啟用，不把snapshot保存當成移轉核准。
 
 > 最新：依玩家前端『單次部署與回復指令』準備要求，已完成[操作Runbook](player-compat-deploy-runbook.md)與準備工具。以alternate index建立只改38檔的發布commit／回復候選、23原檔備份及小型bundle，不變更工作樹或main；5項本機bare-Git實際傳輸／漂移／防重送／回復條件測試通過。準備產物不會執行發布，正式Pages設定與關閉參數仍待Cloud Shell唯讀前檢，發布／回復未授權也未執行，B1/B2/B3不重部署。

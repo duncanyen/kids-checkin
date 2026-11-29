@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: exact scope activates two +0 weapon allocations and commits only invariant-preserving farm changes
+ok 1 - exact scope activates two +0 weapon allocations and commits only invariant-preserving farm changes
+  ---
+  duration_ms: 39.348739
+  type: 'test'
+  ...
+# Subtest: replay or simultaneous same-plan invocation never creates four assets
+ok 2 - replay or simultaneous same-plan invocation never creates four assets
+  ---
+  duration_ms: 30.153418
+  type: 'test'
+  ...
+# Subtest: non-weapon and weapon quantity mutation, other owner writes and deletes fail atomically
+ok 3 - non-weapon and weapon quantity mutation, other owner writes and deletes fail atomically
+  ---
+  duration_ms: 10.33957
+  type: 'test'
+  ...
+# Subtest: mutation of a returned farm object cannot alter the captured read-time invariant
+ok 4 - mutation of a returned farm object cannot alter the captured read-time invariant
+  ---
+  duration_ms: 4.558186
+  type: 'test'
+  ...
+# Subtest: read-only wrapper blocks all writes even when a caller tries migration
+ok 5 - read-only wrapper blocks all writes even when a caller tries migration
+  ---
+  duration_ms: 8.510746
+  type: 'test'
+  ...
+# Subtest: rollback preserves newer unrelated progress, retains allocations, and is idempotent
+ok 6 - rollback preserves newer unrelated progress, retains allocations, and is idempotent
+  ---
+  duration_ms: 18.565613
+  type: 'test'
+  ...
+# Subtest: post-activation revision, active battle and upgraded input protocol block conditional rollback
+ok 7 - post-activation revision, active battle and upgraded input protocol block conditional rollback
+  ---
+  duration_ms: 39.563659
+  type: 'test'
+  ...
+# Subtest: transaction callback retry only retains the committed attempt in its audit
+ok 8 - transaction callback retry only retains the committed attempt in its audit
+  ---
+  duration_ms: 16.877318
+  type: 'test'
+  ...
+# Subtest: plan, snapshot, actor, source and expiry bindings fail closed before SDK
+ok 9 - plan, snapshot, actor, source and expiry bindings fail closed before SDK
+  ---
+  duration_ms: 11.653632
+  type: 'test'
+  ...
+# Subtest: durable attempt cannot be overwritten; operational CLI has no synthetic scope override
+ok 10 - durable attempt cannot be overwritten; operational CLI has no synthetic scope override
+  ---
+  duration_ms: 4.312333
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 299.853441

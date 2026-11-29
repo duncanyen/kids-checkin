@@ -1,0 +1,8 @@
+{
+  "scripts/lib/single-farm-migration-guard.cjs": "aefce9d676c0319e5880be0254be837ba84298fa7633aebc539f33b8002970c6",
+  "scripts/run-single-farm-migration.cjs": "ed9bdd071469eb6a038d9d391d64497570620e39a8a7b8e9d8fc04f83f8222cc",
+  "scripts/prepare-single-farm-migration.py": "e4cb9c339b3d3edf528b7754ba39028a622e43ec4abc5e312d028bff0a82470c",
+  "tests/single-farm-migration-guard.test.cjs": "e84c2563759c68d6ea3f927bf961cfc2bc10f29e64acd51e76ddb6cfd1e0d19e",
+  "tests/single-farm-migration-guard.emulator.cjs": "dc186c7a4cd83f5628d35f1febaa85dbd9c0205ea83a1b52f9d54050be902a70",
+  "tests/single-farm-migration-preparation-tests.py": "0d8264ab3637833474995f625a2b3d23eeb8386e0d1251989bc7dda3c4c5cd6e"
+}
