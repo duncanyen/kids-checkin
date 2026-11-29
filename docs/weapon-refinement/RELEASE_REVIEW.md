@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已回報原有登入／收蛋／偷蛋／清潔／買賣裝備／每日／重登保存全部正常。B1相容部署、8/8來源驗證及人工驗收已完成；後續B2/B3與移轉／精煉開放未執行，不自動擴大授權。詳見[B1人工驗收收尾](b1-completion-report.md#使用者原有功能人工驗收通過b1收尾完成)。
+
 > 最新：B1四個callable雙區部署已完成，使用者postcheck於11/29 11:03台灣回8/8 ACTIVE／新revision／60來源檔匹配／六個開關關閉／invoker未改。詳見[B1完成報告](b1-completion-report.md)。不用重送部署；原遊戲正式交易驗收及後續精煉開放尚未進行。
 
 > 最新：使用者已完成B1 Firebase部署，exit0（11/29 10:55:52台灣）。不再標尚未執行；下一步僅[部署後metadata／實際source ZIP核對](b1-readonly-postcheck.md)，allFunctionsVerified仍待實際結果，不重送部署或啟用新功能。

@@ -1,0 +1,26 @@
+{
+  "evidenceSource": "explicit user manual acceptance statement in chat",
+  "reportedDateTaipei": "2026-11-29",
+  "userStatement": "以上都正常，都有驗證",
+  "scope": "existing gameplay following closed-feature B1 backend deployment",
+  "results": {
+    "login_and_load": "USER_REPORTED_PASS",
+    "harvest": "USER_REPORTED_PASS",
+    "steal": "USER_REPORTED_PASS",
+    "cleaning": "USER_REPORTED_PASS",
+    "purchase_equip_sell": "USER_REPORTED_PASS",
+    "checkin_and_daily_tasks": "USER_REPORTED_PASS",
+    "persistence_after_relogin": "USER_REPORTED_PASS"
+  },
+  "groupProvided": false,
+  "preciseTestTimeProvided": false,
+  "deviceBrowserProvided": false,
+  "screenshotsOrTransactionIdsProvided": false,
+  "automatedProductionGameplayTestPerformedByAssistant": false,
+  "refinementActivationTested": false,
+  "weaponMigrationTested": false,
+  "fullPwaPhysicalDeviceAcceptanceStatus": "DEFERRED_BY_USER unchanged",
+  "allNewFeaturesRemainClosedPerLastVerifiedDeployment": true,
+  "additionalDeploymentExecuted": false,
+  "fullPlayerRefinementReleaseReady": false
+}
