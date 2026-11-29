@@ -1,0 +1,23 @@
+{
+  "status": "LOCAL_PREPARATION_ONLY",
+  "runtimeCandidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "readOnlyToolTests": {
+    "pass": 11,
+    "fail": 0
+  },
+  "existingMigrationTests": {
+    "pass": 9,
+    "fail": 0
+  },
+  "migrationCoreFilesMatchDeployedB1": true,
+  "productionPlayerReads": 0,
+  "productionWrites": 0,
+  "migrationExecuted": false,
+  "featureActivation": false,
+  "testScope": "USER_SELECTED_ONE_FARM_NOT_YET_VERIFIED",
+  "sourceSha256": {
+    "scripts/review-weapon-migration-readonly.py": "ca0a903e012cb9d4c6ff7ce5c12b91e259f4fe1dc531fee5141697b50f4ec4db",
+    "tests/migration-readonly-review-tests.py": "5d41c7ad9ac595dbd5a22a2bc4de2c557ec8177882160e839b025281fe4389b0"
+  },
+  "existingRealFirestoreSourceProofMatches": true
+}

@@ -1,0 +1,10 @@
+{
+  "source": "user explicitly supplied one groupId/accountId/Profile ID",
+  "scopeHash": "d636b7ede9ec0d2a104d23d81b0b4c2e84f58eb9aa79c50c40b418b427d5cd85",
+  "scopeCount": 1,
+  "rawIdentifiersStoredInGit": false,
+  "identityAndMembershipVerified": false,
+  "productionDryRunExecuted": false,
+  "migrationAuthorized": false,
+  "featureActivation": false
+}

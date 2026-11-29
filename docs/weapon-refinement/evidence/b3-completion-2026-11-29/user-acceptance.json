@@ -1,0 +1,20 @@
+{
+  "source": "user supplied Cloud Shell postcheck and explicit manual acceptance",
+  "status": "B3_HOSTING_DEPLOYMENT_VERIFIED",
+  "candidate": "7209a85730d6d42b1c067e8f6f9fd9700f9b5d38",
+  "project": "homebasedb",
+  "release": "sites/homebasedb/releases/1795956632597000",
+  "version": "sites/homebasedb/versions/52f50f96cb6d68fc",
+  "rollbackVersion": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+  "applicationFilesVerified": 10,
+  "cliExitCode": 0,
+  "allFunctionsIamUnchanged": true,
+  "statisticsEnabled": false,
+  "featureActivation": false,
+  "errors": [],
+  "manualBrowserAcceptance": "USER_REPORTED_ALL_FOUR_PASSED",
+  "userStatement": "新版營運中心四項驗收全部正常",
+  "initialMenuVisibilityIssue": "user reported missing entry before later full acceptance; no independently confirmed cause",
+  "actualEventDeliveryTested": false,
+  "independentlyLoggedIntoProductionFromWorkspace": false
+}
