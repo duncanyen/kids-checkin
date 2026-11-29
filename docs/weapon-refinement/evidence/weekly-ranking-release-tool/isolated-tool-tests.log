@@ -38,11 +38,11 @@
   "featureActivation": false,
   "playerWrites": false,
   "noAutomaticRetry": true,
-  "output": "/tmp/tmp06m0k7fv/result"
+  "output": "/tmp/tmp6emqav6c/result"
 }
 開始已核准的兩個本期索引；保留其他索引
-......
+.......
 ----------------------------------------------------------------------
-Ran 10 tests in 0.069s
+Ran 11 tests in 0.072s
 
 OK

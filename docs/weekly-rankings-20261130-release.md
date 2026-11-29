@@ -48,6 +48,6 @@ python3 "$NEXUS_RANK_RELEASE/release.py" \
 ## 測試與剩餘驗收
 
 - 固定應用候選既有765項單元測試與遊戲入口排行瀏覽器驗證通過，證據見farm-rankings.md。
-- 操作工具10項隔離測試通過：單檔ZIP變更、路徑安全、關閉預設／runtime、service／密鑰設定保留、精確四資源、真Git alternate-index兩檔commit與工作樹不變、索引失敗不得部署／推main、四次source-only PATCH後才推送及持久席位拒絕覆寫。
+- 操作工具11項隔離測試通過：單檔ZIP變更、路徑安全、關閉預設／runtime、service／密鑰設定保留、精確四資源、真Git alternate-index兩檔commit與工作樹不變、索引失敗不得部署／推main、四次source-only PATCH後才推送及持久席位拒絕覆寫。
 - 測試中Google API為fixture；不能當成正式API／IAM／簽名URL已執行成功。實際source-only發佈、四個建置作業、索引READY、公開SHA仍由Cloud Shell腳本取得；沒有在工作區假造RELEASE_VERIFIED。
 - 發布後人工重新登入／重新整理，從排行榜原入口查看兩頁籤新日期。已有本期有效成績可顯示，不要求所有人必須0；驗證不重送已完成移轉或啟用精煉。

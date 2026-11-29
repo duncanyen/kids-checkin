@@ -25,6 +25,9 @@ class Tests(unittest.TestCase):
   for key in ['NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED','NEXUS_REFINEMENT_STATISTICS_ENABLED']:
    row=function();row['serviceConfig']['environmentVariables'][key]='true'
    with self.assertRaises(m.Stop):m.closed(row,'gameOpsFarmTransaction','asia-east1')
+ def test_older_readonly_announcement_source_can_omit_later_feature_definitions(self):
+  old=archive({'weapon-instance-config.cjs':b'const weaponInstanceEnabled=false;'});new,_=m.patch_archive(old,NEW,'gameOpsAnnouncements');self.assertEqual(m.archive_map(new)['game/ranking-core.js'],m.NEW['js/farm/ranking-core.js'])
+  with self.assertRaises(m.Stop):m.patch_archive(old,NEW,'gameOpsFarmTransaction')
  def test_runtime_identity_and_existing_parameters_must_match(self):
   for mutate in [lambda r:r.update(state='DEPLOYING'),lambda r:r.update(name='projects/other/locations/asia-east1/functions/gameOpsFarmTransaction'),lambda r:r['buildConfig'].update(runtime='nodejs20')]:
    row=function();mutate(row)

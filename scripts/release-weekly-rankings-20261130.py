@@ -74,7 +74,8 @@ def patch_archive(data,replacement,name):
   if flags:
    source=z.read(flags[0]).decode()
    for key in ['weaponInstanceEnabled','weaponRefinementEnabled','refinementResetEnabled','refinementCombatBonusEnabled','refinementStoneRewardEnabled','refinementReleaseControlEnabled']:
-    if not re.search(r'const\s+'+key+r'\s*=\s*false\s*;',source):raise Stop('SOURCE_FEATURE_DEFAULT_NOT_CLOSED')
+    declared=re.search(r'const\s+'+key+r'\s*=',source)
+    if (name=='gameOpsFarmTransaction' or declared) and not re.search(r'const\s+'+key+r'\s*=\s*false\s*;',source):raise Stop('SOURCE_FEATURE_DEFAULT_NOT_CLOSED')
   buf=io.BytesIO()
   with zipfile.ZipFile(buf,'w') as out:
    for x in rows:out.writestr(copy.copy(x),replacement if x.filename==target[0] else z.read(x))
