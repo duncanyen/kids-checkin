@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "checkedAtTaipei": "2026-11-29T11:03:18.756090+08:00",
+  "status": "B1_METADATA_AND_SOURCE_VERIFIED",
+  "project": "homebasedb",
+  "candidateCommit": "363621ced38e9ca704b16ee61ff2213866766510",
+  "verifiedInstances": 8,
+  "checks": [
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-east1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsfarmtransaction-00020-bud",
+      "newRevision": "gameopsfarmtransaction-00021-wal",
+      "updateTime": "2026-11-29T02:55:32.760210880Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-east1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsadmin-00009-buw",
+      "newRevision": "gameopsadmin-00010-buh",
+      "updateTime": "2026-11-29T02:55:24.862759255Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-east1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsdailychallenges-00005-dam",
+      "newRevision": "gameopsdailychallenges-00006-vus",
+      "updateTime": "2026-11-29T02:55:34.074547611Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-east1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsredeem-00004-mah",
+      "newRevision": "gameopsredeem-00005-voh",
+      "updateTime": "2026-11-29T02:55:33.511082951Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsFarmTransaction",
+      "region": "asia-southeast1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsfarmtransaction-00032-rug",
+      "newRevision": "gameopsfarmtransaction-00033-lub",
+      "updateTime": "2026-11-29T02:55:47.028585578Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsAdmin",
+      "region": "asia-southeast1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsadmin-00033-len",
+      "newRevision": "gameopsadmin-00034-yos",
+      "updateTime": "2026-11-29T02:55:44.185848280Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsDailyChallenges",
+      "region": "asia-southeast1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsdailychallenges-00020-nor",
+      "newRevision": "gameopsdailychallenges-00021-ruw",
+      "updateTime": "2026-11-29T02:55:46.857026773Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    },
+    {
+      "function": "gameOpsRedeem",
+      "region": "asia-southeast1",
+      "verified": true,
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "previousRevision": "gameopsredeem-00028-guf",
+      "newRevision": "gameopsredeem-00029-haj",
+      "updateTime": "2026-11-29T02:55:46.828896853Z",
+      "parameters": {
+        "NEXUS_PRIVATE_IDENTITY_ENABLED": "true",
+        "NEXUS_FARM_BACKEND_ENABLED": "true",
+        "NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED": "false"
+      },
+      "invokerPolicyUnchanged": true,
+      "applicationFilesMatched": 60,
+      "candidateSourceMatched": true,
+      "sixPackagedDefaultsClosed": true,
+      "sourceArchiveSha256": "ceaa800ff926f281b7358a101b4923f41daab095852b546766f2d885997977c1"
+    }
+  ],
+  "error": null,
+  "productionPlayerDocumentReads": 0,
+  "productionWrites": false,
+  "deploymentResubmitted": false,
+  "iamChangedByChecker": false,
+  "playerRefinementActivated": false,
+  "scope": "four callables, two regions; metadata, invoker policy and packaged application source only",
+  "limitations": [
+    "not an actual authenticated gameplay transaction test",
+    "not Hosting/Rules/observer/migration/feature rollout acceptance",
+    "new source/code checks do not authorize opening player refinement"
+  ],
+  "evidenceSource": "user-returned authenticated read-only postcheck result",
+  "postcheckEvidenceDirectory": "/tmp/nexus-b1-postcheck.FVdiFg/result"
+}

@@ -1,5 +1,7 @@
 # B1部署後唯讀驗證
 
+> 最新：B1四個callable雙區部署已完成，使用者postcheck於11/29 11:03台灣回8/8 ACTIVE／新revision／60來源檔匹配／六個開關關閉／invoker未改。詳見[B1完成報告](b1-completion-report.md)。不用重送部署；原遊戲正式交易驗收及後續精煉開放尚未進行。
+
 日期：2026-11-29；使用者已回傳Firebase Deploy complete、exit0，完成時間10:55:52（台灣）。[CLI結果證據](evidence/production-readonly-2026-11-29/b1-cli-deploy-complete.json)。這次B1已實際執行，不再標示「尚未部署」；八個實例是否都符合目標仍待唯讀驗證，不因CLI exit0自動補PASS。
 
 工具 `scripts/check-closed-deploy-result.py`，--prepared-dir固定本次/tmp/nexus-closed-deploy-prep.ZsAliO/result，--output新私人目錄。沒有deploy／apply／IAM修改／業務交易路徑。
