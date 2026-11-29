@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "a887d3f3cce55ee4da96",
+  "revision": "610a09ec33bc5b7a0543",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -30,6 +30,7 @@
     "assets/farm/chest/v1/frames/chest_06_settle.png": "697894a3fee976b0bf6d",
     "assets/farm/chest/v1/frames/chest_07_opened.png": "cbf18a7b50c0276239c0",
     "assets/farm/chest/v1/manifest.json": "cd623f28c4d657e0c925",
+    "assets/farm/club.png": "b6c4b000d84d407eac7a",
     "assets/farm/cobra-fang.png": "741c89e8ae3efaef5592",
     "assets/farm/cobra-sheet.json": "5a8d97979731944130c5",
     "assets/farm/cobra-sheet.png": "fad2ccd1d057490bd5f7",

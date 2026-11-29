@@ -6,6 +6,27 @@ exports.run=async({page,calls,db,errors,auth,service,setRoll,setReplyDelay})=>{
  const waitDetail=()=>dialog.getByRole('button',{name:'精煉',exact:true}).waitFor();
  const open=async()=>{await page.locator('.farm-hud-bottom button[aria-label=倉庫]').click();await page.waitForFunction(()=>window.__farmGame.scene.isActive('WarehouseScene'));const p=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('WarehouseScene'),o=s.categoryTabs.tabs.get('weapons').background,w=o.getWorldTransformMatrix().transformPoint(0,0),q=s.cameras.main.matrix.transformPoint(w.x-s.cameras.main.scrollX,w.y-s.cameras.main.scrollY),r=s.game.canvas.getBoundingClientRect();return{x:r.x+q.x/s.scale.width*r.width,y:r.y+q.y/s.scale.height*r.height};});await page.mouse.click(p.x,p.y);};
  const warehouseStart=Date.now();await open();await dialog.locator('[data-weapon-instance-id]').nth(3).waitFor();require('node:fs').writeFileSync('/tmp/nexus-phase5/warehouse-load.json',JSON.stringify({environment:'local headless Chromium + real Phaser + MemoryDB/isolated SDK; no actual Firebase network or physical iPhone',sampleCount:1,firstWarehouseToFourCardsMs:Date.now()-warehouseStart,renderedCards:4,serverPageLimit:20,listRpcCount:count('listWeapons'),capabilitiesRpcCount:count('getRefinementCapabilities'),perCardDetailRpcCount:count('getWeaponDetails')},null,2));const cards=dialog.locator('.farm-weapon-card').filter({hasText:'大鐵槌 +0'});assert.equal(await cards.count(),3);const ids=await cards.evaluateAll(n=>n.map(n=>n.dataset.weaponInstanceId));assert.equal(new Set(ids).size,3);
+ // Inventory controls remain equal-size and identifiers stay out of player-facing text.
+ for(const [width,height] of [[320,568],[390,844],[402,874],[768,1024]]){
+  await page.setViewportSize({width,height});
+  const heading=await dialog.locator('.farm-weapon-header').evaluate(n=>({button:n.querySelector('button').getBoundingClientRect().toJSON(),title:n.querySelector('h2').getBoundingClientRect().toJSON()}));assert.ok(heading.button.right<=heading.title.x);
+  const layout=await dialog.locator('.farm-weapon-card').evaluateAll(nodes=>nodes.map(card=>({text:card.textContent,title:card.querySelector('span').title,rect:card.getBoundingClientRect().toJSON(),buttons:[...card.querySelectorAll('.farm-weapon-actions button')].map(b=>({rect:b.getBoundingClientRect().toJSON(),fits:b.scrollWidth<=b.clientWidth}))})));
+  for(const card of layout){assert.doesNotMatch(card.text,/系統綁定|編號/);assert.equal(card.title,'');assert.equal(card.buttons.length,3);for(const button of card.buttons){assert.ok(Math.abs(button.rect.width-card.buttons[0].rect.width)<1);assert.equal(button.rect.height,44);assert.ok(button.fits);assert.ok(button.rect.x>=card.rect.x&&button.rect.right<=card.rect.right);}}
+  assert.ok(await page.evaluate(()=>window.__farmGame.textures.get('club').getSourceImage().width>100));
+  await shot(`weapon-cards-${width}`);
+ }
+ await page.setViewportSize({width:390,height:844});
+ if(process.env.WEAPON_CARD_UI_ONLY==='1'){
+  await dialog.locator('.farm-weapon-card').first().getByRole('button',{name:'詳細資訊'}).click();
+  await dialog.getByRole('button',{name:'返回武器清單'}).waitFor();
+  await dialog.getByRole('button',{name:'返回武器清單'}).click();
+  await dialog.locator('.farm-weapon-card').first().waitFor();
+  await dialog.getByRole('button',{name:'關閉',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('WarehouseScene').input.enabled),true);
+  assert.equal(count('equipWeapon')+count('sellItem')+count('discardItem')+count('refineWeapon')+count('resetRefinement'),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS weapon cards from actual warehouse: 320/390/402/768px equal 44px controls, no IDs/binding text, illustrated club texture, details/back/close, zero asset mutations.');return;
+ }
  const selected=cards.filter({has:page.getByRole('button',{name:'裝備',exact:true})}).first(),id=await selected.getAttribute('data-weapon-instance-id');await selected.getByRole('button',{name:'詳細資訊'}).click();await waitDetail();await shot('weapon-details-390');assert.match(await dialog.textContent(),/原始攻擊力.*200/s);
  await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();assert.match(await dialog.textContent(),/100%/);assert.equal(await dialog.getByText(/保底/).count(),0);await shot('refinement-preview-390');
  await page.evaluate(()=>{const rows=document.querySelector('[data-result-kind=weapons] .farm-chest-inventory'),original=rows.animate.bind(rows);let first=true;rows.animate=(...args)=>{if(first){first=false;throw Error('isolated visual animation failure');}return original(...args);};});
