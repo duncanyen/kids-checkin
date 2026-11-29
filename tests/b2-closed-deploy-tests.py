@@ -149,5 +149,41 @@ class Tests(unittest.TestCase):
             self.assertEqual(result['verifiedFunctions'],8)
             self.assertFalse(result['protectedServicesProjectIamHostingUnchanged'])
             self.assertEqual(result['status'],'POSTCHECK_REQUIRED_NO_RESUBMIT')
+    def test_retry_prompt_abort_is_classified_as_zero_targets_not_bad_runtime(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d);(out/'manifest.json').write_bytes(RAW)
+            b2.save(out/'baseline.json',{'protected':{},'projectIamHash':b2.policy_hash({}),'hostingLive':{}})
+            b2.save(out/'attempt.json',{'project':b2.PROJECT,'candidate':b2.CANDIDATE,'functions':list(b2.DOCUMENTS),'startedAt':'2026-11-29T03:00:00+00:00'})
+            b2.save(out/'cli-result.json',{'exitCode':1})
+            (out/'firebase.log').write_text('Error: Pass the --force option to deploy functions with a failure policy')
+            cloud=FakeCloud(b'');cloud.functions=lambda:{}
+            with patch.object(b2,'run_policy',return_value={}),patch('builtins.print'):
+                self.assertFalse(b2.postcheck(cloud,out))
+            result=json.loads((out/'postcheck.json').read_text())
+            self.assertEqual(result['expectedTargetsPresent'],0)
+            self.assertTrue(result['cliFailure']['retryPolicyConfirmationRequired'])
+            self.assertTrue(all(c['error']=='TARGET_NOT_IN_COMPLETE_INVENTORY' for c in result['checks']))
+            self.assertFalse(result['protectedDiff']['projectIamChanged'])
+            self.assertEqual(cloud.archiveReads,0)
+    def test_component_diff_distinguishes_functions_iam_and_hosting(self):
+        before={'protected':{'old':{'metadataHash':'a','runPolicyHash':'p'}},'projectIamHash':'old','hostingLive':{'id':'same'}}
+        after={'protected':{'old':{'metadataHash':'b','runPolicyHash':'p'}},'projectIamHash':'new','hostingLive':{'id':'same'}}
+        result=b2.snapshot_diff(before,after)
+        self.assertEqual(result['protectedFunctionMetadataChanged'],['old'])
+        self.assertEqual(result['protectedRunIamChanged'],[])
+        self.assertTrue(result['projectIamChanged'])
+        self.assertFalse(result['hostingReleaseChanged'])
+    def test_iam_audit_is_bounded_read_and_redacts_principal_members(self):
+        rows=[{'timestamp':'2026-11-29T03:00:01Z','protoPayload':{'methodName':'SetIamPolicy','resourceName':'projects/homebasedb','authenticationInfo':{'principalEmail':'private@example.test'},'serviceData':{'policyDelta':{'bindingDeltas':[{'action':'ADD','role':'roles/eventarc.serviceAgent','member':'serviceAccount:private@example.test'}]}}}}]
+        with patch.object(b2,'command',return_value=json.dumps(rows)) as query:
+            result=b2.iam_audit_notes('2026-11-29T03:00:00+00:00')
+        self.assertNotIn('private@example.test',json.dumps(result))
+        self.assertIn('--limit=20',query.call_args.args[0])
+        self.assertIn('cloudresourcemanager.googleapis.com',query.call_args.args[0][3])
+    def test_diagnostic_revision_disables_old_noninteractive_deploy_path(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as d,patch.object(b2,'tools',side_effect=AssertionError('no deploy')):
+            with self.assertRaisesRegex(b2.Stop,'NONINTERACTIVE_RETRY_POLICY_DEPLOY_PATH_DISABLED'):
+                b2.execute(SimpleNamespace(postcheck_only=False),Path(d))
 
 if __name__=='__main__':unittest.main()

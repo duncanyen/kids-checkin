@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Approved B2 only: prepare pinned sources, deploy once, read-only postcheck. Never Hosting/Rules/Auth."""
+"""Read-only diagnosis/postcheck of B2. The legacy noninteractive deploy path is disabled."""
 import argparse
 import datetime as dt
 import fcntl
@@ -97,6 +97,35 @@ def snapshot(cloud,rows):
  if any(b.get('role')=='roles/run.invoker' and any(m in ('allUsers','allAuthenticatedUsers') for m in b.get('members',[])) for b in project_policy.get('bindings',[])):raise Stop('PROJECT_WIDE_PUBLIC_RUN_INVOKER_REQUIRES_REVIEW')
  return {'protected':protected,'projectIamHash':policy_hash(project_policy),
          'hostingLive':cloud.request('https://firebasehosting.googleapis.com/v1beta1/sites/homebasedb/releases?pageSize=1')}
+def snapshot_diff(before,after):
+ old,new=before.get('protected',{}),after.get('protected',{})
+ return {'protectedFunctionsAdded':sorted(set(new)-set(old)),
+         'protectedFunctionsRemoved':sorted(set(old)-set(new)),
+         'protectedFunctionMetadataChanged':[n for n in sorted(set(old)&set(new)) if old[n].get('metadataHash')!=new[n].get('metadataHash')],
+         'protectedRunIamChanged':[n for n in sorted(set(old)&set(new)) if old[n].get('runPolicyHash')!=new[n].get('runPolicyHash')],
+         'projectIamChanged':before.get('projectIamHash')!=after.get('projectIamHash'),
+         'hostingReleaseChanged':before.get('hostingLive')!=after.get('hostingLive')}
+def cli_failure_notes(evidence):
+ log=(evidence/'firebase.log').read_text(errors='replace') if (evidence/'firebase.log').exists() else ''
+ return {'retryPolicyConfirmationRequired':'Pass the --force option to deploy functions with a failure policy' in log,
+         'functionCreateOrUpdateLogged':bool(re.search(r'functions: (?:creating|updating) ',log)),
+         'sourceUploadSuccessLogged':'functions source uploaded successfully' in log}
+def iam_audit_notes(started):
+ try:
+  start=dt.datetime.fromisoformat(started);end=min(dt.datetime.now(dt.timezone.utc),start+dt.timedelta(minutes=15))
+  if start.tzinfo is None:raise Stop('ATTEMPT_TIMEZONE_MISSING')
+  query='protoPayload.serviceName="cloudresourcemanager.googleapis.com" AND protoPayload.methodName:"SetIamPolicy" AND timestamp>="'+start.isoformat()+'" AND timestamp<="'+end.isoformat()+'"'
+  rows=json.loads(command(['gcloud','logging','read',query,'--project=homebasedb','--billing-project=homebasedb','--limit=20','--format=json']))
+  result=[]
+  for row in rows:
+   payload=row.get('protoPayload',{});delta=payload.get('serviceData',{}).get('policyDelta',{}) or payload.get('metadata',{}).get('policyDelta',{})
+   items=[]
+   for change in delta.get('bindingDeltas',[]):
+    member=change.get('member','');items.append({'action':change.get('action'),'role':change.get('role'),'memberSha256':sha(member.encode()),'memberKind':'PUBLIC' if member in ('allUsers','allAuthenticatedUsers') else 'SERVICE_ACCOUNT' if member.startswith('serviceAccount:') else 'OTHER'})
+   actor=payload.get('authenticationInfo',{}).get('principalEmail','')
+   result.append({'timestamp':row.get('timestamp'),'method':payload.get('methodName'),'resource':payload.get('resourceName'),'principalSha256':sha(actor.encode()),'deltas':items})
+  return {'status':'BOUNDED_AUDIT_READ','entries':result,'emptyDoesNotProveNoChange':True}
+ except Exception:return {'status':'AUDIT_READ_UNAVAILABLE_NO_IAM_CHANGE_ATTEMPTED'}
 def preflight(cloud):
  rows=cloud.functions()
  if any(name.rsplit('/',1)[-1] in DOCUMENTS for name in rows):raise Stop('TARGET_ALREADY_EXISTS_DO_NOT_OVERWRITE_OR_RETRY')
@@ -196,6 +225,7 @@ def postcheck(cloud,evidence):
   item={'function':name,'verified':False}
   try:
    row=rows.get('projects/homebasedb/locations/asia-east1/functions/'+name,{})
+   if not row:raise Stop('TARGET_NOT_IN_COMPLETE_INVENTORY')
    src=validate_target(row,name,attempt['startedAt']);key=digest(src)
    if key not in cache:
     data=cloud.request('https://storage.googleapis.com/storage/v1/b/'+src['bucket']+'/o/'+urllib.parse.quote(src['object'],safe='')+'?alt=media&generation='+str(src['generation']),binary=True)
@@ -210,8 +240,18 @@ def postcheck(cloud,evidence):
   except Exception as e:item['error']=str(e) if isinstance(e,Stop) else 'POSTCHECK_READ_UNAVAILABLE'
   checks.append(item)
  save(evidence/'target-checks.json',{'checks':checks,'checkedAt':dt.datetime.now(dt.timezone.utc).isoformat()})
- global_error=None
- try:after=snapshot(cloud,rows);unchanged=after==baseline
+ global_error=None;differences=None;diagnostics={}
+ try:
+  after=snapshot(cloud,rows);unchanged=after==baseline;differences=snapshot_diff(baseline,after)
+  save(evidence/'snapshot-after.json',after)
+  if differences['projectIamChanged']:diagnostics['projectIamAudit']=iam_audit_notes(attempt['startedAt'])
+  changed=differences['protectedFunctionMetadataChanged']
+  if changed:
+   diagnostics['currentChangedFunctionSummaries']=[{'function':n,'revision':rows[n].get('serviceConfig',{}).get('revision'),'updateTime':rows[n].get('updateTime'),'state':rows[n].get('state')} for n in changed]
+   try:
+    again=cloud.functions()
+    diagnostics['metadataChangesOnImmediateRepeat']=[n for n in changed if n in again and digest(rows[n])!=digest(again[n])]
+   except Exception:diagnostics['metadataRepeatReadUnavailable']=True
  except Exception as error:unchanged=False;global_error=str(error) if isinstance(error,Stop) else 'PROTECTED_BASELINE_READ_UNAVAILABLE'
  expected={ 'projects/homebasedb/locations/asia-east1/functions/'+n for n in DOCUMENTS}
  added=set(rows)-set(baseline['protected'])
@@ -220,50 +260,22 @@ def postcheck(cloud,evidence):
  cli=json.loads((evidence/'cli-result.json').read_text()) if (evidence/'cli-result.json').exists() else {}
  status='B2_CLOSED_DEPLOYMENT_VERIFIED' if passed and cli.get('exitCode')==0 else 'B2_FUNCTIONS_VERIFIED_CLI_REVIEW_REQUIRED' if passed else 'POSTCHECK_REQUIRED_NO_RESUBMIT'
  report={'status':status,'checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'project':PROJECT,'candidate':CANDIDATE,'allFunctionsVerified':passed,'verifiedFunctions':sum(c['verified'] for c in checks),'checks':checks,'protectedServicesProjectIamHostingUnchanged':unchanged,'globalPostcheckError':global_error,'exactNewResourceScope':scope_ok,'statisticsEnabled':False if passed else None,'playerFeaturesActivated':False,'hostingDeployed':False,'deploymentResubmitted':False,'cliExitCode':cli.get('exitCode'),'actualEventDeliveryTested':False,'notificationDeliveryTested':False}
- save(evidence/'postcheck.json',report)
+ report.update(protectedDiff=differences,diagnostics=diagnostics,cliFailure=cli_failure_notes(evidence),expectedTargetsPresent=sum('projects/homebasedb/locations/asia-east1/functions/'+n in rows for n in DOCUMENTS),unexpectedNewFunctions=sorted(added-expected))
+ previous=evidence/'postcheck.json'
+ if previous.exists():
+  data=previous.read_bytes();history=evidence/'postcheck-history';history.mkdir(mode=0o700,exist_ok=True)
+  save(history/(sha(data)+'.json'),json.loads(data))
+ save(previous,report)
  brief={k:report[k] for k in ('status','project','candidate','allFunctionsVerified','verifiedFunctions','protectedServicesProjectIamHostingUnchanged','exactNewResourceScope','statisticsEnabled','playerFeaturesActivated','hostingDeployed','cliExitCode','actualEventDeliveryTested','notificationDeliveryTested')}
  brief['errors']=[{'function':c['function'],'error':c['error']} for c in checks if not c['verified']]
  brief['globalPostcheckError']=global_error
+ for k in ('expectedTargetsPresent','unexpectedNewFunctions','protectedDiff','diagnostics','cliFailure'):brief[k]=report[k]
  brief['fullReport']=str(evidence/'postcheck.json')
  print(json.dumps(brief,ensure_ascii=False,indent=2));return passed
 def execute(a,evidence):
  if a.postcheck_only:return 0 if postcheck(Cloud(),evidence) else 2
- if any(p.name!='.operation.lock' for p in evidence.iterdir()):raise Stop('NEW_EVIDENCE_DIRECTORY_REQUIRED_USE_POSTCHECK_ONLY_IF_ATTEMPTED')
- if (Path.home()/'.nexus-b2-closed-attempt.json').exists():raise Stop('B2_ATTEMPT_ALREADY_RESERVED_USE_ORIGINAL_EVIDENCE_POSTCHECK_ONLY')
- if not a.work_dir:raise Stop('NEW_TMP_WORK_DIRECTORY_REQUIRED')
- for k in ('FUNCTIONS_EMULATOR','FIRESTORE_EMULATOR_HOST','FIREBASE_AUTH_EMULATOR_HOST','FIREBASE_DATABASE_EMULATOR_HOST','FIREBASE_STORAGE_EMULATOR_HOST'):
-  if os.environ.get(k):raise Stop('EMULATOR_ENV_PRESENT:'+k)
- for k in ('GOOGLE_CLOUD_PROJECT','GCLOUD_PROJECT'):
-  if os.environ.get(k) and os.environ[k]!=PROJECT:raise Stop('AMBIENT_PROJECT_MISMATCH')
- work=Path(a.work_dir).expanduser().resolve()
- if work==evidence or work in evidence.parents or evidence in work.parents:raise Stop('WORK_AND_EVIDENCE_MUST_BE_SEPARATE')
- node,cli,env=tools();env.update(PARAMS)
- if shutil.disk_usage(evidence).free<32*1024**2:raise Stop('EVIDENCE_DISK_SPACE_INSUFFICIENT')
- raw=fetch_public('https://raw.githubusercontent.com/duncanyen/kids-checkin/'+REVIEW+'/docs/weapon-refinement/evidence/b2-b3-approval-2026-11-29/b2-manifest.json')
- if sha(raw)!=MANIFEST_SHA:raise Stop('REVIEW_MANIFEST_HASH_MISMATCH')
- (evidence/'manifest.json').write_bytes(raw);manifest=json.loads(raw)
- print('準備固定63檔來源；不使用舊B1目錄',flush=True);prepare(work,manifest)
- npm=shutil.which('npm',path=env['PATH'])
- if not npm:raise Stop('NPM_NOT_FOUND_NO_GLOBAL_INSTALL')
- print('在新/tmp安裝Functions依賴（ignore-scripts），重用Node22/Firebase14.18',flush=True)
- command([npm,'ci','--ignore-scripts','--no-audit','--no-fund','--cache',str(work.parent/(work.name+'-npm-cache'))],env=env,cwd=work/'functions',log_path=evidence/'npm-ci.log')
- print('唯讀保存現有Functions/IAM/Hosting基準與API狀態',flush=True);cloud=Cloud();baseline=preflight(cloud);save(evidence/'baseline.json',baseline)
- # Recheck all scoped source/config bytes after npm ci, before the single deploy.
- for rel,h in manifest.items():
-  if sha((work/rel).read_bytes())!=h:raise Stop('PREDEPLOY_LOCAL_SOURCE_CHANGED:'+rel)
- args=deployment_command(node,cli,work)
- attempt={'project':PROJECT,'candidate':CANDIDATE,'functions':list(DOCUMENTS),'region':'asia-east1','parameters':PARAMS,'startedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'command':args,'automaticRetry':False}
- record_attempt(evidence,attempt)
- print('開始已核准B2單次部署；B3不在命令範圍',flush=True)
- try:
-  with (evidence/'firebase.log').open('w') as log:
-   proc=subprocess.Popen(args,env=env,cwd=work,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-   for line in proc.stdout:print(line,end='',flush=True);log.write(line);log.flush()
-   code=proc.wait()
-  save(evidence/'cli-result.json',{'exitCode':code,'automaticRetry':False})
- finally:print('部署命令已送出；若中斷只做postcheck，不重送。證據：'+str(evidence),flush=True)
- print('唯讀部署後核對來源、參數、Eventarc與既有服務',flush=True)
- return 0 if postcheck(Cloud(),evidence) else 2
+ raise Stop('NONINTERACTIVE_RETRY_POLICY_DEPLOY_PATH_DISABLED_USE_POSTCHECK_ONLY')
+
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--evidence-dir',required=True);p.add_argument('--work-dir');mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--execute-approved-b2',action='store_true');mode.add_argument('--postcheck-only',action='store_true');a=p.parse_args();os.umask(0o077)
  evidence=Path(a.evidence_dir).expanduser().resolve();evidence.mkdir(mode=0o700,parents=True,exist_ok=True)

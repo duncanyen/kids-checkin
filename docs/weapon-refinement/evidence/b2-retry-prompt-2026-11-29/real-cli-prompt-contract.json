@@ -1,0 +1,9 @@
+{
+  "firebaseTools": "14.18.0",
+  "nonInteractive": true,
+  "force": false,
+  "expectedGuardReproduced": true,
+  "error": "Pass the --force option to deploy functions with a failure policy",
+  "deployed": false,
+  "cloudApiCalled": false
+}
