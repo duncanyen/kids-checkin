@@ -53,6 +53,30 @@ class Reader:
         except (OSError, ValueError):
             return {'http': None, 'status': 'NETWORK_OR_JSON_ERROR'}
 
+def scoped_indexes(key, rows):
+    """Some list responses contain other collection groups; never retain that noise."""
+    if key == 'boxes.openedAt':
+        return rows
+    prefix = 'projects/' + PROJECT + '/databases/(default)/collectionGroups/' + key + '/indexes/'
+    return [row for row in rows if str(row.get('name', '')).startswith(prefix)]
+
+def compact(report):
+    """Summarize an existing private report locally, with zero network requests."""
+    if report.get('project') != PROJECT or report.get('mode') != 'B2_B3_METADATA_ONLY':
+        raise ValueError('報告專案／類型不符')
+    keys = ('mode', 'project', 'collectedAtTaipei', 'productionWrites', 'playerDocumentReads',
+            'deploymentExecuted', 'functions', 'services', 'hostingSite', 'hostingLiveVersionName',
+            'hostingFilesComplete', 'gaps', 'metadataRequests', 'status')
+    result = {k: report.get(k) for k in keys}
+    result['indexes'] = {key: {**row, 'indexes': scoped_indexes(key, row.get('indexes', []))}
+                         for key, row in report.get('indexes', {}).items()}
+    result['sourceMissingKeys'] = [k for k in ('functions', 'services', 'indexes') if k not in report]
+    result['additionalCloudQueries'] = 0
+    # Old collectors did not add a gap on site GET failure; retain that fact explicitly.
+    if report.get('hostingSite', {}).get('http') != 200:
+        result['siteIdentityVerified'] = False
+    return result
+
 def collect(reader):
     report = {'schema': 1, 'mode': 'B2_B3_METADATA_ONLY', 'project': PROJECT,
               'candidate': CANDIDATE, 'productionWrites': False,
@@ -93,13 +117,17 @@ def collect(reader):
         result = reader.get(base + suffix)  # pageSize omitted: API only supports 0 here.
         data = result.get('data', {})
         report['indexes'][key] = {'http': result.get('http'),
-                                  'indexes': data.get('indexes', data.get('indexConfig', {}).get('indexes', [])),
+                                  'indexes': scoped_indexes(key, data.get('indexes', data.get('indexConfig', {}).get('indexes', []))),
                                   'nextPageTokenPresent': bool(data.get('nextPageToken'))}
         if result.get('http') != 200 or data.get('nextPageToken'):
             report['gaps'].append('INDEX_METADATA_INCOMPLETE:' + key)
-    site = reader.get(HOST + 'sites/' + PROJECT)
+    # Site identity uses the project-qualified resource (Firebase CLI getSite does too).
+    # The legacy sites/{site}/releases and versions resources below remain valid.
+    site = reader.get(HOST + 'projects/' + PROJECT + '/sites/' + PROJECT)
     report['hostingSite'] = {'http': site.get('http'), **{
         k: site.get('data', {}).get(k) for k in ('name', 'defaultUrl', 'type')}}
+    if site.get('http') != 200:
+        report['gaps'].append('HOSTING_SITE_IDENTITY_UNCONFIRMED')
     releases = reader.get(HOST + 'sites/' + PROJECT + '/releases?pageSize=10')
     report['hostingReleasesHttp'] = releases.get('http')
     rows = releases.get('data', {}).get('releases', [])
@@ -143,8 +171,14 @@ def collect(reader):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--output')
+    mode.add_argument('--input-report', help='只摘要已存在的本機報告，不取得Token或查詢雲端')
     args = parser.parse_args()
+    if args.input_report:
+        report = json.loads(Path(args.input_report).expanduser().read_text())
+        print(json.dumps(compact(report), ensure_ascii=False, indent=2))
+        return
     out = Path(args.output).expanduser()
     out.mkdir(mode=0o700, parents=True, exist_ok=True)
     if any(out.iterdir()):

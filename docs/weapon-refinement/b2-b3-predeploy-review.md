@@ -4,6 +4,20 @@
 
 **結論：本機程式／權限／介面審查完成；B2、B3 尚不可直接部署。** 尚待正式 Hosting／服務 metadata、管理員細分權限與回復目標確認，以及統計錯誤處理及成本範圍確認。B1 四支 callable 雙區部署與使用者原有遊戲驗收已完成，維持有效，不要求重做。
 
+## 最新：使用者回傳的 metadata 片段核對
+
+2026-11-29 使用者提供 `/tmp/nexus-b2-b3.tbkekB/result/metadata.json` 的終端片段；從索引清單中段開始，沒有報告開頭的 functions/services。已保存[限定解析證據](evidence/b2-b3-review-2026-11-29/received-metadata-fragment.json)，包含原附件 SHA256、終端斷行恢復方式及缺失章節。沒有把此片段拼造成完整原報告，也沒有將其他 collection 的索引當作精煉索引。
+
+- `ops_refinement_records` filterTokens CONTAINS／createdAt DESC：READY；`ops_refinement_farm_snapshots` date ASC／occurredAt ASC：READY；boxes.openedAt 的 COLLECTION_GROUP ASC：READY，原 COLLECTION 三種索引也都 READY。不需重建。
+- 最新回傳 release：`sites/homebasedb/releases/1795634367295000`，DEPLOY，UTC 2026-11-25 19:19:27.295（台灣 11/26 03:19:27.295）。其 version `sites/homebasedb/versions/a1c8db8ea7bb3871` 為 FINALIZED，11 檔、versionBytes 30,954，檔案 metadata 完整。
+- 11 檔含 9 個應用檔（index/login/app/config/management/report/runtime/styles）及兩個 Firebase init 保留檔，沒有 `/refinement.js`。組成符合原營運中心，但僅憑檔名不能宣稱 live 內容逐檔與舊 repo 相同。此 FINALIZED version 可列回復目標候選；未執行回復、clone 或額外 release，也未驗證操作者能執行回復。
+- `hostingSite.http=404` 來自舊工具不完整的 `sites/homebasedb` site GET。已依本機 Firebase CLI 的 getSite 實作改為 `projects/homebasedb/sites/homebasedb`；不能據舊 404 判網站不存在。release/version/files 的已成功結果維持有效，不要求重部署或重建 site。新工具對 site 非 200 會明列缺口，不再只顯示統一的 claims／artifact 缺口。
+- 舊工具的複合索引 list 回應包含其他 collection，因此報告過長並導致使用者貼回缺少開頭。新工具依完整 collection resource prefix 過濾；缺失的 functions/services 可用 `--input-report` **只讀既有本機 JSON** 摘要，零新增雲端查詢、零 Token 取得，不需再執行 18 個查詢。
+
+本輪工具回歸 **7/7** 通過（原4＋新3），見[修正紀錄](evidence/b2-b3-review-2026-11-29/readonly-collector-followup.log)。先前4項證據保留。尚缺八支 observer 實際狀態、三項 API 狀態、site identity 的修正版查證、target 與指定管理員細分權限；統計錯誤及成本處置限制仍保留，不因 Hosting 有 FINALIZED version 改成部署 GO。
+
+最少的下一步是請使用者以新工具 `--input-report /tmp/nexus-b2-b3.tbkekB/result/metadata.json` 貼回精簡摘要；目前不需再部署、重建索引或重做 Firestore 備份。此環境對 Hosting 公開 URL／discovery 的讀取遇到 proxy 403，沒有取得額外 CDN 內容，也沒有要求使用者擴大網路權限；不將失敗讀取冒稱內容驗證。
+
 本次只新增審查文件、獨立測試及唯讀工具；未修改遊戲／Functions／Hosting runtime、Rules、索引、正式設定或玩家資料，未執行部署、移轉、補算、設定初始化或授予權限。所有新玩家功能維持既有關閉狀態。沒有在此工作區登入正式 GCP，以下正式狀態以先前使用者回傳證據為準；未知項目不補成 PASS。
 
 已核對 `363621c..HEAD` 的 `game-admin/functions`、`game-admin/site`、`game-admin/firebase.json` 沒有差異；審查沒有另造不同的應用候選。[本輪摘要](evidence/b2-b3-review-2026-11-29/summary.json)。

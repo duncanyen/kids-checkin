@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "dateReceivedTaipei": "2026-11-29",
+  "source": "USER_UPLOADED_TERMINAL_FRAGMENT",
+  "sourceSha256": "6ecd755f540be5d5c5c5a16931ec4d307771c7f96e95274f0851ec36cf55afcb",
+  "fragmentStartsMidIndexList": true,
+  "normalization": "Only physical CR/LF inside JSON strings removed for terminal line-wrap recovery; complete selected values parsed with JSONDecoder",
+  "missingSections": [
+    "functions",
+    "services",
+    "project/candidate/collectedAtTaipei header"
+  ],
+  "selectedIndexes": [
+    {
+      "name": "projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_records/indexes/CICAgJjU8o8K",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "filterTokens",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "state": "READY",
+      "density": "SPARSE_ALL"
+    },
+    {
+      "name": "projects/homebasedb/databases/(default)/collectionGroups/ops_refinement_farm_snapshots/indexes/CICAgJil_p8K",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "date",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "occurredAt",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "state": "READY",
+      "density": "SPARSE_ALL"
+    }
+  ],
+  "hostingSite": {
+    "http": 404,
+    "name": null,
+    "defaultUrl": null,
+    "type": null
+  },
+  "hostingReleasesHttp": 200,
+  "hostingReleases": [
+    {
+      "name": "sites/homebasedb/releases/1795634367295000",
+      "type": "DEPLOY",
+      "releaseTime": "2026-11-25T19:19:27.295Z",
+      "message": null,
+      "version": {
+        "name": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+        "status": "FINALIZED"
+      }
+    }
+  ],
+  "hostingLiveVersionName": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+  "hostingVersion": {
+    "http": 200,
+    "name": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+    "status": "FINALIZED",
+    "fileCount": "11",
+    "versionBytes": "30954",
+    "config": {
+      "headers": [
+        {
+          "headers": {
+            "Content-Security-Policy": "default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self'; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.appcheck.debug https://www.google.com https://www.gstatic.com http://127.0.0.1:*; frame-src https://*.google.com https://*.recaptcha.net; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY"
+          },
+          "glob": "**"
+        }
+      ]
+    }
+  },
+  "hostingFiles": [
+    {
+      "path": "/__/firebase/init.js",
+      "hash": "6a8f98d812bd7f70e093f6bac0dc98d218706c0708463c69cd3b03dddb6267a5",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/__/firebase/init.json",
+      "hash": "9ed852359a7259cfcaab7368450c9a2f3dba08862a6d7dac842227b32f10b48d",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/app.js",
+      "hash": "5bf27e93568733f74551d9974241800da1de4cf958b316458d70f6db8772214a",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/config.js",
+      "hash": "895d89a0166a1a71bdd0428d6331b6e333e46f838e3d420aa617ad02ddc92260",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/index.html",
+      "hash": "6b3bf38c7a2c552d3c75ac8768406f6b74693219c656f944f4ee1ad2409bb61f",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/login.html",
+      "hash": "c0236a25bbcc30793a1b4c2882e3861e0af6bea359447a6ce7d7b6394714574c",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/login.js",
+      "hash": "7a10e66423f484f25d1aa450394aeb2837c9aa144703ad57eaffe7e6c257374c",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/management.js",
+      "hash": "dc29b95f0e4f6387e56e5f797dd728e9643477cbdef8f4a9095a66839db2bca5",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/report.js",
+      "hash": "a8e0bc8ea1b4d74ae3dbf97023c5a5ef0c76b34a766b9c9b2ac3a3cc899261fb",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/runtime.js",
+      "hash": "b7e733602fd84d66e610f90f0ac3d29484b83fa5ef25abb60ad981eb8b7a09c4",
+      "status": "ACTIVE"
+    },
+    {
+      "path": "/styles.css",
+      "hash": "1c0422f0bba4d76f9ebe43f6c7b79ae5bf31bc9b49b4798e86c304bbb29276b1",
+      "status": "ACTIVE"
+    }
+  ],
+  "hostingFilesComplete": true,
+  "boxes.openedAt": {
+    "http": 200,
+    "indexes": [
+      {
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "openedAt",
+            "order": "ASCENDING"
+          }
+        ],
+        "state": "READY"
+      },
+      {
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "openedAt",
+            "order": "DESCENDING"
+          }
+        ],
+        "state": "READY"
+      },
+      {
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "openedAt",
+            "arrayConfig": "CONTAINS"
+          }
+        ],
+        "state": "READY"
+      },
+      {
+        "queryScope": "COLLECTION_GROUP",
+        "fields": [
+          {
+            "fieldPath": "openedAt",
+            "order": "ASCENDING"
+          }
+        ],
+        "state": "READY"
+      }
+    ],
+    "nextPageTokenPresent": false
+  },
+  "deploymentApproval": false,
+  "productionWrites": false
+}

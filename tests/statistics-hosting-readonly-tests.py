@@ -7,11 +7,12 @@ review = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(review)
 
 class Fake:
-    def __init__(self, *, disabled=False, files_fail=False):
+    def __init__(self, *, disabled=False, files_fail=False, site_fail=False):
         self.requests = 0
         self.urls = []
         self.disabled = disabled
         self.files_fail = files_fail
+        self.site_fail = site_fail
     def get(self, url):
         self.requests += 1
         self.urls.append(url)
@@ -21,6 +22,8 @@ class Fake:
             return {'http': 200, 'data': {'state': 'ENABLED'}}
         if 'firestore.googleapis.com/' in url:
             return {'http': 200, 'data': {'indexes': []}}
+        if url.endswith('/projects/homebasedb/sites/homebasedb'):
+            return {'http': 403} if self.site_fail else {'http': 200, 'data': {'name': 'projects/homebasedb/sites/homebasedb'}}
         if '/releases?' in url:
             return {'http': 200, 'data': {'releases': [{'name': 'sites/homebasedb/releases/one',
                  'type': 'SITE_DISABLE' if self.disabled else 'DEPLOY', 'releaseUser': {'email': 'not-saved@example.test'},
@@ -58,6 +61,28 @@ class Tests(unittest.TestCase):
                 reader.get(url)
         self.assertEqual(reader.requests, 0)
         self.assertIsNone(review.NoRedirect().redirect_request(None, None, None, None, None, None))
+    def test_project_qualified_site_and_failure_gap(self):
+        reader = Fake(site_fail=True)
+        report = review.collect(reader)
+        self.assertIn(review.HOST + 'projects/homebasedb/sites/homebasedb', reader.urls)
+        self.assertNotIn(review.HOST + 'sites/homebasedb', reader.urls)
+        self.assertIn('HOSTING_SITE_IDENTITY_UNCONFIRMED', report['gaps'])
+    def test_all_collection_index_response_is_filtered_by_exact_collection(self):
+        prefix = 'projects/homebasedb/databases/(default)/collectionGroups/'
+        rows = [{'name': prefix + 'ops_refinement_records/indexes/yes', 'state': 'READY'},
+                {'name': prefix + 'ops_notifications/indexes/no', 'state': 'READY'},
+                {'name': prefix + 'ops_refinement_records_other/indexes/no'}]
+        self.assertEqual(review.scoped_indexes('ops_refinement_records', rows), rows[:1])
+    def test_old_report_summarized_locally_preserves_missing_site_and_does_not_requery(self):
+        report = review.collect(Fake())
+        report['hostingSite'] = {'http': 404}
+        summary = review.compact(report)
+        self.assertFalse(summary['siteIdentityVerified'])
+        self.assertEqual(summary['additionalCloudQueries'], 0)
+        self.assertEqual(len(summary['functions']), 8)
+        self.assertEqual(summary['sourceMissingKeys'], [])
+        with self.assertRaises(ValueError):
+            review.compact({'project': 'other'})
 
 if __name__ == '__main__':
     unittest.main()
