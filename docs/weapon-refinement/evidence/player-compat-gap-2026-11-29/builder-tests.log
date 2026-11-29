@@ -1,0 +1,45 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.913s
+
+OK
+{
+  "mode": "LOCAL_REVIEW_ONLY",
+  "baseCommit": "0233ffd632d82ac0cede326d508718ea3cdbe734",
+  "applicationCandidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "fileCount": 38,
+  "patchSha256": "c29565e252e56f99f8a2dcba1fd6bade4f53823bd31dc461de1b97f5d208ca53",
+  "observedThreeOldLiveHashesMatchBase": true,
+  "applied": false,
+  "mainChanged": false,
+  "deploymentExecuted": false,
+  "productionWrites": false,
+  "featureActivation": false,
+  "approvalStatus": "NOT_GRANTED_PLAYER_FRONTEND",
+  "limitations": [
+    "38-file coherent candidate delta, not proof all 38 files need semantic changes",
+    "candidate includes shared combat/input modules; no unreviewed 12-file copy",
+    "base/live must be rechecked before separately approved publication",
+    "does not update existing open tabs or installed PWA caches"
+  ]
+}
+{
+  "mode": "LOCAL_REVIEW_ONLY",
+  "baseCommit": "0233ffd632d82ac0cede326d508718ea3cdbe734",
+  "applicationCandidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "fileCount": 38,
+  "patchSha256": "c29565e252e56f99f8a2dcba1fd6bade4f53823bd31dc461de1b97f5d208ca53",
+  "observedThreeOldLiveHashesMatchBase": true,
+  "applied": false,
+  "mainChanged": false,
+  "deploymentExecuted": false,
+  "productionWrites": false,
+  "featureActivation": false,
+  "approvalStatus": "NOT_GRANTED_PLAYER_FRONTEND",
+  "limitations": [
+    "38-file coherent candidate delta, not proof all 38 files need semantic changes",
+    "candidate includes shared combat/input modules; no unreviewed 12-file copy",
+    "base/live must be rechecked before separately approved publication",
+    "does not update existing open tabs or installed PWA caches"
+  ]
+}

@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新正式審查：玩家站21檔中9個V2／安全模組404、倉庫／商店／backend-client三檔為舊版且SHA與新fetch的main 0233ffd一致，**移轉NO-GO**。備份metadata及隔離同scope13欄位比對通過，但快照早14時45分，非完整當前回復證據。已建立[前端相容更新審核範圍](player-compat-publication-review.md)：固定base→候選38檔、manifest及本機patch、3項產物／相依測試通過；未推main／部署／移轉／啟用。
+
 > 目前：修正Profile後的單農場真實dry-run已通過（雙手斧1／獵弓1，各已裝備），不移轉。已完成[V2前端與備份／回復程式審查](v2-client-backup-review.md)，新開關false的實際Phaser隔離UI通過、5項回復測試及7項唯讀工具測試通過；正式玩家網站21檔與既有備份／隔離農場metadata尚待Cloud Shell讀回。舊PITR與dry-run相差14時45分32秒，不把舊快照或B3當成玩家端／移轉GO。
 
 > 最新單農場dry-run：使用者實際回傳REVIEW_REQUIRED／PROFILE_ACCOUNT_MISMATCH_OR_REMOVED，無plan或寫入。尚未核對真正遊戲Profile ID，不把營運Auth UID直接等同；已準備[原快照診斷＋指定accountId唯一Profile查找](migration-preflight-review.md#首次正式唯讀結果身分歸屬不符未產生計畫)，7新測試＋11原review通過。舊報告保留，新的lookup與dry-run仍待Cloud Shell；不移轉或啟用。

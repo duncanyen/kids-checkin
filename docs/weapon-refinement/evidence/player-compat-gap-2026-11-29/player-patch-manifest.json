@@ -1,0 +1,288 @@
+{
+  "mode": "LOCAL_REVIEW_ONLY",
+  "baseCommit": "0233ffd632d82ac0cede326d508718ea3cdbe734",
+  "applicationCandidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "fileCount": 38,
+  "files": [
+    {
+      "path": "assets/farm/cache-manifest.json",
+      "status": "M",
+      "baseSha256": "dbaf9606608e1610a5aaae50b84223f3ea3dca4e1de47b462e79ede416d88462",
+      "candidateSha256": "bc721e98ddfe4baf1366d12fd27a55501b178029d176ae1f67f5ed779be9b718",
+      "bytes": 15395
+    },
+    {
+      "path": "assets/farm/refinement/v1/refinement_stone.png",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "bccfe01d1cf19507fb398d2f44b3f24b3b27bb2ff51b39f42fc52ab4bad7a44c",
+      "bytes": 87392
+    },
+    {
+      "path": "css/farm-chest.css",
+      "status": "M",
+      "baseSha256": "bec1d8f7aa258eb32e3b7597d9e38aa4275cf8ab9acb82ca050a969c137e409a",
+      "candidateSha256": "824797c8c9f45905a9def9ad680e10c1a87b46b42b356c4fcfc0d870650bb91b",
+      "bytes": 6961
+    },
+    {
+      "path": "css/farm-daily.css",
+      "status": "M",
+      "baseSha256": "e58358f8b7c6cd6d61352c5d8f57733f3c773e87eea8ff86aa981f5bf327fd77",
+      "candidateSha256": "92dc5f9d57183e7b86cb0fb27d661e229c674b1f0d36f9d19fdf5fa8e32374f1",
+      "bytes": 10683
+    },
+    {
+      "path": "js/farm/ShopScene.js",
+      "status": "M",
+      "baseSha256": "06f4761c98df4fef5608501b02d4fdd9664dca2dbf64bc0ccc4e0a35a49215f9",
+      "candidateSha256": "610f959070967fed95558b2ea9b65155d122d6a48df2eb218986eff40e553983",
+      "bytes": 35405
+    },
+    {
+      "path": "js/farm/VisitScene.js",
+      "status": "M",
+      "baseSha256": "5dc0168f5b2dfc7d08dffb93fbfa776367b414c3ccaa8ed94285f09bc75133a5",
+      "candidateSha256": "9ca4d4ae879e8ffffeaf9b9d31d351562c26b82be68871f5c79f91ae0f905ae5",
+      "bytes": 57508
+    },
+    {
+      "path": "js/farm/WarehouseScene.js",
+      "status": "M",
+      "baseSha256": "43c5339cd3e99c52da8b545a59c7fb0922e889fb97115eabdcadf122ea908a14",
+      "candidateSha256": "3f1ea14c510fe4e238ee2a94edaf968e06711ecaf13917745394f57646b1feef",
+      "bytes": 26569
+    },
+    {
+      "path": "js/farm/aerial-patrol.js",
+      "status": "M",
+      "baseSha256": "ee58188b619b96799719d72cf0d3d7f3cc3e756b887084a4de2f4b4a45d58fb6",
+      "candidateSha256": "07e2379b385d9999c74e3eafd1fb298b068a49573db603bdfff73dbe35c64676",
+      "bytes": 1125
+    },
+    {
+      "path": "js/farm/archery.js",
+      "status": "M",
+      "baseSha256": "e163c559560b708edd0f4b99bfa5048a81e6db207ce3fb720e700b20ab1f7ffc",
+      "candidateSha256": "8192f20757440c639414d1fb3338abd02d8e93678624776d63bb80f0e988488d",
+      "bytes": 6576
+    },
+    {
+      "path": "js/farm/art-cache-revision.js",
+      "status": "M",
+      "baseSha256": "b2ecaa7f843043577d48ed01d49a6010a2915ecaf0ec5cc6c03824d9b39edf09",
+      "candidateSha256": "87ef682860d7044bba426da1f7bc2bf7c0a35380e9700215339920ef5c92a728",
+      "bytes": 104
+    },
+    {
+      "path": "js/farm/asset-manifest.js",
+      "status": "M",
+      "baseSha256": "177c0d0ce08e80dfdfff58318900315a8a5999837a033c408227d36e311b980c",
+      "candidateSha256": "19808c918e1e1b076eefe09885c812c296ba950ee7b3680dd884f07c2a3e667e",
+      "bytes": 4195
+    },
+    {
+      "path": "js/farm/backend-client.js",
+      "status": "M",
+      "baseSha256": "dde18ba67c82fdf4e7a4d7fa5c2a83c67fdf73fba01f0880d2121c5f84068922",
+      "candidateSha256": "0dceba3e52de80171b77772dfab8ddbd7df8a1922b54d8df90de24e146332213",
+      "bytes": 13155
+    },
+    {
+      "path": "js/farm/battle-page-client.js",
+      "status": "M",
+      "baseSha256": "9a069e158537d2ee2e48caff13e691fbf9dc9a21223d188f0e85c8ec6ed02d7e",
+      "candidateSha256": "e35d5524231ccc3b96b478637c657e06f6fafe4a410592b86cdf0b34996d7a17",
+      "bytes": 2767
+    },
+    {
+      "path": "js/farm/chest-ui.js",
+      "status": "M",
+      "baseSha256": "b1fc0bd8456d4fcdc6a80788172633db81b56faff3af34455aa5f60f3a4de028",
+      "candidateSha256": "b7ae79af2688d0dc01c93675b529e2dd645000f84c4b519bcbe15ec01f54087c",
+      "bytes": 12834
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "4a83d3a148f121893b765f1d40d3792aaf721f9da83cf0a2d633438a165c36c0",
+      "bytes": 145
+    },
+    {
+      "path": "js/farm/cobra.js",
+      "status": "M",
+      "baseSha256": "8b6e5e8a99096ee5d061be5c9c02bfa44298061982b67e259c29b691d421caba",
+      "candidateSha256": "b98858aba7da31c56a661e01dab3d7c6698339cbff482e7b99a583279fe0218f",
+      "bytes": 3908
+    },
+    {
+      "path": "js/farm/combat-damage.js",
+      "status": "M",
+      "baseSha256": "104647c8380758063cce4ddfd9a2dff45c98ec41e3bb4be4d425819f88c2ec5d",
+      "candidateSha256": "b21bdf699cf7c999123edb764430c48ffae750a17f41bfee534631176bea6a8c",
+      "bytes": 6310
+    },
+    {
+      "path": "js/farm/combat-feedback.js",
+      "status": "M",
+      "baseSha256": "9cef5efacebf63c3e0f2935067f9c30cbe4573963d82c031591b802d82a93f4b",
+      "candidateSha256": "480cde59926b8ff409330da0b03f733049c0565edc559f7cca9b95f66550ca34",
+      "bytes": 6808
+    },
+    {
+      "path": "js/farm/daily-ui.js",
+      "status": "M",
+      "baseSha256": "23fbaa368d0a7a5a392e8eb4d35c3c5e2a3c3cc13255b9810a78d3e1c0300a17",
+      "candidateSha256": "00aa4cd40d281de432b569931b36f55cebca0754fab59ae736bd85610386eae5",
+      "bytes": 18378
+    },
+    {
+      "path": "js/farm/dragon.js",
+      "status": "M",
+      "baseSha256": "40d6f499c7013dac5aea67bf6ea0f3303a983068a4c401cf64d180bb4324fb36",
+      "candidateSha256": "6db04911385310d3ec5f9f5c181fed202b3050c43dddc7965460fa20f157c861",
+      "bytes": 15737
+    },
+    {
+      "path": "js/farm/giant.js",
+      "status": "M",
+      "baseSha256": "7eefaf7d66faf0bddf2c3edc74b508f97874363ef1a5ec1b06d8abf51638521f",
+      "candidateSha256": "c1966ebaf6a95266d21fb9b7d8d7e237d9681a22cd5673a89dfb20dc26685156",
+      "bytes": 4807
+    },
+    {
+      "path": "js/farm/hornet.js",
+      "status": "M",
+      "baseSha256": "a4035726c45a68a37805c5984ec358a044d6975fc7cd540c2960b8568036ddea",
+      "candidateSha256": "e473ba47458a12321470552df53a047f190b343096c4addae51e86089a99f12f",
+      "bytes": 3900
+    },
+    {
+      "path": "js/farm/inventory-core.js",
+      "status": "M",
+      "baseSha256": "b2d556522df36ed94935dab834296cbff45341c4bd829ee945b3956292c47738",
+      "candidateSha256": "a22c872b60a9f56c2e228800f1d14ad5ed3cb3b0722c1aac949718ad944c29cc",
+      "bytes": 702
+    },
+    {
+      "path": "js/farm/mole.js",
+      "status": "M",
+      "baseSha256": "f5be51df88c6ca52dd802a5ef86868497a08ec8c60dfad89857d06fa8cf1e931",
+      "candidateSha256": "bb26ebba64f93078c50d356bafed39adcdece3b103a710811d9177424007a73f",
+      "bytes": 7137
+    },
+    {
+      "path": "js/farm/refinement-client.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "e19d1a0f62203badfe99de6205005e0b415fe416515567d55402f3ce5e6d256d",
+      "bytes": 3618
+    },
+    {
+      "path": "js/farm/refinement-material.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "90e18ff427f47bdd31a721151c860979acf868a1cc1efe47a0b3c258bf6ffae1",
+      "bytes": 657
+    },
+    {
+      "path": "js/farm/safe-update.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "9510e9484e8dc594cb6207b00688bb37c5ae3dceedaa62fefc132e46b6bd10af",
+      "bytes": 1882
+    },
+    {
+      "path": "js/farm/safety-runtime.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "35ff14130d0a6ce4c0dd5297eadc21390067bafc0905ce6d36e8b8e99e4a20cb",
+      "bytes": 8902
+    },
+    {
+      "path": "js/farm/safety-ui.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "52fa4071248309a178b088c63a97d0c01f58a1cb943973353349f999942c61d7",
+      "bytes": 3076
+    },
+    {
+      "path": "js/farm/save-core.js",
+      "status": "M",
+      "baseSha256": "29187c84f909cdfa5411007f1f2361a83ca0a527a7e96bae19d32e32deff5829",
+      "candidateSha256": "64f794ccf8af11bbc19af16ae12633887b6342bfc628d0ba57ab41df7d949fea",
+      "bytes": 2979
+    },
+    {
+      "path": "js/farm/tab-coordinator.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "d9baec44ad32c7857482ff1bd13cacd3415947b5aa6f4f81c62b1fd93d570303",
+      "bytes": 2062
+    },
+    {
+      "path": "js/farm/transaction-journal.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "0525e213a7ed61b4fcb5c94ce75199b7c209c62fa141353074e80c5d24f59d87",
+      "bytes": 5430
+    },
+    {
+      "path": "js/farm/verified-combat-view.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "eda73c76a91b6d311f1cb4cda55529cbd153f535ae9d3a2ec857dc9cfb895943",
+      "bytes": 4048
+    },
+    {
+      "path": "js/farm/verified-combat.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "d48d9bf24ecf4b444cf36319ef8edc5d22237485fcc00c6455eaa246549c46d2",
+      "bytes": 10861
+    },
+    {
+      "path": "js/farm/verified-input-client.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "404eda4fd87dba6900d2707743d8c8905dfc1d34bdc6ffdc18d8b7f177b9be18",
+      "bytes": 3629
+    },
+    {
+      "path": "js/farm/weapon-instance-client.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "2d1b25637b5eed9d88159321d7840a37b33f612a356bce9d12aa4ace9655e3fb",
+      "bytes": 1899
+    },
+    {
+      "path": "js/farm/weapon-instance-ui.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "82dc32e78482f7e1896d65952cd4b18cf0ed2094f77c0f4b9b68854c27f1a7ab",
+      "bytes": 7413
+    },
+    {
+      "path": "js/farm/weapon-refinement-ui.js",
+      "status": "A",
+      "baseSha256": null,
+      "candidateSha256": "c76b9c2c2f12631004625564b14ba87fd9c07f0019213c25add39dae28621212",
+      "bytes": 9468
+    }
+  ],
+  "patchSha256": "c29565e252e56f99f8a2dcba1fd6bade4f53823bd31dc461de1b97f5d208ca53",
+  "observedThreeOldLiveHashesMatchBase": true,
+  "applied": false,
+  "mainChanged": false,
+  "deploymentExecuted": false,
+  "productionWrites": false,
+  "featureActivation": false,
+  "approvalStatus": "NOT_GRANTED_PLAYER_FRONTEND",
+  "limitations": [
+    "38-file coherent candidate delta, not proof all 38 files need semantic changes",
+    "candidate includes shared combat/input modules; no unreviewed 12-file copy",
+    "base/live must be rechecked before separately approved publication",
+    "does not update existing open tabs or installed PWA caches"
+  ]
+}

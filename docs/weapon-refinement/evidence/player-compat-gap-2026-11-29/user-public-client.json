@@ -1,0 +1,136 @@
+{
+  "source": "normalized from user-supplied Cloud Shell public-client.json",
+  "status": "LIVE_V2_ARTIFACTS_NOT_VERIFIED",
+  "baseUrl": "https://duncanyen.github.io/kids-checkin/",
+  "candidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "checkedFiles": 21,
+  "mismatchCount": 12,
+  "files": [
+    {
+      "path": "farmgame.html",
+      "expectedSha256": "e5fcda9454238688c2f69fd88a0b98c30c0cb182839a803217e91a2b08e78760",
+      "match": true,
+      "sha256": "e5fcda9454238688c2f69fd88a0b98c30c0cb182839a803217e91a2b08e78760"
+    },
+    {
+      "path": "js/farm/entry.js",
+      "expectedSha256": "0f872eabfb8fcf8912a7ee2a2e56e9a6674913687d19280a04817c9606077d58",
+      "match": true,
+      "sha256": "0f872eabfb8fcf8912a7ee2a2e56e9a6674913687d19280a04817c9606077d58"
+    },
+    {
+      "path": "js/farm/main.js",
+      "expectedSha256": "91b9835523b98110671558530eaa67f1dd6ed5e598b7d43c2912b6c70a85ffee",
+      "match": true,
+      "sha256": "91b9835523b98110671558530eaa67f1dd6ed5e598b7d43c2912b6c70a85ffee"
+    },
+    {
+      "path": "js/farm/WarehouseScene.js",
+      "expectedSha256": "3f1ea14c510fe4e238ee2a94edaf968e06711ecaf13917745394f57646b1feef",
+      "match": false,
+      "sha256": "43c5339cd3e99c52da8b545a59c7fb0922e889fb97115eabdcadf122ea908a14"
+    },
+    {
+      "path": "js/farm/ShopScene.js",
+      "expectedSha256": "610f959070967fed95558b2ea9b65155d122d6a48df2eb218986eff40e553983",
+      "match": false,
+      "sha256": "06f4761c98df4fef5608501b02d4fdd9664dca2dbf64bc0ccc4e0a35a49215f9"
+    },
+    {
+      "path": "js/farm/weapon-instance-client.js",
+      "expectedSha256": "2d1b25637b5eed9d88159321d7840a37b33f612a356bce9d12aa4ace9655e3fb",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/weapon-instance-ui.js",
+      "expectedSha256": "82dc32e78482f7e1896d65952cd4b18cf0ed2094f77c0f4b9b68854c27f1a7ab",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/weapon-refinement-ui.js",
+      "expectedSha256": "c76b9c2c2f12631004625564b14ba87fd9c07f0019213c25add39dae28621212",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/refinement-client.js",
+      "expectedSha256": "e19d1a0f62203badfe99de6205005e0b415fe416515567d55402f3ce5e6d256d",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/backend-client.js",
+      "expectedSha256": "0dceba3e52de80171b77772dfab8ddbd7df8a1922b54d8df90de24e146332213",
+      "match": false,
+      "sha256": "dde18ba67c82fdf4e7a4d7fa5c2a83c67fdf73fba01f0880d2121c5f84068922"
+    },
+    {
+      "path": "js/farm/operations-client.js",
+      "expectedSha256": "8fc58e88128e95a45617229827acd09f1b35cfba85c1c4456355ab8162f780b7",
+      "match": true,
+      "sha256": "8fc58e88128e95a45617229827acd09f1b35cfba85c1c4456355ab8162f780b7"
+    },
+    {
+      "path": "js/game-context.js",
+      "expectedSha256": "dea8a42cb7671cda5fba626ccf1e8d3979bffe6294ffeb2b1cd84ecbab235736",
+      "match": true,
+      "sha256": "dea8a42cb7671cda5fba626ccf1e8d3979bffe6294ffeb2b1cd84ecbab235736"
+    },
+    {
+      "path": "js/private-auth-client.js",
+      "expectedSha256": "6d83a337eb5d90c236bd0b5a366989a049243d6dc4f538830c54be01b697fb3b",
+      "match": true,
+      "sha256": "6d83a337eb5d90c236bd0b5a366989a049243d6dc4f538830c54be01b697fb3b"
+    },
+    {
+      "path": "js/farm/safety-runtime.js",
+      "expectedSha256": "35ff14130d0a6ce4c0dd5297eadc21390067bafc0905ce6d36e8b8e99e4a20cb",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/safe-update.js",
+      "expectedSha256": "9510e9484e8dc594cb6207b00688bb37c5ae3dceedaa62fefc132e46b6bd10af",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/transaction-journal.js",
+      "expectedSha256": "0525e213a7ed61b4fcb5c94ce75199b7c209c62fa141353074e80c5d24f59d87",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/tab-coordinator.js",
+      "expectedSha256": "d9baec44ad32c7857482ff1bd13cacd3415947b5aa6f4f81c62b1fd93d570303",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "expectedSha256": "4a83d3a148f121893b765f1d40d3792aaf721f9da83cf0a2d633438a165c36c0",
+      "match": false,
+      "error": "HTTP_404"
+    },
+    {
+      "path": "farm-daily-sw.js",
+      "expectedSha256": "49d42cdc4767db700aa74a30557be7ad0fa55caae5fc7d21c50086ada08ed537",
+      "match": true,
+      "sha256": "49d42cdc4767db700aa74a30557be7ad0fa55caae5fc7d21c50086ada08ed537"
+    },
+    {
+      "path": "js/farm/public-art-worker.js",
+      "expectedSha256": "b10c8f273505f3cf2eaa32c2d3bf27f5aa7a6ab14b226b228284897f9ebb9227",
+      "match": true,
+      "sha256": "b10c8f273505f3cf2eaa32c2d3bf27f5aa7a6ab14b226b228284897f9ebb9227"
+    },
+    {
+      "path": "js/farm/public-art-cache.js",
+      "expectedSha256": "fa386a14bb61944c0e637dd9ec36d27e128d1a3746d5f8cfa5f473f39dc4dce1",
+      "match": true,
+      "sha256": "fa386a14bb61944c0e637dd9ec36d27e128d1a3746d5f8cfa5f473f39dc4dce1"
+    }
+  ]
+}

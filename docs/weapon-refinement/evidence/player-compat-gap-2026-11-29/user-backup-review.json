@@ -1,0 +1,23 @@
+{
+  "source": "user-supplied Cloud Shell review summary",
+  "scopeHash": "7fa69086c9404efcaca14bf3b1e4f26b1e9073a83f7e1435dc6138487547c73e",
+  "status": "PRE_MIGRATION_REVIEW_REQUIRED",
+  "productionPlayerDocumentReads": 0,
+  "isolatedFarmDocumentReadsRequested": 1,
+  "productionWrites": false,
+  "deploymentExecuted": false,
+  "migrationExecuted": false,
+  "featureActivation": false,
+  "backupMetadataVerified": true,
+  "backupGapSecondsToPreviousReview": 53132.153856,
+  "backupAssetComparison": {
+    "status": "SELECTED_FIELDS_MATCH_AGE_REVIEW_REQUIRED",
+    "changedFields": [],
+    "selectedFieldsCompared": 13,
+    "currentIsPreviousDryRunSnapshot": true,
+    "fullFarmCompared": false,
+    "restoreIsSafeToOverwriteProduction": false
+  },
+  "backupErrors": [],
+  "releaseApproval": false
+}
