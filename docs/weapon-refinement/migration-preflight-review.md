@@ -68,3 +68,27 @@ python3 review-weapon-migration-readonly.py \
 - 共用物理協定的正式准入仍不能以測試參數true替代。移轉不自動開精煉／戰鬥加成，待正式精煉啟用前需另審安全條件。
 - 對帳和備份／前端條件審過後，**再取得僅指定農場migrate的明確核准**，另綁完整planHash／期限／備份／操作範圍。staging只暫停該scope武器變更；買賣／換裝若已變更，stage會以最新來源指紋拒絕過期計畫。非武器資產由merge保留，不用舊snapshot整份覆寫farm。
 - 正式移轉後須驗證數量與裝備、三把同種個體獨立性、+0能力、買賣／換裝／戰鬥等。新增武器交易後不能做原revision0回復，應向前修復。精煉／統計／材料開放另行核准。
+
+## 首次正式唯讀結果：身分歸屬不符，未產生計畫
+
+使用者回傳同一指定農場在 `2026-11-29T13:19:27.140700Z`（台灣21:19:27）的真實結果：7次文件請求、2次batchGet，`REVIEW_REQUIRED`，僅`PROFILE_ACCOUNT_MISMATCH_OR_REMOVED`，planHash=null、weaponSummary=null。沒有寫入、移轉、授權檔或功能啟用。這不是武器數量通過或資產遺失證據。私人報告留在使用者HOME，不上傳整份投影。
+
+程式確認 `functions/identity-access.cjs`：遊戲登入token的`nexusProfileId`用來讀`users/{profileId}`，Auth uid則由`I.profileUid(profileId)`驗證；營運Auth uid與遊戲Profile ID不能直接等同。使用者先前提供的值曾作為營運Auth uid，但此次尚未讀取私人快照，不能武斷認定一定是UID差異，也不能認定帳號removed。
+
+新增純讀輔助程式 `scripts/resolve-migration-profile-readonly.py`：
+
+1. SHA固定原774099f唯讀review.py，不改guard、不改原scope或報告。
+2. 讀既存`result/snapshot.private.json`，只輸出舊profile是否存在、是否有accountId／匹配／removed的布林診斷。原group成員與farm仍須已存在；原profile標為removed會停止，不另選profile繞過。
+3. 僅在`homebasedb`根`users`用**指定accountId完全相等**查詢，投影只取accountId/role、limit2。沒有collection-group／全服掃描／Auth claims／credential查詢，不自動比對其他同名或大小寫別名。
+4. 必須剛好一個profile且未removed，才建立新的`resolved-scope.private.json`；groupId/accountId不變，原scope保留。零個、多個、錯專案或nested path停止，不能猜測。
+5. 以固定原review.py對這個候選scope重新執行唯讀dry-run：重新驗證目前profile、group與farm，並在新的同readTime快照讀資產。根users查詢與舊快照的讀取時間不同，不能混成已通過歸屬；最終以新dry-run結果為準。
+
+此次輔助只有一個新的runQuery讀取（最多2文件、零結果仍可能最低讀費）及原review最多7文件請求；JSON POST是讀取API，無writes。輸出新目錄的診斷、身分解析hash與新review報告，不產生可執行migration的授權或呼叫遊戲交易。真正Profile ID僅留私人新scope；公開報告只留hash。新的planHash／scopeHash需重新審閱，不能套用原無效scope。
+
+7項解析器fixture測試＋11項原review測試通過。正式lookup／新dry-run仍待Cloud Shell，沒有從工作區執行或假造通過。
+
+```bash
+python3 resolve-migration-profile-readonly.py \
+  --previous-dir "$HOME/nexus-migration-review.jdqwRi" \
+  --output /新的私人目錄/result
+```

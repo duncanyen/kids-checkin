@@ -1,0 +1,31 @@
+{
+  "source": "user supplied Cloud Shell output",
+  "mode": "PRODUCTION_SCOPED_READ_ONLY_DRY_RUN",
+  "project": "homebasedb",
+  "candidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "scopeHash": "d636b7ede9ec0d2a104d23d81b0b4c2e84f58eb9aa79c50c40b418b427d5cd85",
+  "readTime": "2026-11-29T13:19:27.140700Z",
+  "requestedDocumentReads": 7,
+  "apiRequests": 2,
+  "productionWrites": false,
+  "approvalFileCreated": false,
+  "migrationExecuted": false,
+  "featureActivation": false,
+  "releaseApproval": false,
+  "planHash": null,
+  "status": "REVIEW_REQUIRED",
+  "issues": [
+    "PROFILE_ACCOUNT_MISMATCH_OR_REMOVED"
+  ],
+  "weaponSummary": null,
+  "diagnosisConfirmed": false,
+  "resolverLocalTests": {
+    "pass": 7,
+    "fail": 0
+  },
+  "unchangedReviewLocalTests": {
+    "pass": 11,
+    "fail": 0
+  },
+  "productionLookupExecutedFromWorkspace": false
+}

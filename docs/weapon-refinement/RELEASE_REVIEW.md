@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新單農場dry-run：使用者實際回傳REVIEW_REQUIRED／PROFILE_ACCOUNT_MISMATCH_OR_REMOVED，無plan或寫入。尚未核對真正遊戲Profile ID，不把營運Auth UID直接等同；已準備[原快照診斷＋指定accountId唯一Profile查找](migration-preflight-review.md#首次正式唯讀結果身分歸屬不符未產生計畫)，7新測試＋11原review通過。舊報告保留，新的lookup與dry-run仍待Cloud Shell；不移轉或啟用。
+
 > 目前：B3自動後檢及使用者四項人工驗收均通過，[完成證據](evidence/b3-completion-2026-11-29/user-acceptance.json)。B1/B2/B3相容部署完成，不代表玩家精煉已開放。依新指示準備[單農場唯讀移轉審查](migration-preflight-review.md)：11新工具＋9既有移轉測試通過，核心與B1相符；使用者已指定單一測試農場，僅存scopeHash於Git；實際歸屬尚未核對，尚未讀取正式資產／執行移轉。
 
 > 最新B3：使用者已核准『僅固定候選營運中心Hosting、保持所有開關不變』並要求執行。已備妥[單次部署及唯讀後檢](b3-authorized-deployment.md)，10項隔離工具測試通過；尚待已登入Cloud Shell執行及新版網站人工驗收。B2完成不重送，歷史未核准記錄保留，不表示現在仍需重問。
