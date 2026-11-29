@@ -40,3 +40,15 @@ INCOMPLETE表示有步驟未完成，不刪資料、不重做restore、不自動
 清理前後可用df -h "$HOME"盤點。若仍不足，不隨意刪其他資料，回傳空間使用量再處理。之後新空目錄執行修正版，只重新做安全的metadata核對與本機準備，不重跑任何Firestore export／import。
 
 13項單元與Node包覆已通過，新增完整CLI搜尋、既有工具不重裝、空間不足先停止、磁碟滿仍輸出失敗摘要。這些測試未在使用者Cloud Shell清理或驗證已釋放空間，實際準備仍待重跑；新功能開關與B1部署授權沒有改變。
+
+## 二次準備：已重用工具，home僅676MB，改用/tmp
+
+使用者回傳home由100%／0可用，清可重建快取後為86%／676MB；修正版正確重用原Node22／Firebase14.18，8個metadata／revision／平台值／public invoker檢查全部通過，source sparse checkout及176檔核對也通過。停止在npm ci前768MiB的保守空間門檻，[原始摘要](evidence/production-readonly-2026-11-29/closed-preparation-home-space-guard.json)仍INCOMPLETE。
+
+沒有部署或更改IAM。摘要sixNewDefaultsClosed／existingBackendParamsRetained為false是最後本機env／整體準備尚未完成，不代表正式新開關被打開或舊後端被關閉；每實例checks顯示既有後端保持true、新主開關關閉。不得改這些旗標偽造完成。
+
+不再清理HOME或降低門檻。下一步將--output改至新建的`/tmp/nexus-closed-deploy-prep.XXXXXX/result`，並在該次subshell設定npm_config_cache到同一私人/tmp根目錄的npm-cache。只重用已下載的修正版prepare.py及HOME下的既有Node／CLI／8份回退來源；程式既有disk_usage(out)檢查會核對實際/tmp空間。若/tmp也不足仍停止，不自動移除其他檔案。
+
+/tmp是暫存工作區，Cloud Shell重啟後可能消失。回退source及先前metadata保留在HOME，Firestore backup保留私人GCS；不要把/tmp的準備結果當永久備份。若工作區消失，只重做本機準備，不重做Firestore export／import。若需要繼續下一步部署，必須在工作區仍存在時核對manifest、env及版本；不指向不存在路徑或用另一個checkout冒充。
+
+本次僅調整作業位置／npm快取環境變數，未更動工具或正式程式，沒有新的雲端／本機npm ci完成證據。等待使用者實際結果，不因平台檢查通過直接宣稱已達READY_FOR_CLOSED_DEPLOY_REVIEW。
