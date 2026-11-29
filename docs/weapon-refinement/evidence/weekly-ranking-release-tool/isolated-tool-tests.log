@@ -1,0 +1,48 @@
+.開始已核准的兩個本期索引；保留其他索引
+更新既有Functions來源：asia-east1-gameOpsFarmTransaction
+更新既有Functions來源：asia-east1-gameOpsAnnouncements
+更新既有Functions來源：asia-southeast1-gameOpsFarmTransaction
+更新既有Functions來源：asia-southeast1-gameOpsAnnouncements
+四個Functions後檢通過；推送兩檔玩家前端至main
+...{
+  "status": "RELEASE_VERIFIED",
+  "indexesReady": true,
+  "functionsVerified": 4,
+  "functionChecks": [
+    {
+      "region": "asia-east1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-east1",
+      "function": "gameOpsAnnouncements",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsAnnouncements",
+      "verified": true
+    }
+  ],
+  "protectedServicesUnchanged": true,
+  "adminHostingUnchanged": true,
+  "mainPublished": true,
+  "publicArtifactsVerified": true,
+  "newFeaturesClosed": true,
+  "featureActivation": false,
+  "playerWrites": false,
+  "noAutomaticRetry": true,
+  "output": "/tmp/tmp06m0k7fv/result"
+}
+開始已核准的兩個本期索引；保留其他索引
+......
+----------------------------------------------------------------------
+Ran 10 tests in 0.069s
+
+OK
