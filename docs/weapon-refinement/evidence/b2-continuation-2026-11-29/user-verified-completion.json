@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "source": "USER_RETURNED_CLOUD_SHELL_CREATE_LOG_AND_POSTCHECK_SUMMARY",
+  "receivedDateTaipei": "2026-11-29",
+  "project": "homebasedb",
+  "candidate": "7209a85730d6d42b1c067e8f6f9fd9700f9b5d38",
+  "status": "B2_CLOSED_DEPLOYMENT_VERIFIED",
+  "cliExitCode": 0,
+  "verifiedFunctions": 8,
+  "allFunctionsVerified": true,
+  "expectedTargetsPresent": 8,
+  "unexpectedNewFunctions": [],
+  "protectedServicesProjectIamHostingUnchanged": true,
+  "exactNewResourceScope": true,
+  "statisticsEnabled": false,
+  "playerFeaturesActivated": false,
+  "hostingDeployed": false,
+  "actualEventDeliveryTested": false,
+  "notificationDeliveryTested": false,
+  "errors": [],
+  "globalPostcheckError": null,
+  "protectedDiff": {
+    "protectedFunctionsAdded": [],
+    "protectedFunctionsRemoved": [],
+    "protectedFunctionMetadataChanged": [],
+    "protectedRunIamChanged": [],
+    "projectIamChanged": false,
+    "hostingReleaseChanged": false
+  },
+  "fullPrivateReport": "/home/duncan_yen/nexus-b2-evidence.qjERSB/result/retry-confirmed/postcheck.json",
+  "functionsCreatedInAsiaEast1": [
+    "gameOpsRefinementGiftStone", "gameOpsRefinementFarmSnapshot",
+    "gameOpsRefinementDailyStone", "gameOpsRefinementChestStone",
+    "gameOpsRefinementBattle", "gameOpsRefinementState",
+    "gameOpsRefinementEconomy", "gameOpsRefinementReceipt"
+  ],
+  "workspaceQueriedProductionAgain": false,
+  "b3Authorized": false
+}

@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> B2完成：使用者已回傳八項create成功、CLI exit0、B2_CLOSED_DEPLOYMENT_VERIFIED／8，統計false、原服務／IAM／Hosting未變，errors空。[B2完成報告](b2-completion-report.md)。不重送或重做核對；實際事件／通知仍未測，B3仍未核准，沒有自動部署網站或開功能。
+
 > 最新：使用者唯讀診斷確認B2目標0、IAM／Hosting未變，四舊metadata即時重讀不穩定。已完成[條件式續行](b2-conditional-continuation.md)：只用filter排列精確還原原整份hash後才橋接canonical基準，再由正常CLI確認已核准retry；不force、不弱化真實漂移檢查。14續行＋19回歸及真正CLI/PTy互動測試通過，尚待Cloud Shell單次執行，B3仍未核准。
 
 > 最新B2結果：首跑被Firebase CLI14.18.0 retry政策非互動確認擋下，CLI exit1／verified0；整體protected基準有差異尚未分類。已本機重現真正CLI guard、修正分項診斷與缺少目標分類，19項工具測試通過。[下一步僅唯讀診斷原作業](b2-retry-confirmation-diagnostic.md)，保留證據／席位、不force、不重送、不自動rollback。不能宣稱B2完成，也不開始B3。
