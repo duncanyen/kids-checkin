@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：依玩家前端『單次部署與回復指令』準備要求，已完成[操作Runbook](player-compat-deploy-runbook.md)與準備工具。以alternate index建立只改38檔的發布commit／回復候選、23原檔備份及小型bundle，不變更工作樹或main；5項本機bare-Git實際傳輸／漂移／防重送／回復條件測試通過。準備產物不會執行發布，正式Pages設定與關閉參數仍待Cloud Shell唯讀前檢，發布／回復未授權也未執行，B1/B2/B3不重部署。
+
 > 最新正式審查：玩家站21檔中9個V2／安全模組404、倉庫／商店／backend-client三檔為舊版且SHA與新fetch的main 0233ffd一致，**移轉NO-GO**。備份metadata及隔離同scope13欄位比對通過，但快照早14時45分，非完整當前回復證據。已建立[前端相容更新審核範圍](player-compat-publication-review.md)：固定base→候選38檔、manifest及本機patch、3項產物／相依測試通過；未推main／部署／移轉／啟用。
 
 > 目前：修正Profile後的單農場真實dry-run已通過（雙手斧1／獵弓1，各已裝備），不移轉。已完成[V2前端與備份／回復程式審查](v2-client-backup-review.md)，新開關false的實際Phaser隔離UI通過、5項回復測試及7項唯讀工具測試通過；正式玩家網站21檔與既有備份／隔離農場metadata尚待Cloud Shell讀回。舊PITR與dry-run相差14時45分32秒，不把舊快照或B3當成玩家端／移轉GO。

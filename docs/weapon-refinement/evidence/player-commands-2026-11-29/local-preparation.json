@@ -1,0 +1,28 @@
+{
+  "source": "local command preparation and isolated local bare Git transport tests only",
+  "status": "COMMANDS_PREPARED_NOT_EXECUTED",
+  "baseCommit": "0233ffd632d82ac0cede326d508718ea3cdbe734",
+  "applicationCandidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "publicationTree": "861d89ce85cf816d09c9db05a7b92d79119c26c4",
+  "localReviewPublicationCommit": "d8863de2b2925ca6d1195467c134f177cfcb3241",
+  "localReviewRollbackCommit": "4c1965bcb0c37e37c4d01bf953fd565d15109079",
+  "localCommitIdsAreNotCloudShellOrProductionEvidence": true,
+  "files": 38,
+  "localTests": {
+    "pass": 5,
+    "fail": 0
+  },
+  "originalModifiedFilesBackedUp": 23,
+  "addedFileAbsenceRecorded": 15,
+  "bundlePrerequisite": "0233ffd632d82ac0cede326d508718ea3cdbe734",
+  "actualGitHubPagesSourceVerified": false,
+  "actualPublicationExecuted": false,
+  "actualRollbackExecuted": false,
+  "mainChanged": false,
+  "productionDataWrites": false,
+  "newFeaturesActivated": false,
+  "sourceSha256": {
+    "scripts/prepare-player-compat-commands.py": "97dc81c9f77275d5832a1d072d6e54352735eb800ee486fe9da593af0949dfe9",
+    "tests/player-compat-commands-tests.py": "7272121260cba84ae46f2481a3aa832c970c06d462be638abf2824b120050b3a"
+  }
+}
