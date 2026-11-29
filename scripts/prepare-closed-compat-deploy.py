@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Privately prepare a pinned closed-feature checkout and review live metadata; never deploy."""
-import argparse, datetime, hashlib, json, os, platform, re, shutil, subprocess, urllib.request
+import argparse, datetime, errno, hashlib, json, os, platform, re, shutil, subprocess, urllib.request
 from pathlib import Path
 CANDIDATE='363621ced38e9ca704b16ee61ff2213866766510'
 PREP_PIN='d056d1c455998b0ddb4ec22459f481faed301626'
@@ -36,25 +36,52 @@ def execute(args,label,env=None,cwd=None):
     if r.returncode:raise ValueError(label+'失敗；停止，未自動改IAM／API或部署')
     return r.stdout
 
+def require_space(out,minimum):
+    if shutil.disk_usage(out).free<minimum:raise ValueError('Cloud Shell可用空間不足；保留備份，只清理失敗工具安裝／npm可重建快取後重試')
+
+def tool_search_paths(home,current):
+    arch={'x86_64':'x64','aarch64':'arm64'}.get(platform.machine(),'x64')
+    for root in (home/'.nexus-test-tools',home/'gugu-full-review.2FKOds/tools'):
+        yield os.pathsep.join([str(root/'node_modules/node/bin'),str(root/('node_modules/node-linux-'+arch+'/bin')),str(root/'node_modules/.bin'),current])
+    yield current
+
+def pinned_tools(env):
+    node=shutil.which('node',path=env['PATH']);firebase=shutil.which('firebase',path=env['PATH'])
+    if not node or not firebase:return False
+    try:
+        n=subprocess.run([node,'-p','process.versions.node.split(".")[0]'],capture_output=True,text=True,env=env,timeout=30)
+        if n.returncode or n.stdout.strip()!='22':return False
+        f=subprocess.run([firebase,'--version'],capture_output=True,text=True,env=env,timeout=30)
+        return f.returncode==0 and f.stdout.strip()=='14.18.0'
+    except (OSError,subprocess.TimeoutExpired):return False
+
 def tools(out):
     task_env=dict(os.environ)
     if any(task_env.get(k) for k in ('FUNCTIONS_EMULATOR','FIRESTORE_EMULATOR_HOST','FIREBASE_AUTH_EMULATOR_HOST','FIREBASE_DATABASE_EMULATOR_HOST','FIREBASE_STORAGE_EMULATOR_HOST')):raise ValueError('有Emulator變數，停止準備正式部署')
-    known=[Path.home()/'.nexus-test-tools/node_modules/node/bin',Path.home()/'gugu-full-review.2FKOds/tools/node_modules/node-linux-x64/bin',Path.home()/'gugu-full-review.2FKOds/tools/node_modules/node-linux-arm64/bin']
-    bins=[str(x) for x in known if (x/'node').is_file()]
-    task_env['PATH']=os.pathsep.join(bins+[task_env.get('PATH','')])
-    node=shutil.which('node',path=task_env['PATH']);firebase=shutil.which('firebase',path=task_env['PATH'])
-    good_node=bool(node and subprocess.run([node,'-p','process.versions.node.split(".")[0]'],capture_output=True,text=True,env=task_env).stdout.strip()=='22')
-    good_fb=bool(firebase and good_node and subprocess.run([firebase,'--version'],capture_output=True,text=True,env=task_env).stdout.strip()=='14.18.0')
-    if not (good_node and good_fb):
+    found=None
+    for search in tool_search_paths(Path.home(),task_env.get('PATH','')):
+        probe={**task_env,'PATH':search}
+        if pinned_tools(probe):found=probe;break
+    if found:
+        task_env=found;print('重用既有Node22／Firebase14.18工具，不重複安裝',flush=True)
+    else:
+        require_space(out,2*1024**3)
         npm=shutil.which('npm')
         if not npm:raise ValueError('無npm可安裝私人Node22工具，停止')
         arch={'x86_64':'x64','aarch64':'arm64'}.get(platform.machine())
         if not arch:raise ValueError('不支援處理器架構')
         folder=out/'tools';package='node-linux-'+arch
         execute([npm,'install','--prefix',str(folder),'--ignore-scripts','--no-audit','--no-fund',package+'@22.23.4','npm@10.9.2','firebase-tools@14.18.0'],'安裝私人Node22／Firebase工具（不改全域）')
-        task_env['PATH']=str(folder/'node_modules'/package/'bin')+os.pathsep+str(folder/'node_modules/.bin')+os.pathsep+task_env['PATH']
-    if execute(['node','-p','process.versions.node.split(".")[0]'],'核對Node版本',task_env).strip()!='22' or execute(['firebase','--version'],'核對Firebase CLI',task_env).strip()!='14.18.0':raise ValueError('工具版本不符')
+        task_env['PATH']=str(folder/'node_modules'/package/'bin')+os.pathsep+str(folder/'node_modules/.bin')+os.pathsep+task_env.get('PATH','')
+    if not pinned_tools(task_env):raise ValueError('工具版本不符')
     return task_env
+
+def print_report(out,report):
+    try:save(out/'summary.json',report)
+    except OSError as e:
+        if e.errno!=errno.ENOSPC:raise
+        report['status']='INCOMPLETE';report['error']='Cloud Shell磁碟已滿，摘要未完整寫入；未部署';report['summaryFileSaved']=False
+    print(json.dumps(report,ensure_ascii=False,indent=2));print('私人準備目錄：'+str(out))
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
@@ -80,7 +107,7 @@ def main():
                 save(out/(region+'-'+name+'-invoker-policy.json'),policy)
                 if not public_invoker(policy):raise ValueError('既有invoker不是預期public callable，需審閱，不能部署時擴權')
                 checked['publicInvokerAlreadyPresent']=True;checks.append(checked)
-        env=tools(out);checkout=out/'checkout'
+        env=tools(out);require_space(out,512*1024**2);checkout=out/'checkout'
         execute(['git','clone','--filter=blob:none','--no-checkout','--depth=1','--single-branch','--branch','release/weapon-refinement-compat-20261128','https://github.com/duncanyen/kids-checkin.git',str(checkout)],'取得稀疏候選checkout')
         execute(['git','sparse-checkout','init','--cone'],'設定稀疏checkout',cwd=checkout)
         execute(['git','sparse-checkout','set','game-admin/functions','game-admin/site','js/farm','functions','scripts'],'只取部署／manifest需要的來源',cwd=checkout)
@@ -94,7 +121,8 @@ def main():
             (helper_dir/filename).write_bytes(data);(helper_dir/filename).chmod(0o600)
         verify=['python3',str(helper_dir/'check.py'),'--checkout',str(checkout),'--manifest',str(helper_dir/'manifest.json')]
         execute(verify,'核對176個候選來源檔',env)
-        execute(['npm','ci','--prefix','game-admin/functions'],'安裝候選lock依賴',env,checkout)
+        require_space(out,768*1024**2)
+        execute(['npm','ci','--prefix','game-admin/functions','--no-audit','--no-fund'],'安裝候選lock依賴',env,checkout)
         execute(['node','scripts/prepare-game-admin.cjs'],'封裝既有純遊戲模型',env,checkout)
         envfile=checkout/'game-admin/functions/.env.homebasedb'
         fd=os.open(envfile,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
@@ -106,8 +134,11 @@ def main():
         save(out/'deploy-command-after-approval.json',command)
     except Exception as e:error=str(e) if isinstance(e,ValueError) else '部署準備未完成；未輸出憑證或env值'
     report={'schema':1,'preparedAtTaipei':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),'status':'READY_FOR_CLOSED_DEPLOY_REVIEW' if command and not error else 'INCOMPLETE','project':'homebasedb','candidateCommit':CANDIDATE,'liveChecksCompleted':len(checks),'checks':checks,'error':error,'deploymentExecuted':False,'iamChanged':False,'productionPlayerDocumentReads':0,'sixNewDefaultsClosed':bool(command),'existingBackendParamsRetained':bool(command),'candidatePreparedLocally':bool(command),'deploymentAuthorized':False,'scope':{'functions':list(FUNCTIONS),'regions':list(REGIONS),'excluded':['Rules','indexes','Hosting','new observers','player frontend','migration','config document initialization','feature activation']},'limitations':['live metadata is a pre-deploy observation, not a service lock; recheck if another operator deploys','not a complete cross-service disaster recovery rehearsal','full source backups/policies remain private; share summary only']}
-    save(out/'summary.json',report);print(json.dumps(report,ensure_ascii=False,indent=2));print('私人準備目錄：'+str(out))
+    print_report(out,report)
     return 0 if report['status']=='READY_FOR_CLOSED_DEPLOY_REVIEW' else 2
 if __name__=='__main__':
     try:raise SystemExit(main())
     except (ValueError,FileNotFoundError) as e:raise SystemExit(str(e))
+    except OSError as e:
+        if e.errno==errno.ENOSPC:raise SystemExit('Cloud Shell磁碟已滿；未執行正式部署，請先盤點空間')
+        raise SystemExit('本機檔案操作失敗；未執行正式部署')

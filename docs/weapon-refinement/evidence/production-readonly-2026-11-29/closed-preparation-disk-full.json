@@ -1,0 +1,14 @@
+{
+  "evidenceSource": "user-returned preparation trace",
+  "dateTaipei": "2026-11-29",
+  "preparationDirectory": "/home/duncan_yen/nexus-closed-deploy-prep.VSdQOw/result",
+  "liveFunctionChecksReached": 8,
+  "invokerPolicySaveStepsReached": 8,
+  "failedStage": "private Node22/Firebase installation; summary save raised ENOSPC",
+  "summarySavedCompletely": false,
+  "deploymentExecuted": false,
+  "iamChanged": false,
+  "candidateCheckoutReached": false,
+  "diskUsageMeasuredByAssistant": false,
+  "note": "local home filesystem space issue; do not remove rollback source archives, database backup evidence or cloud resources"
+}

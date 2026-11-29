@@ -1,4 +1,5 @@
-import importlib.util,sys,unittest
+import contextlib, errno, io, importlib.util,sys,unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.dont_write_bytecode=True
 root=Path(__file__).resolve().parents[1];spec=importlib.util.spec_from_file_location('prep',root/'scripts/prepare-closed-compat-deploy.py');M=importlib.util.module_from_spec(spec);spec.loader.exec_module(M)
@@ -37,6 +38,21 @@ class Tests(unittest.TestCase):
         self.assertTrue(M.public_invoker({'bindings':[{'role':'roles/run.invoker','members':['allUsers']}]}))
     def test_exact_four_functions_and_two_regions(self):
         self.assertEqual(len(M.FUNCTIONS)*len(M.REGIONS),8);self.assertNotIn('gameOpsRefinementReceipt',M.SELECTORS);self.assertNotIn('hosting',M.SELECTORS)
+    def test_existing_cli_bin_paths_are_searched(self):
+        paths=list(M.tool_search_paths(Path('/test-home'),'/usr/bin'))
+        self.assertTrue(any('/test-home/gugu-full-review.2FKOds/tools/node_modules/.bin' in x for x in paths))
+        self.assertTrue(any('/test-home/.nexus-test-tools/node_modules/.bin' in x for x in paths))
+    def test_existing_toolchain_does_not_reinstall(self):
+        with patch.dict(M.os.environ,{'PATH':'/usr/bin'},clear=True),patch.object(M,'pinned_tools',return_value=True),patch.object(M,'execute') as run,contextlib.redirect_stdout(io.StringIO()):
+            M.tools(Path('/not-written'));run.assert_not_called()
+    def test_insufficient_space_stops_before_npm_install(self):
+        with patch.dict(M.os.environ,{'PATH':'/usr/bin'},clear=True),patch.object(M,'pinned_tools',return_value=False),patch.object(M,'require_space',side_effect=ValueError('space')),patch.object(M,'execute') as run:
+            with self.assertRaises(ValueError):M.tools(Path('/not-written'))
+            run.assert_not_called()
+    def test_disk_full_still_prints_incomplete_summary(self):
+        r={'status':'READY_FOR_CLOSED_DEPLOY_REVIEW'};buffer=io.StringIO()
+        with patch.object(M,'save',side_effect=OSError(errno.ENOSPC,'full')),contextlib.redirect_stdout(buffer):M.print_report(Path('/not-written'),r)
+        self.assertEqual(r['status'],'INCOMPLETE');self.assertFalse(r['summaryFileSaved']);self.assertIn('INCOMPLETE',buffer.getvalue())
     def test_wrong_project_state_service_rejected(self):
         for key in ['project','state','service']:
             r=self.raw()

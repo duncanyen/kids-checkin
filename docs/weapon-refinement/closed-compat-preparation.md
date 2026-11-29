@@ -24,3 +24,19 @@
 INCOMPLETE表示有步驟未完成，不刪資料、不重做restore、不自動部署。READY_FOR_CLOSED_DEPLOY_REVIEW只是B1待授權狀態，不代表完整全平台備份／災難演練、玩家功能GO或實機測試PASS。Auth／RTDB／Storage完整封存、白名單與移轉／個體驗證等原規格依後續範圍另核對，不因本步自動標完成。
 
 9個Python單元測試及Node包覆通過：入口／HTTP／build scripts、revision漂移、secret／custom env、新舊開關、條件invoker、範圍與project／service保護。本次沒有執行實際雲端準備或Cloud Build，只準備工具與文件。固定候選runtime未改，原HTTP27／Firestore57來源proof仍需併讀既有證據，不把本輪單元測試冒充雲端部署成功。
+
+## 首次實際準備被Cloud Shell磁碟滿阻擋
+
+使用者回傳前8個函式metadata及invoker policy步驟均完成，之後到「安裝私人Node22／Firebase工具」，最後summary保存OSError errno28。[結果紀錄](evidence/production-readonly-2026-11-29/closed-preparation-disk-full.json)。未到checkout／npm ci／deploy，正式服務沒有因本次準備被修改。原summary可能為空或不完整，不手動補READY。
+
+舊工具只把Node的bin加入PATH，沒有完整搜尋已存在工具根目錄的node_modules/.bin，可能忽略已安裝Firebase14.18造成重複安裝。修正為分別核對.nexus-test-tools與gugu-full-review.2FKOds/tools內的Node與CLI配對，最後才看原PATH；有符合版本者重用，不重新安裝、不改全域PATH。
+
+若仍需新安裝，事前要求可用2GiB；checkout前512MiB，npm ci前768MiB。這是保守本機free-space檢查，不是雲端quota保證。summary因ENOSPC無法保存仍向terminal輸出INCOMPLETE／summaryFileSaved=false，避免原先traceback遮住狀態。工具不自動刪使用者檔案。
+
+### 可重建資料的清理範圍
+
+使用者可以只移除本次失敗的`$HOME/nexus-closed-deploy-prep.VSdQOw/result/tools`以及npm內容快取`$HOME/.npm/_cacache`，都是可重新下載的安裝資料；不刪result內其他policy證據，不刪.npmrc、不刪.nexus-test-tools或gugu-full-review既有工具，不動nexus-function-rollback.ZwSr1y、export/import證據、GCS備份、隔離庫及原repo。此清理是本機快取清理，不是雲端資料刪除或安全審查規避。
+
+清理前後可用df -h "$HOME"盤點。若仍不足，不隨意刪其他資料，回傳空間使用量再處理。之後新空目錄執行修正版，只重新做安全的metadata核對與本機準備，不重跑任何Firestore export／import。
+
+13項單元與Node包覆已通過，新增完整CLI搜尋、既有工具不重裝、空間不足先停止、磁碟滿仍輸出失敗摘要。這些測試未在使用者Cloud Shell清理或驗證已釋放空間，實際準備仍待重跑；新功能開關與B1部署授權沒有改變。
