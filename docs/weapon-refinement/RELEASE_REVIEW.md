@@ -1,5 +1,7 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：B2八支台灣observer關閉狀態部署已獲明確核准，並再次要求繼續。已完成[單次部署／來源後檢工具](b2-authorized-deployment.md)與15項隔離測試，固定7209a85及26b20f7 manifest，HOME持久化席位防重送；尚未取得正式執行結果，不冒稱已部署。B3保持未核准，其他權限／玩家資料與開關不改。
+
 > 最新：使用者已確認Auth更新後原營運功能正常，單帳號權限／新本機target任務完成。已分開完成[B2台灣八observer、統計先關閉](b2-observers-deployment-review.md)與[B3僅營運中心Hosting](b3-admin-hosting-deployment-review.md)部署審核，固定7209a85應用來源、63檔B2／10檔B3網站與逐檔manifest、明確排除及驗收／回復範圍；4項產物測試通過。不部署、不啟用、不合併main，等待各自明確核准。
 
 > 最新：指定UID補四項權限／保留原claims與legacy能力及新本機Hosting target已獲使用者明確授權；已備妥[單次執行工具及備份／讀回方案](approved-admin-claims-and-local-target.md)、15項隔離測試通過。不重問授權；目前尚待使用者Cloud Shell實際結果，沒有部署、移轉或啟用精煉，不能將工具準備完成當作Auth已更新。

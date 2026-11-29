@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "dateTaipei": "2026-11-29",
+  "source": "EXPLICIT_USER_APPROVAL_AND_CONTINUE_INSTRUCTION",
+  "project": "homebasedb",
+  "candidate": "7209a85730d6d42b1c067e8f6f9fd9700f9b5d38",
+  "b2DeploymentAuthorized": true,
+  "region": "asia-east1",
+  "functions": ["gameOpsRefinementReceipt", "gameOpsRefinementDailyStone", "gameOpsRefinementGiftStone", "gameOpsRefinementChestStone", "gameOpsRefinementEconomy", "gameOpsRefinementBattle", "gameOpsRefinementState", "gameOpsRefinementFarmSnapshot"],
+  "statisticsEnabled": false,
+  "playerFeatureActivationAuthorized": false,
+  "b3DeploymentAuthorized": false,
+  "hostingAuthorized": false,
+  "rulesAuthIamOrPlayerDataChangesAuthorized": false,
+  "automaticRetryOrRollbackAuthorized": false,
+  "formalExecutionByThisWorkspace": false,
+  "cloudShellResultReceived": false
+}
