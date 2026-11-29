@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "source": "USER_RETURNED_CLOUD_SHELL_READONLY_RESULT",
+  "receivedDateTaipei": "2026-11-29",
+  "project": "homebasedb",
+  "productionWrites": false,
+  "claimsChanged": false,
+  "deploymentExecuted": false,
+  "playerAssetReads": 0,
+  "operator": {
+    "uidSha256": "aa59c361b9db39ad6a3ba5f5858eadac457d01e5fabaec5b69854e320293c062",
+    "disabled": false,
+    "liveRoleAdmin": true,
+    "permissions": {"read": false, "edit": false, "publish": false, "risk": false},
+    "tokenAndBrowserLoginVerified": false,
+    "existingRefinementPermissionsArrayPresence": "NOT_RETURNED",
+    "opsLegacyAccess": "NOT_RETURNED"
+  },
+  "localTarget": {
+    "configPath": "/tmp/nexus-closed-deploy-prep.ZsAliO/result/checkout/game-admin/firebase.json",
+    "effectiveRcPath": "/tmp/nexus-closed-deploy-prep.ZsAliO/result/checkout/game-admin/.firebaserc",
+    "target": "nexus-game-admin",
+    "public": "site",
+    "mappedSites": null,
+    "verified": false
+  },
+  "site": {"http": 200, "name": "projects/homebasedb/sites/homebasedb"},
+  "rollbackVersion": {"http": 200, "name": "sites/homebasedb/versions/a1c8db8ea7bb3871", "status": "FINALIZED", "fileCount": "11"},
+  "liveVersion": "sites/homebasedb/versions/a1c8db8ea7bb3871",
+  "rollbackExecuted": false,
+  "releaseApproval": false
+}

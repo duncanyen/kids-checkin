@@ -1,5 +1,17 @@
 # 統計觸發器安全修正與營運中心核對
 
+## 最新指定帳號與Hosting結果：唯讀完成、權限及target尚缺
+
+2026-11-29使用者回傳[指定帳號及Hosting唯讀結果](evidence/observer-safety-2026-11-29/user-operator-hosting-review.json)：帳號未停用、live role=admin，但read/edit/publish/risk皆false；有效game-admin/.firebaserc未綁定nexus-game-admin（mappedSites=null）。site identity已HTTP200確認，FINALIZED回復版本a1c8db8ea7bb3871仍為目前live，11檔。先前「UID／checkout未提供」是歷史狀態，現在已取得兩者，不再要求使用者重做同一盤點。
+
+目前不授權、不部署，也不把role=admin當成精煉管理權限已通過。後續具體變更提案只針對這個UID：合併加入refinementPermissions的read/edit/publish/risk，保留role及其他claims；先重新讀取該帳號的完整claims確認前置狀態，不能用這份精簡摘要覆蓋整份claims。
+
+**原營運權限相容重點：** service.cjs中有細分帳號隔離；只新增refinementPermissions陣列、卻未保留既有營運存取，可能使原本可用的其他管理模組被拒絕。變更工具須先計算修改前的legacy可用狀態：原本沒有refinementPermissions陣列或opsLegacyAccess=true且帳號為有效admin者，新增陣列後需維持其既有legacy能力；原本就被限制者不得順帶解除限制。報告未回傳陣列存在性或opsLegacyAccess，不假設現值，也不直接一律加true。這需在正式Auth變更核准後於單帳號前置核對、保存私人備份／摘要及合併計畫；不得列舉全Auth或清除其他claims。登入token刷新及實際API權限也仍需之後驗證。
+
+Hosting target只在新準備的部署工作目錄綁定nexus-game-admin→homebasedb；不要污染B1固定候選目錄，不執行hosting deploy或clone。回復命令與目標保持下文方案，Hosting寫入權限／回復及瀏覽器登入沒有被唯讀查詢冒充為通過。
+
+本次只記錄結果與權限變更提案。正式Auth權限變更仍需使用者另外明確核准；不包含Functions／Hosting部署、其他IAM／Rules／claims、玩家開關、資料移轉或通知政策建立。
+
 日期：2026-11-29（台灣）。僅本機／localhost demo；未部署、未操作正式資料／權限／功能開關，未合併 main。B1 已完成狀態不變；本次新增後端來源不同於 B1 的固定 `363621c`，不能重用舊 source hash 當新 B2 發布證據。
 
 ## 1. 已確認的正式前置與本次範圍
