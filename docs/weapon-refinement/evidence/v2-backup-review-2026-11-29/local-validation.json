@@ -1,0 +1,39 @@
+{
+  "status": "LOCAL_REVIEW_PASSED_CLOUD_EVIDENCE_PENDING",
+  "candidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "browser": {
+    "backend": "isolated MemoryDB service with real Phaser and Chromium, no production credentials",
+    "weaponInstanceAdmission": false,
+    "newRefinementFlags": false,
+    "passed": true,
+    "sizes": [
+      "320x568",
+      "390x844"
+    ],
+    "sourceFixtureChangeOnly": true
+  },
+  "readOnlyToolTests": {
+    "pass": 7,
+    "fail": 0
+  },
+  "rollbackTests": {
+    "pass": 5,
+    "fail": 0,
+    "initialFixtureFailures": "required item/currentlyEquipped omitted; original guards correctly rejected; corrected fixture only"
+  },
+  "realFirestoreSourceProofStillMatches": true,
+  "newRealEmulatorRun": false,
+  "productionReadsExecutedFromWorkspace": 0,
+  "productionWrites": false,
+  "migrationExecuted": false,
+  "deploymentExecuted": false,
+  "featureActivation": false,
+  "livePublicPlayerArtifactCheck": "PENDING_CLOUD_SHELL_WORKSPACE_PROXY_BLOCKED",
+  "backupMetadataAndIsolatedFarmComparison": "PENDING_CLOUD_SHELL",
+  "sourceSha256": {
+    "scripts/review-v2-client-backup-readonly.py": "925b7e65bd52ac8b6aab51824876441e14d9b2506878f640f50bc1a3d0c3146b",
+    "tests/v2-client-backup-review-tests.py": "544aa42f72ddbbd3c8f7e5b1244b88c87719a1f68ef7309d8137a044dc6d4947",
+    "tests/migration-rollback-preflight.test.cjs": "271251c5cb5597d5074b3b8cf5bab4373ecc79bf9c97411d629bb019268df033",
+    "tests/farm-private-backend-browser.cjs": "8c4eb3978fdc3a009e7bf3f9aab2cf70117b83cf1896e5b229025da3181e1ba3"
+  }
+}

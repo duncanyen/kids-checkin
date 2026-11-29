@@ -1,0 +1,34 @@
+{
+  "source": "user supplied Cloud Shell result after exact account Profile lookup",
+  "mode": "PRODUCTION_SCOPED_READ_ONLY_DRY_RUN",
+  "project": "homebasedb",
+  "candidate": "19002b89d2a5bfe6874ffc8b3a95f62253a9b837",
+  "scopeHash": "7fa69086c9404efcaca14bf3b1e4f26b1e9073a83f7e1435dc6138487547c73e",
+  "readTime": "2026-11-29T13:26:32.153856Z",
+  "status": "DRY_RUN_READY_FOR_REVIEW",
+  "planHash": "b83ac3c6f155581a81a4fea2a47f179a0a2aa92f343dd00c42175c43b886871d",
+  "issues": [],
+  "weaponSummary": {
+    "valid": true,
+    "counts": {
+      "mace": 0,
+      "battleaxe": 1,
+      "ironhammer": 0,
+      "katana": 0,
+      "shortbow": 0,
+      "huntingbow": 1,
+      "paladinbow": 0
+    },
+    "total": 2,
+    "allocationCount": 2,
+    "fingerprint": "19b45ac04f0c59264d825f29a481773887d9192a1ee79974655832f199cb7f98",
+    "equippedWeapon": "battleaxe",
+    "equippedBow": "huntingbow"
+  },
+  "oldProfileExists": false,
+  "identityCause": "supplied old identifier had no users/{profileId}; exact account query found one eligible Profile",
+  "productionWrites": false,
+  "migrationExecuted": false,
+  "featureActivation": false,
+  "releaseApproval": false
+}

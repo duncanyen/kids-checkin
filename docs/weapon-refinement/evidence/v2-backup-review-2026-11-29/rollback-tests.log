@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: synthetic two-weapon scope activates exact axe/bow and retains both equipped +0 instances
+ok 1 - synthetic two-weapon scope activates exact axe/bow and retains both equipped +0 instances
+  ---
+  duration_ms: 20.490072
+  type: 'test'
+  ...
+# Subtest: revision0 rollback preserves post-migration coins and egg progress, not old whole-farm snapshot
+ok 2 - revision0 rollback preserves post-migration coins and egg progress, not old whole-farm snapshot
+  ---
+  duration_ms: 9.814028
+  type: 'test'
+  ...
+# Subtest: real V2 equip works with admission false but makes revision0 rollback ineligible
+ok 3 - real V2 equip works with admission false but makes revision0 rollback ineligible
+  ---
+  duration_ms: 9.107586
+  type: 'test'
+  ...
+# Subtest: active-battle blocks rollback without changing assets
+ok 4 - active-battle blocks rollback without changing assets
+  ---
+  duration_ms: 5.096479
+  type: 'test'
+  ...
+# Subtest: input-protocol blocks rollback without changing assets
+ok 5 - input-protocol blocks rollback without changing assets
+  ---
+  duration_ms: 5.261427
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124.710722
