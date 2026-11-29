@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "dateTaipei": "2026-11-29",
+  "branch": "release/weapon-refinement-compat-20261128",
+  "reviewBaseCommit": "9a1b934",
+  "applicationCandidate": "363621ced38e9ca704b16ee61ff2213866766510",
+  "applicationDiffFromCandidate": [],
+  "existingUnitChecks": {"tests": 30, "passed": 30},
+  "newExportWiringChecks": {"tests": 5, "passed": 5, "includesKnownRiskReproductions": true},
+  "readonlyCollectorFixtureChecks": {"tests": 4, "passed": 4},
+  "adminBrowserFlow": {"passed": true, "apiCalls": 15, "backend": "MemoryDB", "viewports": ["1440x1000", "390x844"]},
+  "costProbe": {"scenarios": 7, "billingTelemetry": false},
+  "b1Status": "COMPLETED_PREVIOUSLY",
+  "b2Status": "PREDEPLOY_REVIEW_COMPLETE_GAPS_REMAIN",
+  "b3Status": "PREDEPLOY_REVIEW_COMPLETE_GAPS_REMAIN",
+  "productionMetadataCollectedThisRun": false,
+  "productionWrites": false,
+  "deploymentExecuted": false,
+  "playerFeatureActivation": false,
+  "releaseApproval": false,
+  "pending": [
+    "live Hosting version, site contents, target mapping and rollback target",
+    "live observer and service metadata, Eventarc delivery/IAM validation",
+    "specific operator refinementPermissions verification without granting claims",
+    "permanent event error handling and hard-delete statistics contract",
+    "statistics collection cost/stop plan separate from player feature flags"
+  ]
+}

@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: preflight diagnostics distinguish network, missing deployment, rejected ingress and failed startup
+ok 1 - preflight diagnostics distinguish network, missing deployment, rejected ingress and failed startup
+  ---
+  duration_ms: 1.616346
+  type: 'test'
+  ...
+# Subtest: a successful HTTP response alone does not prove usable CORS
+ok 2 - a successful HTTP response alone does not prove usable CORS
+  ---
+  duration_ms: 0.38064
+  type: 'test'
+  ...
+# Subtest: proxy CONNECT response is not mistaken for the callable response
+ok 3 - proxy CONNECT response is not mistaken for the callable response
+  ---
+  duration_ms: 1.470215
+  type: 'test'
+  ...
+# Subtest: all new operations require token admin + live admin + explicit read permission; revoked and disabled fail closed
+ok 4 - all new operations require token admin + live admin + explicit read permission; revoked and disabled fail closed
+  ---
+  duration_ms: 14.938448
+  type: 'test'
+  ...
+# Subtest: read/edit/publish/risk are distinct; no old direct publish bypass
+ok 5 - read/edit/publish/risk are distinct; no old direct publish bypass
+  ---
+  duration_ms: 12.069762
+  type: 'test'
+  ...
+# Subtest: drafts have zero player effect; server defaults are original Phase3 and formal flags never change
+ok 6 - drafts have zero player effect; server defaults are original Phase3 and formal flags never change
+  ---
+  duration_ms: 4.424232
+  type: 'test'
+  ...
+# Subtest: both numeric boundaries and monotonic bonuses enforced, equal levels allowed, disabled level rejected by core
+ok 7 - both numeric boundaries and monotonic bonuses enforced, equal levels allowed, disabled level rejected by core
+  ---
+  duration_ms: 12.496571
+  type: 'test'
+  ...
+# Subtest: publish atomically writes three immutable versions, pointers, full before/after audit and metadata
+ok 8 - publish atomically writes three immutable versions, pointers, full before/after audit and metadata
+  ---
+  duration_ms: 6.3781
+  type: 'test'
+  ...
+# Subtest: request replay is idempotent and mismatched content refuses, publish confirmation and validation required
+ok 9 - request replay is idempotent and mismatched content refuses, publish confirmation and validation required
+  ---
+  duration_ms: 10.670885
+  type: 'test'
+  ...
+# Subtest: draft CAS and active revision CAS reject old previews; concurrent publishers only one commits
+ok 10 - draft CAS and active revision CAS reject old previews; concurrent publishers only one commits
+  ---
+  duration_ms: 8.574377
+  type: 'test'
+  ...
+# Subtest: restoration creates a new release and preserves historical content; reason mandatory
+ok 11 - restoration creates a new release and preserves historical content; reason mandatory
+  ---
+  duration_ms: 20.580406
+  type: 'test'
+  ...
+# Subtest: historical acquired bonus conflicts block publication without scanning any player; caps respected
+ok 12 - historical acquired bonus conflicts block publication without scanning any player; caps respected
+  ---
+  duration_ms: 18.461993
+  type: 'test'
+  ...
+# Subtest: changing pity requires risk permission and explicit preservation policy; no instance touched
+ok 13 - changing pity requires risk permission and explicit preservation policy; no instance touched
+  ---
+  duration_ms: 25.454406
+  type: 'test'
+  ...
+# Subtest: bounded history check fails closed over safety ceiling rather than ignore older acquired abilities
+ok 14 - bounded history check fails closed over safety ceiling rather than ignore older acquired abilities
+  ---
+  duration_ms: 7.828821
+  type: 'test'
+  ...
+# Subtest: material settings cannot add unavailable activities or original chest drop odds, rollback is new draft
+ok 15 - material settings cannot add unavailable activities or original chest drop odds, rollback is new draft
+  ---
+  duration_ms: 4.268146
+  type: 'test'
+  ...
+# Subtest: publishing through operations invalidates existing player quote without deducting assets
+ok 16 - publishing through operations invalidates existing player quote without deducting assets
+  ---
+  duration_ms: 32.945193
+  type: 'test'
+  ...
+# Subtest: refinement-scoped read-only operator cannot bypass new permissions through legacy asset/settings writers
+ok 17 - refinement-scoped read-only operator cannot bypass new permissions through legacy asset/settings writers
+  ---
+  duration_ms: 1.171005
+  type: 'test'
+  ...
+# Subtest: Taipei date and shard exact-once receipts; same player day count stable, groups isolated, net sinks correct
+ok 18 - Taipei date and shard exact-once receipts; same player day count stable, groups isolated, net sinks correct
+  ---
+  duration_ms: 9.495197
+  type: 'test'
+  ...
+# Subtest: changed source content is flagged for reconciliation, no aggregate mutation
+ok 19 - changed source content is flagged for reconciliation, no aggregate mutation
+  ---
+  duration_ms: 2.005481
+  type: 'test'
+  ...
+# Subtest: stone production distinct sources; unopened/zero rewards excluded, repeated chest event once
+ok 20 - stone production distinct sources; unopened/zero rewards excluded, repeated chest event once
+  ---
+  duration_ms: 2.170303
+  type: 'test'
+  ...
+# Subtest: transaction filters include instance, outcome, group and version; pagination bound and query-bound cursors
+ok 21 - transaction filters include instance, outcome, group and version; pagination bound and query-bound cursors
+  ---
+  duration_ms: 27.934626
+  type: 'test'
+  ...
+# Subtest: query reads at most 200 candidates and returns continuation even when page has no matching rows
+ok 22 - query reads at most 200 candidates and returns continuation even when page has no matching rows
+  ---
+  duration_ms: 43.812351
+  type: 'test'
+  ...
+# Subtest: bounded retry repair reconciles original receipts without duplicating events, independent of source commits
+ok 23 - bounded retry repair reconciles original receipts without duplicating events, independent of source commits
+  ---
+  duration_ms: 26.867416
+  type: 'test'
+  ...
+# Subtest: out-of-order state revisions ignored, sold weapon remains excluded even on old retry
+ok 24 - out-of-order state revisions ignored, sold weapon remains excluded even on old retry
+  ---
+  duration_ms: 0.648817
+  type: 'test'
+  ...
+# Subtest: bounded daily snapshot yields exact observed median P90 P95 and resumable jobs without inventing full coverage
+ok 25 - bounded daily snapshot yields exact observed median P90 P95 and resumable jobs without inventing full coverage
+  ---
+  duration_ms: 19.931229
+  type: 'test'
+  ...
+# Subtest: economy and battle observations independent and exact once; no invented historical battle time
+ok 26 - economy and battle observations independent and exact once; no invented historical battle time
+  ---
+  duration_ms: 1.879591
+  type: 'test'
+  ...
+# Subtest: dashboard reads bounded daily documents only; no players, receipts, full states on load
+ok 27 - dashboard reads bounded daily documents only; no players, receipts, full states on load
+  ---
+  duration_ms: 0.96985
+  type: 'test'
+  ...
+# Subtest: verified defeat event captures authoritative elapsed time and actual loot; attack receipts ignored
+ok 28 - verified defeat event captures authoritative elapsed time and actual loot; attack receipts ignored
+  ---
+  duration_ms: 0.679125
+  type: 'test'
+  ...
+# Subtest: farm snapshot observer skips attack-only unchanged assets, latest coin observation wins
+ok 29 - farm snapshot observer skips attack-only unchanged assets, latest coin observation wins
+  ---
+  duration_ms: 0.371342
+  type: 'test'
+  ...
+# Subtest: resumable audit compares projected transactions against shard totals and reports tampering without repairing player data
+ok 30 - resumable audit compares projected transactions against shard totals and reports tampering without repairing player data
+  ---
+  duration_ms: 57.731781
+  type: 'test'
+  ...
+# Subtest: eight observers use Taiwan, retry and maxInstances=3; flags are not a statistics stop switch
+ok 31 - eight observers use Taiwan, retry and maxInstances=3; flags are not a statistics stop switch
+  ---
+  duration_ms: 14.548827
+  type: 'test'
+  ...
+# Subtest: closed-feature ordinary farm coin change still records snapshot, replay does not alter player assets
+ok 32 - closed-feature ordinary farm coin change still records snapshot, replay does not alter player assets
+  ---
+  duration_ms: 7.346986
+  type: 'test'
+  ...
+# Subtest: closed-feature opened chest with zero stones is projected once; unopened chest ignored
+ok 33 - closed-feature opened chest with zero stones is projected once; unopened chest ignored
+  ---
+  duration_ms: 5.846801
+  type: 'test'
+  ...
+# Subtest: known limitation: delete event is skipped and previously captured state view stays present
+ok 34 - known limitation: delete event is skipped and previously captured state view stays present
+  ---
+  duration_ms: 2.3592
+  type: 'test'
+  ...
+# Subtest: known limitation: changed projected receipt rejects retry rather than silently rewriting totals
+ok 35 - known limitation: changed projected receipt rejects retry rather than silently rewriting totals
+  ---
+  duration_ms: 3.675599
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283.230195
