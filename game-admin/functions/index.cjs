@@ -8,6 +8,7 @@ const {defineBoolean}=require('firebase-functions/params');
 const privateIdentityEnabled=defineBoolean('NEXUS_PRIVATE_IDENTITY_ENABLED',{default:false});
 const farmBackendEnabled=defineBoolean('NEXUS_FARM_BACKEND_ENABLED',{default:false});
 const refinementReleaseControlEnabled=defineBoolean('NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED',{default:false});
+const refinementStatisticsEnabled=defineBoolean('NEXUS_REFINEMENT_STATISTICS_ENABLED',{default:false});
 const service=createService({db:getFirestore(),auth:getAuth(),privateIdentityEnabled:()=>privateIdentityEnabled.value(),farmBackendEnabled:()=>farmBackendEnabled.value(),refinementReleaseControlEnabled:()=>refinementReleaseControlEnabled.value()});
 module.exports=createCallables(service);
 
@@ -30,6 +31,8 @@ for(const [name,document]of [['gameOpsAnnouncementVersion','ops_announcements/{i
 // Phase7 observers only: failures retry independently of the completed economic transaction.
 const refinementStats=require('./refinement-statistics.cjs').createRefinementStatistics({db:getFirestore()});
 const refinementSnapshots=require('./refinement-snapshots.cjs').createSnapshots({db:getFirestore()});
+const {createObserverRunner,eventClock}=require('./refinement-observers.cjs');
+const observerRunner=createObserverRunner({db:getFirestore(),enabled:()=>refinementStatisticsEnabled.value(),logger:require('firebase-functions/logger')});
 for(const [name,document,handler] of [
  ['gameOpsRefinementReceipt','ops_refinement_transactions/{id}',e=>refinementStats.captureReceipt(e.params.id,e.data.after.data())],
  ['gameOpsRefinementDailyStone','ops_daily_grants/{id}',e=>refinementStats.captureReward('daily',e.params.id,e.data.after.data())],
@@ -37,6 +40,6 @@ for(const [name,document,handler] of [
  ['gameOpsRefinementChestStone','ops_farm_chests/{owner}/boxes/{id}',e=>refinementStats.captureReward('chest',e.params.id,e.data.after.data())],
  ['gameOpsRefinementEconomy','ops_farm_report_events/{id}',e=>refinementStats.captureEconomy(e.params.id,e.data.after.data())],
  ['gameOpsRefinementBattle','ops_verified_farm_events/{id}',e=>refinementStats.captureBattle(e.params.id,e.data.after.data())],
- ['gameOpsRefinementState','ops_weapon_owners/{owner}/states/{id}',e=>refinementStats.captureState(e.data.after.ref.path,e.data.after.data())],
+ ['gameOpsRefinementState','ops_weapon_owners/{owner}/states/{id}',e=>{const snap=e.data.after.exists?e.data.after:e.data.before;return refinementStats.captureState(snap.ref.path,snap.data(),!e.data.after.exists,eventClock(e));}],
  ['gameOpsRefinementFarmSnapshot','groups/{groupId}/users/{accountId}',e=>refinementSnapshots.captureFarm({id:e.id,...e.params,farm:e.data.after.data()?.farm,before:e.data.before?.data()?.farm,occurredAt:e.data.after.updateTime.toMillis()})]
-])module.exports[name]=onDocumentWritten({document,region:'asia-east1',retry:true,maxInstances:3},event=>{if(!event.data?.after?.exists)return;return handler(event);});
+])module.exports[name]=onDocumentWritten({document,region:'asia-east1',retry:true,maxInstances:3},event=>observerRunner.run(name,event,handler,{deletes:name==='gameOpsRefinementState'}));

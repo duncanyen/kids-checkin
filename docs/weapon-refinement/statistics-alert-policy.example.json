@@ -1,0 +1,18 @@
+{
+  "displayName": "咕咕村落統計永久來源錯誤（待核准草稿）",
+  "enabled": false,
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "新統計來源隔離事件",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"cloud_run_revision\" AND severity>=ERROR AND jsonPayload.alertType=\"statistics-permanent-source-error\" AND jsonPayload.message=\"REFINEMENT_STATISTICS_QUARANTINED\""
+      }
+    }
+  ],
+  "alertStrategy": {
+    "notificationRateLimit": {"period": "300s"},
+    "autoClose": "86400s"
+  },
+  "notificationChannels": []
+}

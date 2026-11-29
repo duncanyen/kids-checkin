@@ -1,0 +1,61 @@
+{
+  "source": "USER_TERMINAL_SHORT_SUMMARY",
+  "receivedDateTaipei": "2026-11-29",
+  "notQueriedByAgent": true,
+  "functions": [
+    {
+      "name": "gameOpsRefinementReceipt",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementDailyStone",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementGiftStone",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementChestStone",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementEconomy",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementBattle",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementState",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    },
+    {
+      "name": "gameOpsRefinementFarmSnapshot",
+      "http": 404,
+      "status": "NOT_DEPLOYED_IN_TAIWAN"
+    }
+  ],
+  "services": {
+    "eventarc.googleapis.com": {
+      "http": 200,
+      "state": "ENABLED"
+    },
+    "pubsub.googleapis.com": {
+      "http": 200,
+      "state": "ENABLED"
+    },
+    "run.googleapis.com": {
+      "http": 200,
+      "state": "ENABLED"
+    }
+  }
+}

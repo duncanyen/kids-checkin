@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: observer pause invokes neither handler nor Firestore transaction
+ok 1 - observer pause invokes neither handler nor Firestore transaction
+  ---
+  duration_ms: 2.922508
+  type: 'test'
+  ...
+# Subtest: concurrent duplicate observation projects once and never alters original source or player farm
+ok 2 - concurrent duplicate observation projects once and never alters original source or player farm
+  ---
+  duration_ms: 8.725943
+  type: 'test'
+  ...
+# Subtest: changed immutable source quarantined once, one structured alert, totals and original assets preserved
+ok 3 - changed immutable source quarantined once, one structured alert, totals and original assets preserved
+  ---
+  duration_ms: 2.218079
+  type: 'test'
+  ...
+# Subtest: malformed source quarantined without retaining secret payload, exception stack or message
+ok 4 - malformed source quarantined without retaining secret payload, exception stack or message
+  ---
+  duration_ms: 0.654948
+  type: 'test'
+  ...
+# Subtest: transient availability, permissions and quota failures remain retryable, not misclassified as poison
+ok 5 - transient availability, permissions and quota failures remain retryable, not misclassified as poison
+  ---
+  duration_ms: 1.04875
+  type: 'test'
+  ...
+# Subtest: failed quarantine persistence is not acknowledged; retry can safely persist and alert once
+ok 6 - failed quarantine persistence is not acknowledged; retry can safely persist and alert once
+  ---
+  duration_ms: 0.727968
+  type: 'test'
+  ...
+# Subtest: nanosecond ordering synchronizes delete, ignores stale updates/deletes, permits genuine newer recreation
+ok 7 - nanosecond ordering synchronizes delete, ignores stale updates/deletes, permits genuine newer recreation
+  ---
+  duration_ms: 2.90277
+  type: 'test'
+  ...
+# Subtest: bad server clock quarantined; valid commit clocks preserve nanoseconds
+ok 8 - bad server clock quarantined; valid commit clocks preserve nanoseconds
+  ---
+  duration_ms: 0.618889
+  type: 'test'
+  ...
+# Subtest: eight observers use Taiwan, retry and maxInstances=3; flags are not a statistics stop switch
+ok 9 - eight observers use Taiwan, retry and maxInstances=3; flags are not a statistics stop switch
+  ---
+  duration_ms: 10.710057
+  type: 'test'
+  ...
+# Subtest: closed-feature ordinary farm coin change still records snapshot, replay does not alter player assets
+ok 10 - closed-feature ordinary farm coin change still records snapshot, replay does not alter player assets
+  ---
+  duration_ms: 4.415049
+  type: 'test'
+  ...
+# Subtest: closed-feature opened chest with zero stones is projected once; unopened chest ignored
+ok 11 - closed-feature opened chest with zero stones is projected once; unopened chest ignored
+  ---
+  duration_ms: 3.891976
+  type: 'test'
+  ...
+# Subtest: delete event now tombstones captured state without modifying player assets
+ok 12 - delete event now tombstones captured state without modifying player assets
+  ---
+  duration_ms: 2.489668
+  type: 'test'
+  ...
+# Subtest: changed projected receipt is quarantined once rather than retried or rewriting totals
+ok 13 - changed projected receipt is quarantined once rather than retried or rewriting totals
+  ---
+  duration_ms: 3.228237
+  type: 'test'
+  ...
+# Subtest: independent statistics switch pauses all eight handlers with zero database operations
+ok 14 - independent statistics switch pauses all eight handlers with zero database operations
+  ---
+  duration_ms: 1.316072
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.349871

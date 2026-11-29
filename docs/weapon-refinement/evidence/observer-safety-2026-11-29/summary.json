@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "dateTaipei": "2026-11-29",
+  "mode": "ISOLATED_ONLY",
+  "unit": {
+    "tests": 742,
+    "pass": 742,
+    "fail": 0
+  },
+  "exportWiring": {
+    "tests": 6,
+    "pass": 6
+  },
+  "realFirestore": {
+    "suites": 14,
+    "tests": 66,
+    "passed": true,
+    "sourceChangedDuringRun": false,
+    "host": "127.0.0.1:8092",
+    "project": "demo-nexus-private-farm",
+    "version": "1.19.8"
+  },
+  "adminReadOnlyTool": {
+    "tests": 5,
+    "pass": 5
+  },
+  "statisticsDefaultEnabled": false,
+  "productionWrites": false,
+  "deploymentExecuted": false,
+  "monitoringPolicyCreated": false,
+  "operatorClaimsVerified": false,
+  "effectiveHostingTargetVerified": false,
+  "rollbackExecuted": false,
+  "releaseApproval": false,
+  "sourceProofMapSha256": "7a25cf4a9020c961e6e4fd859fe100f2c693c9ad18c4eace89aeb8dc5edfcfd8",
+  "pending": [
+    "specific Firebase Auth UID and Cloud Shell checkout",
+    "live Hosting target/site/rollback metadata and scoped permissions verification",
+    "separately approved deployment and real Eventarc delivery/notification checks"
+  ],
+  "intermediateRun": "all suite tests passed but source changed during run; not release proof; final full run matched source and passed"
+}
