@@ -19,13 +19,22 @@ exports.run=async({page,calls,db,errors,auth,service,setRoll,setFailBefore,setRe
  if(process.env.WEAPON_CARD_UI_ONLY==='1'){
   await dialog.locator('.farm-weapon-card').first().getByRole('button',{name:'詳細資訊'}).click();
   await dialog.getByRole('button',{name:'返回武器清單'}).waitFor();
+  await dialog.locator('.farm-refinement-details').waitFor();
+  assert.doesNotMatch(await dialog.innerText(),/伺服器戰鬥快照|暫停新精煉|系統綁定武器|新精煉與戰鬥能力尚未開放|沿用原有瞄準/);
+  assert.equal(await dialog.getByRole('button',{name:'出售',exact:true}).count(),0);
+  for(const [width,height] of [[320,568],[390,844],[402,874],[768,1024]]){
+   await page.setViewportSize({width,height});
+   const controls=await dialog.locator('.farm-chest-footer button').evaluateAll(nodes=>nodes.map(b=>({rect:b.getBoundingClientRect().toJSON(),fits:b.scrollWidth<=b.clientWidth})));
+   for(const button of controls){assert.equal(button.rect.height,44);assert.ok(Math.abs(button.rect.width-controls[0].rect.width)<1);assert.ok(button.fits);}
+   await shot(`weapon-details-${width}`);
+  }
   await dialog.getByRole('button',{name:'返回武器清單'}).click();
   await dialog.locator('.farm-weapon-card').first().waitFor();
   await dialog.getByRole('button',{name:'關閉',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('WarehouseScene').input.enabled),true);
   assert.equal(count('equipWeapon')+count('sellItem')+count('discardItem')+count('refineWeapon')+count('resetRefinement'),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS weapon cards from actual warehouse: 320/390/402/768px equal 44px controls, no IDs/binding text, illustrated club texture, details/back/close, zero asset mutations.');return;
+  console.log('PASS weapon cards from actual warehouse: 320/390/402/768px equal 44px controls, no IDs/binding text, illustrated club texture, details with no technical/binding notes, equal footer controls, back/close, zero asset mutations.');return;
  }
  const selected=cards.filter({has:page.getByRole('button',{name:'裝備',exact:true})}).first(),id=await selected.getAttribute('data-weapon-instance-id');await selected.getByRole('button',{name:'詳細資訊'}).click();await waitDetail();await shot('weapon-details-390');assert.match(await dialog.textContent(),/原始攻擊力.*200/s);
  await dialog.getByRole('button',{name:'精煉',exact:true}).click();await dialog.getByRole('button',{name:'開始精煉'}).waitFor();assert.match(await dialog.textContent(),/100%/);assert.equal(await dialog.getByText(/保底/).count(),0);await shot('refinement-preview-390');

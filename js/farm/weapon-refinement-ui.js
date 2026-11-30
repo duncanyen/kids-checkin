@@ -19,8 +19,8 @@ export function mountWeaponDetails({scene,dialog,item,rows,footer,message,onBack
   if(!detail){note('尚未取得最新武器資訊。');footer.append(b('重新讀取',()=>void load(),busy));return;}
   if(view==='details'){
    const dl=el('dl',undefined,'farm-refinement-details');for(const [label,value]of [['原始攻擊力',num(detail.baseStats.attack)],['精煉攻擊力加成',delta(detail.attackBonus)],['最終武器攻擊力',num(detail.stats.attack)],['爆擊率',pct(detail.stats.criticalRateBp)],['連續爆擊率',pct(detail.stats.chainCriticalRateBp)],['裝備狀態',detail.equipped?'裝備中':'未裝備']])dl.append(el('dt',label),el('dd',value));rows.append(dl);
-   note(`可攻擊：${detail.restrictions.allowedMonsters.map(k=>MONSTERS[k]||k).join('、')}`);note(detail.restrictions.ranged?'遠程武器，沿用原有瞄準與使用限制。':'近戰武器，不能攻擊原本不支援的飛行怪物。');
-   note(detail.capabilities.combatBonusEnabled||detail.capabilities.existingBonusRetained?'已取得能力沿用伺服器戰鬥快照；暫停新精煉不移除既有加成。':'新精煉與戰鬥能力尚未開放。');if(detail.bound)note('系統綁定武器，不可出售或丟棄。');if(detail.locked)note('戰鬥進行中，武器操作鎖定。');
+   note(`可攻擊：${detail.restrictions.allowedMonsters.map(k=>MONSTERS[k]||k).join('、')}`);
+   if(detail.locked)note('戰鬥進行中，武器操作鎖定。');
    footer.append(b(detail.equipped?'卸下':'裝備',()=>onAction('equipWeapon',detail),busy||detail.locked));
    if(!detail.bound)footer.append(b('出售',()=>onAction('sellItem',detail),busy||detail.equipped||detail.locked||!detail.restrictions.sellPrice));
    if(detail.capabilities.refinementEnabled)footer.append(b('精煉',()=>void preview('refine'),busy||detail.locked||detail.refineLevel>=9));
