@@ -79,7 +79,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
  if(next.result)return{patch,result:next.result,session:next};
  if(action==='battleSettle'){if(next.inputProtocol===1&&next.inputState.upToAt<Math.min(stamp,next.deadline-1)){try{const endAt=Math.min(stamp,next.deadline-1);next=inputModel.evaluateInputs(next,{firstInputSeq:next.inputState.nextSeq,events:[],endAt},endAt).battle;}catch(e){D.fail('failed-precondition',e.reason||'戰鬥物理狀態不一致');}}return{patch,result:resolve(),session:next,event,targetFarm:targetChanged?targetFarm:null};}
  if(stamp>=next.deadline)D.fail('deadline-exceeded','戰鬥時間已到，請結算');
- if(!damageModel.battleAttackAvailable(next,stamp))D.fail('failed-precondition','怪物進場中，抵達後才能攻擊；此次攻擊未計入');
+ if(!damageModel.battleAttackAvailable(next,stamp))D.fail('failed-precondition','戰鬥尚未開始或已失效；此次攻擊未計入');
  if(next.inputProtocol===1){
   const fields=['action','requestId','groupId','battlePageId','battleId','combatVersion','damageVersion','inputProtocol','firstInputSeq','events','endAt'];
   if(Object.keys(p).some(k=>!fields.includes(k))||p.inputProtocol!==1||p.combatVersion!==2||p.damageVersion!==next.damageVersion)D.fail('invalid-argument','新版戰鬥只接受輸入事件，不接受命中次數或傷害');

@@ -1,0 +1,28 @@
+{
+  "sourceBaselineCommit": "36248d75be248bf099474f56ccd1c9d4379f7587",
+  "baselineIsProductionReadback": false,
+  "files": {
+    "game-admin/functions/farm-combat.cjs": {
+      "beforeSha256": "f22cbcc1cafb07f0e61e0e3ba999c306119bafefc38bea1a2818802946a11cea",
+      "afterSha256": "83ec9fab603c67811752628200803530b06c5da97f31dd42a600217f65382cc4"
+    },
+    "js/farm/combat-damage.js": {
+      "beforeSha256": "b21bdf699cf7c999123edb764430c48ffae750a17f41bfee534631176bea6a8c",
+      "afterSha256": "f2f6e36ab3e84708730276339c5d963f5e667983cbf30851001db1c3607c94c6"
+    },
+    "js/farm/verified-combat.js": {
+      "beforeSha256": "d48d9bf24ecf4b444cf36319ef8edc5d22237485fcc00c6455eaa246549c46d2",
+      "afterSha256": "f4ff4a816f06badb38824424e3855f9e6590071d71b5a9dec18a3eacdf329568"
+    },
+    "js/farm/dragon.js": {
+      "beforeSha256": "6db04911385310d3ec5f9f5c181fed202b3050c43dddc7965460fa20f157c861",
+      "afterSha256": "95a328209530e8c51ac869f869bc76730698f0365a6cd6c2e61359850b81514f"
+    },
+    "js/farm/client-release.js": {
+      "beforeSha256": "fd9cafed9f812d3b8abe0b0a5a11530cd68c4fc591be00e3d8a491f4d09859e2",
+      "afterSha256": "04cf958c2b8e78c61c20c866f057992d6d4b35e8ac61f1b71fc9315e10cc70be"
+    }
+  },
+  "generatedServerGameMatchesClient": true,
+  "productionDeploymentExecuted": false
+}
