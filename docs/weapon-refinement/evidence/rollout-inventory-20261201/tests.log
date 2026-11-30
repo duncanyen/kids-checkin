@@ -1,0 +1,11 @@
+✔ classifies projected farms without merging same account in different groups; skipped tests never become passed (4.672371ms)
+✔ negative quantities, invalid schema, staged migrations and truncated query cannot imply readiness (0.568146ms)
+✔ snapshot uses projection and bounded query in readOnly transaction, with no asset methods (1.272044ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.214544
