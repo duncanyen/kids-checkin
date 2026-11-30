@@ -1,3 +1,5 @@
+目前原測試農場精煉／戰鬥開放前審查：見 [paid-opening-review-20261130.md](paid-opening-review-20261130.md)。只允許唯讀與隔離試算，正式開放仍未批准。
+
 # 武器精煉相容版本：發布分支審查入口
 
 > 最新：使用者已回報參數版本ops-28cb6746…於11/30 21:32 published，並核准先開主開關、白名單／准入仍關閉，後檢後原農場stone-only。已準備[僅env最小變更、8份來源／設定／IAM基準與條件式回復](stone-runtime-gate-plan.md)，19項准入／service及10項工具隔離測試通過；正式參數hash、私人plan與實例新讀回待Cloud Shell，不宣稱已開啟。

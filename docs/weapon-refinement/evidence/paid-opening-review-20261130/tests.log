@@ -1,0 +1,240 @@
+✔ production admission works with testEnvironment=false and all legacy flags off; +1 server abilities are real (74.948855ms)
+✔ same farm across devices sees same version and entitlement; forged client release fields rejected (10.955571ms)
+✔ same account in another group is not admitted and client owner spoof cannot expand scope (6.134902ms)
+✔ server master gate off overrides a stored whitelist; no client or saved config turns it on (6.774002ms)
+✔ backend rejects split paid-refinement/combat and reset configurations or duplicate scopes (19.579214ms)
+✔ whitelist validates profile/account/group membership using backend data (4.331704ms)
+✔ release controls require current read/publish/risk permissions, including emergency pause (4.320676ms)
+✔ publish CAS, preview confirmation and immutable version journal are safe under retry (14.330329ms)
+✔ pausing rejects new refine/reset and invalidates old quotes; completed original request still returns once (24.056996ms)
+✔ pause and whitelist removal preserve V2 purchase/equip/sale with original prices and earned stats (18.032031ms)
+✔ old chest snapshot grants once while new source admission is closed or whitelist removed (6.15546ms)
+✔ malformed release setting fails admission closed without blocking owned V2 operations (5.657315ms)
+✔ opening release requires active cost/refund/material settings, never charges against unpublished setup (2.724775ms)
+✔ pause between intent reservation and commit rejects without debit, original rejection can be queried (8.448983ms)
+✔ real stored +1 equipped bonus survives all admission switches; reset preview/receipt replay is coherent (10.500536ms)
+✔ unmigrated or staging farm may be listed for preparation but cannot be opened for paid refinement (3.461141ms)
+✔ paused or removed admission still applies earned +1 to actual trusted battle snapshot (12.366968ms)
+✔ stone-only production admission issues day3 once to the nominated farm, keeps refinement closed and excludes same account in another group (97.77618ms)
+✔ runtime master on with empty unpublished allowlist still grants no stones and cannot open refinement (10.505281ms)
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 10,
+  handlerMs: 10
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 4,
+  handlerMs: 4
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 3,
+  handlerMs: 3
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 3,
+  handlerMs: 3
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 3,
+  handlerMs: 3
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 2,
+  handlerMs: 2
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+farm-theft-timing {
+  action: 'visitEncounter',
+  combined: false,
+  identityMs: 0,
+  rateLimitMs: 0,
+  transactionMs: 1,
+  handlerMs: 1
+}
+✔ default off cannot negotiate, explicit scoped fixture admits; sticky private minimum prevents protocol downgrade (70.507955ms)
+✔ all nine monsters and +0/+1 use true server models; valid taps/arrows award original damage, misses never damage (230.473107ms)
+✔ aggregate fake hits, client velocity/hit/HP fields, wrong seq, early/stale input and excessive rate never mutate state (16.680855ms)
+✔ cross-device duplicate batches/replay and settlement are atomic, late response uses original ID, active battle conflicts persist (20.286109ms)
+✔ server advances stored arrow physics on settlement, rejects forged origin and no hit event can grant rewards (11.027974ms)
+✔ page abandonment closes admitted physics without rewards; stale page and state injection cannot revive it (4.566498ms)
+✔ old client handshake keeps economic recovery and normal buys; cannot begin combat after sticky upgrade (6.823794ms)
+✔ read-only +1 review uses real equipped axe/bow and combat math; no quote, state, balance or publication writes (51.124467ms)
+✔ scope, release, config hashes and ownership cannot be overridden by a client or historical plan (20.863053ms)
+✔ resource shortage and active battle remain explicit blocking gaps, without minting or ending battle (12.6903ms)
+✔ read facade rejects unapproved paths and every write method; CLI rejects apply/project options (6.250921ms)
+✔ isolated actual transaction +1 for original weapon types uses same preview; pause preserves earned combat and existing stone entitlement (27.294037ms)
+✔ downloaded fixed model is dependency-complete; corrupted bytes fail before import (63.131356ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 551.023458
