@@ -1,0 +1,35 @@
+✔ katana buys at server price 30000 and sells at 15000, with request replay charged only once (27.515832ms)
+✔ insufficient funds and full warehouse reject katana purchase without debit; other weapons stay unchanged (6.007877ms)
+✔ V2 katana purchases create independent instances; selling one keeps the other and existing refinement state (52.377345ms)
+✔ legacy in-flight katana battles retain their old health and damage until settlement (29.976781ms)
+✔ existing operations reward and chest catalogs recognize the new weapon using its actual item ID (4.599073ms)
+✔ production admission works with testEnvironment=false and all legacy flags off; +1 server abilities are real (58.371791ms)
+✔ same farm across devices sees same version and entitlement; forged client release fields rejected (11.22945ms)
+✔ same account in another group is not admitted and client owner spoof cannot expand scope (6.465984ms)
+✔ server master gate off overrides a stored whitelist; no client or saved config turns it on (7.827649ms)
+✔ backend rejects split paid-refinement/combat and reset configurations or duplicate scopes (20.95168ms)
+✔ whitelist validates profile/account/group membership using backend data (5.086648ms)
+✔ release controls require current read/publish/risk permissions, including emergency pause (3.988099ms)
+✔ publish CAS, preview confirmation and immutable version journal are safe under retry (7.70756ms)
+✔ pausing rejects new refine/reset and invalidates old quotes; completed original request still returns once (21.639988ms)
+✔ pause and whitelist removal preserve V2 purchase/equip/sale with original prices and earned stats (12.21223ms)
+✔ old chest snapshot grants once while new source admission is closed or whitelist removed (3.86395ms)
+✔ malformed release setting fails admission closed without blocking owned V2 operations (4.140496ms)
+✔ opening release requires active cost/refund/material settings, never charges against unpublished setup (5.386584ms)
+✔ pause between intent reservation and commit rejects without debit, original rejection can be queried (5.030428ms)
+✔ real stored +1 equipped bonus survives all admission switches; reset preview/receipt replay is coherent (6.729724ms)
+✔ unmigrated or staging farm may be listed for preparation but cannot be opened for paid refinement (3.936886ms)
+✔ paused or removed admission still applies earned +1 to actual trusted battle snapshot (7.733371ms)
+✔ visible moving ground monsters are hittable during entry, with original path and deadlines intact (5.617933ms)
+✔ arrows hit all flying monsters before arrival; empty space and incompatible melee still do no damage (11.06499ms)
+✔ offscreen bodies and pre-start/expired attacks cannot count as visible-entry hits (0.833559ms)
+✔ katana has new ground-enemy base hit estimates, purchasable 30000 list price and 15000 sell (0.892319ms)
+✔ katana uses existing warehouse/equipment/save/asset paths without requiring a migration (0.364697ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.962437
