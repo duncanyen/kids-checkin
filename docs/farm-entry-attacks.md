@@ -30,3 +30,17 @@
 本輪僅完成程式修正與隔離驗證，沒有正式部署或改資料。原農場精煉狀態、其他26農場待審移轉及既有統計關閉狀態保持。
 
 瀏覽器回歸初跑在多尺寸切換後，烈火龍拉弓等待逾時；測試使用80ms等待仍落在Phaser resize延後佈局期間。僅將fixture等待調為350ms後重跑九種全部通過，沒有改正式弓箭手勢或碰撞範圍。程式修改及測試證據見docs/weapon-refinement/evidence/entry-hit-20261201/。
+
+## 台灣／新加坡後端部署腳本
+
+使用者已明確要求更新兩區gameOpsFarmTransaction的script。工具 `scripts/deploy-entry-hit-backend.py` 固定78a3c2c三個修正檔SHA，先prepare只讀保存兩區現行不可變ZIP、完整metadata／env／secret綁定及invoker policy digest，再比對舊三檔SHA；來源不符就停止。新包與原包清單完全相同，只有這三檔內容不同，排名模型與其他所有檔案hash必須相同。
+
+執行採Cloud Functions v2 `PATCH ?updateMask=buildConfig.source`，body只含name與buildConfig.source；不傳env、Secrets、IAM、codebase、Rules、Hosting，不執行Firebase CLI的預設全關設定。要求目前master=true、private/farm backend=true、statistics=false/absent；既有原農場精煉准入維持，不把此更正當成新功能開啟。
+
+prepare與execute分開，24小時有效，私有out不在Git。第一次execute必須機器可讀核准字串；該字串只是對應使用者本次已核准的兩實例更新，不再詢問同一授權。HOME全域一次席位綁定原out及planHash、每實例attempt在上傳前保存；相同腳本不自動重送，錯誤／中斷只有postcheck。來源上傳後再讀一次metadata防止併發變更才PATCH；不是跨兩區原子交易，也不承諾能鎖住其他部署者，執行期間請勿另行部署。
+
+後檢要求兩區ACTIVE、更新來源逐檔吻合新manifest、所有其他build/service/env／secret設定與invoker IAM未變；非目標Functions全量metadata（只對Eventarc filter無序欄位排序）／營運中心Hosting release／main SHA保持。部分或未知結果回POSTCHECK_REQUIRED_NO_RESUBMIT；都符合才為ENTRY_HIT_BACKEND_DEPLOYMENT_VERIFIED。沒有查寫玩家資料、參數或白名單，不自動回復。
+
+四項Python隔離測試通過：精確3檔替換、未知基底／替換拒絕、接受現行master=true而不改原row、秘密綁定及自訂env保留、模擬API只送兩次source-only PATCH、後檢不寫、重送／無核准不操作。Google API為fixture，本機無正式登入，不代表正式部署已執行。已固定helper只重用metadata／ZIP／upload等函式，不執行它原本的排行、索引或前端發布main。
+
+指令完成後貼摘要，才接續玩家前端發布；本輪不推前端main，也不自動回復。來源／環境私有備份留在Cloud Shell，不貼聊天或提交Git。
