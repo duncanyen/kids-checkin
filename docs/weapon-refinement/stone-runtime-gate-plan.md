@@ -95,3 +95,13 @@ bash "$NEXUS_GATE_DIR/result/postcheck-only.sh"
 使用者已授權「主開關後檢通過，再只讓原測試農場取得精煉石」。第一步腳本不會寫白名單；取得成功後檢後，才沿用已準備proposalHash `c456e630c9f16e2c0d03b910e823620fd0546982a40ba9438073b328cbc0d5a3` 的同一個完整農場scope，以現行revision／版本重新預覽，再由可信任管理API發布：instances=true、stoneSources=true，其餘refinement／combat／reset=false。不同預覽hash、scope或數值不得沿用此核准。
 
 不自動開全服、補發或建立禮包。從原未領的每日任務、簽到第3／7天或功能生效後取得的新箱，自然驗證第一筆有效石頭入庫與原交易重送；倉庫／日常與舊箱既有規則保留。
+
+## 2026-11-30 主開關後檢與准入表單問題
+
+使用者回傳runtime.Q6lcY4：`RUNTIME_GATE_ENABLED_WHITELIST_CLOSED_VERIFIED`，8/8 gate=true，planHash c60e264d4de67943ba4941e3a8f1ad37869416e60af73edc607186b3ad6e442b；三組版本仍ops-28cb6746…，來源／其他設定／IAM／既有服務／Hosting未變，release仍revision0、空白名單、五開關false。這是使用者Cloud Shell證據，本機未另行取得正式憑證。
+
+使用者在正式預覽持續收到開關相依400。本機既有完整准入瀏覽器案例通過，尚未取得該次正式request.flags，不能斷言根因是勾選錯誤或程式缺陷；本機讀公開Hosting檔案受HTTP403阻擋，也未核對目前正式bundle。
+
+補強僅管理端refinement.js：新增「僅開放精煉石」表單快捷設定、實際送出五旗標摘要、送出前的具體相依錯誤。快捷按鈕只改表單，沒有API／正式寫入；後端驗證不變，未部署。資料歸屬仍由後端檢查，不能拿Auth UID替代原私人提案解析的Profile ID。
+
+隔離驗證：新增stone-only-release.browser.cjs，以實際管理站DOM對接MemoryDB上的正式createService分支，驗證兩旗標精確送出、缺前提不呼叫預覽API、失敗保留Profile、預覽不發布、單農場發布、付費精煉仍拒絕、390px畫面與唯讀權限。該案例及既有refinement-release.browser.cjs皆通過；兩組後端測試19/19通過。所有發布／資產只在測試fixture，非正式驗收。
