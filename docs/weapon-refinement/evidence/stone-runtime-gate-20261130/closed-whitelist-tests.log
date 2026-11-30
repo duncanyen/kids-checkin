@@ -1,0 +1,27 @@
+✔ production admission works with testEnvironment=false and all legacy flags off; +1 server abilities are real (54.052301ms)
+✔ same farm across devices sees same version and entitlement; forged client release fields rejected (10.374277ms)
+✔ same account in another group is not admitted and client owner spoof cannot expand scope (6.640454ms)
+✔ server master gate off overrides a stored whitelist; no client or saved config turns it on (6.571493ms)
+✔ backend rejects split paid-refinement/combat and reset configurations or duplicate scopes (16.181382ms)
+✔ whitelist validates profile/account/group membership using backend data (4.824413ms)
+✔ release controls require current read/publish/risk permissions, including emergency pause (5.232639ms)
+✔ publish CAS, preview confirmation and immutable version journal are safe under retry (11.991028ms)
+✔ pausing rejects new refine/reset and invalidates old quotes; completed original request still returns once (14.364132ms)
+✔ pause and whitelist removal preserve V2 purchase/equip/sale with original prices and earned stats (12.526113ms)
+✔ old chest snapshot grants once while new source admission is closed or whitelist removed (3.916656ms)
+✔ malformed release setting fails admission closed without blocking owned V2 operations (4.318293ms)
+✔ opening release requires active cost/refund/material settings, never charges against unpublished setup (2.142207ms)
+✔ pause between intent reservation and commit rejects without debit, original rejection can be queried (5.140401ms)
+✔ real stored +1 equipped bonus survives all admission switches; reset preview/receipt replay is coherent (6.732811ms)
+✔ unmigrated or staging farm may be listed for preparation but cannot be opened for paid refinement (2.954309ms)
+✔ paused or removed admission still applies earned +1 to actual trusted battle snapshot (8.283656ms)
+✔ stone-only production admission issues day3 once to the nominated farm, keeps refinement closed and excludes same account in another group (76.774674ms)
+✔ runtime master on with empty unpublished allowlist still grants no stones and cannot open refinement (9.263443ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.149451

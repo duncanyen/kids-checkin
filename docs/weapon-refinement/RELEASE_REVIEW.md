@@ -1,5 +1,8 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：使用者已回報參數版本ops-28cb6746…於11/30 21:32 published，並核准先開主開關、白名單／准入仍關閉，後檢後原農場stone-only。已準備[僅env最小變更、8份來源／設定／IAM基準與條件式回復](stone-runtime-gate-plan.md)，19項准入／service及10項工具隔離測試通過；正式參數hash、私人plan與實例新讀回待Cloud Shell，不宣稱已開啟。
+
+
 > 最新：排行榜已由使用者確認正式上線，接回[精煉石原農場開放準備](stone-sources-opening-review.md)。40項來源／准入與分析、5項準備工具、官方Firestore精煉石2項及原每日／倉庫瀏覽器通過；準備stoneSources-only白名單、三通道參數與8筆runtime唯讀工具，不開精煉／戰鬥／解除／統計、不補發或重做排行發布。正式新證據仍待Cloud Shell，不宣稱精煉石已開。
 
 

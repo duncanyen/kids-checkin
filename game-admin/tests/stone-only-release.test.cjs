@@ -16,3 +16,13 @@ test('stone-only production admission issues day3 once to the nominated farm, ke
  }
  assert.equal((await f.db.doc('groups/'+groupId+'/users/'+f.actor.accountId).get()).data().farm.refinementStones,0);assert.equal((await f.farm()).refinementStones,1);await f.pause(true);const s=await daily(f.actor.groupId,f.auth,'status');assert.equal(s.challenges.checkin.refinementStoneReward,undefined);assert.ok(Object.values(require('../functions/weapon-instance-config.cjs')).every(v=>v===false));
 });
+test('runtime master on with empty unpublished allowlist still grants no stones and cannot open refinement',async()=>{
+ const f=await releaseFixture(),before=await f.farm();assert.equal(f.master.value,true);await f.farmRef.update({farm:{...before,refinementStones:0}});
+ const state=await f.admin('refinementReleaseStatus');assert.equal(state.revision,0);assert.equal(state.config.allowlist.length,0);assert.ok(Object.values(state.config.flags).every(v=>v===false));
+ await assert.rejects(f.callProduction('previewRefinement',{instanceId:f.item.instanceId}),e=>e.reason==='FEATURE_DISABLED');
+ for(let day=1;day<=3;day++){
+  const status=await f.productionService.dailyChallenges({auth:f.auth,data:{groupId:f.actor.groupId,action:'status'}}),c=status.challenges.checkin;assert.equal(c.day,day);assert.equal(c.refinementStoneReward,undefined);
+  const r=await f.productionService.dailyChallenges({auth:f.auth,data:{groupId:f.actor.groupId,action:'claim',type:'checkin',dateKey:status.dateKey,cycleId:c.cycleId,day:c.day,requestId:crypto.randomUUID()}});assert.equal(r.refinementStoneReward,undefined);if(day<3)f.clock.stamp+=86400000;
+ }
+ assert.equal((await f.farm()).refinementStones,0);assert.equal((await f.farm()).coins,before.coins+300);assert.equal((await f.callProduction('getRefinementCapabilities')).refinementEnabled,false);
+});

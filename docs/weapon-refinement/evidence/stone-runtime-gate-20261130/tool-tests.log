@@ -1,0 +1,21 @@
+..更新單一主開關：asia-east1-gameOpsFarmTransaction
+更新單一主開關：asia-east1-gameOpsDailyChallenges
+更新單一主開關：asia-east1-gameOpsRedeem
+更新單一主開關：asia-east1-gameOpsAdmin
+更新單一主開關：asia-southeast1-gameOpsFarmTransaction
+更新單一主開關：asia-southeast1-gameOpsDailyChallenges
+更新單一主開關：asia-southeast1-gameOpsRedeem
+更新單一主開關：asia-southeast1-gameOpsAdmin
+回復原主開關：asia-east1-gameOpsFarmTransaction
+回復原主開關：asia-east1-gameOpsDailyChallenges
+回復原主開關：asia-east1-gameOpsRedeem
+回復原主開關：asia-east1-gameOpsAdmin
+回復原主開關：asia-southeast1-gameOpsFarmTransaction
+回復原主開關：asia-southeast1-gameOpsDailyChallenges
+回復原主開關：asia-southeast1-gameOpsRedeem
+回復原主開關：asia-southeast1-gameOpsAdmin
+........
+----------------------------------------------------------------------
+Ran 10 tests in 0.348s
+
+OK
