@@ -44,3 +44,11 @@ prepare與execute分開，24小時有效，私有out不在Git。第一次execute
 四項Python隔離測試通過：精確3檔替換、未知基底／替換拒絕、接受現行master=true而不改原row、秘密綁定及自訂env保留、模擬API只送兩次source-only PATCH、後檢不寫、重送／無核准不操作。Google API為fixture，本機無正式登入，不代表正式部署已執行。已固定helper只重用metadata／ZIP／upload等函式，不執行它原本的排行、索引或前端發布main。
 
 指令完成後貼摘要，才接續玩家前端發布；本輪不推前端main，也不自動回復。來源／環境私有備份留在Cloud Shell，不貼聊天或提交Git。
+
+## 正式發布完成紀錄（使用者後端證據＋本機Git）
+
+使用者已回傳兩區ENTRY_HIT_BACKEND_DEPLOYMENT_VERIFIED、functionsVerified=2；planHash 9b1e6679cfedcba73420288eaa4582ad00773bd46f676b1ab11487f8de2c31fc，證據在使用者Cloud Shell的nexus-entry-hit-backend.rZy0oT/result。其他Functions／管理Hosting／當時main保持，既有開關及設定保留，沒有玩家資料寫入。本工作區沒有另用Google憑證部署。
+
+其後使用者明確核准四個已驗證前端檔案發布main／GitHub Pages。已建立以f5cd360為父的獨立提交3730d29cbb6581edb15841bc2cfcd408b58e3390，推main成功且git ls-remote讀回相同。只改combat-damage.js、verified-combat.js、dragon.js、client-release.js，取自已驗證78a3c2c；沒有整支合併release分支，原倉庫UI／排行／其他前端、後端均未變。
+
+工作區對Pages的CONNECT代理回覆403（未取得網站HTTP結果），所以未宣稱公開artifact核對通過。新增verify-entry-hit-player-publication.py，固定此提交四檔SHA，只公開GET、不用憑證／部署／玩家API；全部吻合才ENTRY_HIT_PLAYER_ARTIFACTS_VERIFIED，人工進場命中與已安裝PWA更新仍待驗收。舊武器UI九檔檢查器綁定其舊release marker，不能拿它當本次四檔新版本檢查器。

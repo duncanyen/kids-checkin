@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新進場攻擊前端正式核准（2026-12-01 台灣）：兩區後端已由使用者回傳部署及後檢通過，使用者明確核准combat-damage.js／verified-combat.js／dragon.js／client-release.js四個已驗證檔案發布main／GitHub Pages。允許以現行main為父的四檔獨立提交及推main、公開檔案唯讀核對與發布分支證據紀錄；不重部署後端、不改其他檔案／資產／准入或開關。
+
 最新進場攻擊後端script授權（2026-12-01 台灣）：使用者要求台灣、新加坡gameOpsFarmTransaction更新script；允許準備既有兩實例各自來源／metadata／權限私有備份、精確3檔source-only更新與前後檢工具，隔離測試及既有發布分支提交推送，由使用者既有Cloud Shell登入執行。保留master=true與現行env／Secrets／IAM／排行／原農場准入，無正式Firestore讀寫，不發布玩家前端、其他Functions、Rules或Hosting，不重做B1/B2/B3、移轉或開關。中斷只後檢，不自動重送／回復。
 
 最新進場攻擊修正（2026-12-01 台灣）：使用者明確要求改回怪物出現在畫面即可攻擊，不等待抵達定點；此需求取代舊approach guard等待規則。允許前後端共用時間／碰撞模型修正、隔離單元／實際Phaser驗證、既有發布分支提交與推送；維持原HP／能力／武器限制／動畫路線／時限／獎勵／准入，不新增每下攻擊Firestore讀取。本輪不自行部署、推main、修改正式資料／開關或執行其他農場移轉；後端與前端須依序同步發布，參見docs/farm-entry-attacks.md。
