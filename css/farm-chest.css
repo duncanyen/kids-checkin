@@ -64,3 +64,13 @@
 [data-result-kind="weapons"] .farm-chest-footer{max-height:35%;overflow:auto;overscroll-behavior:contain}
 [data-result-kind="weapons"] .farm-chest-footer button{flex:1;min-width:100px}
 [data-result-kind="weapons"] h3{font-size:20px;color:#593b27}
+
+/* Equal-width controls, scoped to the individual weapon modal. */
+[data-result-kind="weapons"] .farm-weapon-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+[data-result-kind="weapons"] .farm-weapon-actions .farm-chest-button{width:100%;min-width:0;height:44px;min-height:44px;padding:6px;font-size:14px;line-height:1.2;white-space:nowrap}
+[data-result-kind="weapons"] .farm-weapon-card>img{width:48px;height:48px;object-fit:contain}
+[data-result-kind="weapons"] .farm-chest-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+[data-result-kind="weapons"] .farm-chest-footer .farm-chest-button{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;padding:6px;font-size:14px;white-space:nowrap;line-height:1.2}
+[data-result-kind="weapons"] .farm-weapon-header{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;flex:none}
+[data-result-kind="weapons"] .farm-weapon-header .farm-chest-button{width:76px;height:44px;min-height:44px;padding:6px}
+[data-result-kind="weapons"] .farm-weapon-header h2{font-size:20px;overflow-wrap:anywhere}

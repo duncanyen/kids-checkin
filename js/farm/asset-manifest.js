@@ -1,5 +1,6 @@
 // Public file descriptions; safe to inspect without Phaser or Firebase.
 export const ASSET_MANIFEST = {
+    club:{type:'image',image:'club.png'},
     refinement_stone:{type:'image',image:'refinement/v1/refinement_stone.png'},
     hornet:{type:'atlas',image:'hornet-sheet.png',json:'hornet-sheet.json'},
     honey:{type:'image',image:'honey.png'},
@@ -31,7 +32,7 @@ export const ASSET_MANIFEST = {
     ...Object.fromEntries(Object.entries({farm_background:'background.webp',farm_map:'farm-map.jpg',farm_panorama:'farm-panorama.webp',ui_wood:'ui-wood.webp',ui_wood_selected:'ui-wood-selected.webp',ui_parchment:'ui-parchment.webp',ui_page:'ui-page.webp',shortbow:'shortbow.png',huntingbow:'huntingbow.png',paladinbow:'paladinbow.png','eagle-feather':'eagle-feather.png',arrow:'arrow.png',mace:'mace.png',battleaxe:'battleaxe.png',katana:'katana.png',coop:'coop.webp',dragon_scale:'dragon-scale.webp',gorilla_fang:'gorilla-fang.png',signboard:'signboard.webp'}).map(([key,image]) => [key,{type:'image',image}]))
 };
 // Both map orientations remain ready for immediate mobile/tablet resizing.
-export const CORE_ASSETS = ['hen','farm_map','farm_panorama','ui_parchment','signboard','egg','coin','worm','earthworm'];
+export const CORE_ASSETS = ['club','hen','farm_map','farm_panorama','ui_parchment','signboard','egg','coin','worm','earthworm'];
 // Seasonal art is demand-loaded only while its explicitly dated event is active.
 export const ALL_ASSETS = Object.keys(ASSET_MANIFEST).filter(key => key !== 'halloween_2026' && key !== 'refinement_stone' && !/^scene_.+_(portrait|landscape)$/.test(key));
 // Catalogues need item/hen/dog art, not every full combat animation.
