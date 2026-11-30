@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新武士刀正式商店更新核准（2026-12-01 台灣）：使用者明確要求同步後端商品模型再發布玩家前端；允許兩區gameOpsFarmTransaction/gameOpsAdmin共四既有實例各自來源／env／權限備份與game/combat-rules.js單檔source-only更新，全部後檢後單次兩檔玩家main發布、公開檔案核對、隔離工具測試與原發布分支提交推送。保留進場攻擊、倉庫UI、排行及現行開關／Secrets／IAM；不寫玩家或准入，不部署其他Functions／Rules／Hosting，不自動重送／回復。不重問前端同一授權；工作區無正式Google登入，Cloud Shell執行不冒稱本機已操作。見docs/farm-katana-sale-20261201.md。
+
 最新武士刀上架修改（2026-12-01 台灣）：使用者要求武士刀商店可買、買價30000／賣價15000；允許共用商品來源、相容前後端測試與發布分支提交推送，不修改攻擊能力／精煉／怪物限制／其他商品或正式資產。程式改好不等於已正式部署，本輪不推main／部署Functions或變更准入；後續須先同步兩區FarmTransaction及Admin商品模型，再發布玩家兩檔。參見docs/farm-katana-sale-20261201.md。
 
 最新進場攻擊前端正式核准（2026-12-01 台灣）：兩區後端已由使用者回傳部署及後檢通過，使用者明確核准combat-damage.js／verified-combat.js／dragon.js／client-release.js四個已驗證檔案發布main／GitHub Pages。允許以現行main為父的四檔獨立提交及推main、公開檔案唯讀核對與發布分支證據紀錄；不重部署後端、不改其他檔案／資產／准入或開關。
