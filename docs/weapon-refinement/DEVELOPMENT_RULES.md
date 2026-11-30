@@ -1,5 +1,8 @@
 # 武器精煉系統開發規範
 
+最新精煉石上線準備（2026-11-30 台灣）：使用者確認排行榜已上線並要求繼續精煉石步驟；接回原指定測試農場，允許來源／前端／參數與runtime開關唯讀核對、隔離驗證及原發布分支工具提交推送。先準備stoneSources-only方案，不默認開啟武器精煉、combat、解除、統計或全服；不回填歷史獎勵、不重做排行榜發布或移轉。設定／runtime／白名單各正式寫入仍依具體提案逐步核准。本輪無正式Google憑證，不冒稱已讀回或啟用。
+
+
 最新排行榜正式發布授權（2026-11-30 台灣）：使用者明確要求本期排行上線並提供索引／前端／Functions同步script。允許僅兩個1130索引、台灣／新加坡gameOpsFarmTransaction及gameOpsAnnouncements共四既有實例的排行模型來源更新，以及以現有main為parent的兩檔玩家排行設定／release marker快轉發布；可製作私有來源備份、前後核對及原發布分支工具提交推送。不開精煉／統計、不重新移轉、不部署其他B1／B2／B3、Rules／Hosting或修改玩家資料；無正式Google登入者由使用者Cloud Shell執行，不冒稱已部署。詳見docs/weekly-rankings-20261130-release.md。
 
 

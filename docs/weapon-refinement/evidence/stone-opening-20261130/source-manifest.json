@@ -1,0 +1,7 @@
+{
+  "scripts/review-single-farm-stones.py": "e85a0e4162b9730d24342e2c7f6f45f4e49948964debd0eff4e5f26e3c9cde61",
+  "scripts/lib/stone-opening-review.cjs": "8cd9a3f66f79fdf864c721ff2250f9f03397e63ad717bc76dd5e741aeea119ee",
+  "tests/stone-opening-review.test.cjs": "914e0736e6f0ec4a65e400c138209cf8891782e2c904f3d4f8f0bc2fd9fa9b93",
+  "tests/stone-opening-preparation-tests.py": "c9c7c41de8a752701aed6bda62d0a3fb68bcad073d62c7383dfb1cce7208d78c",
+  "game-admin/tests/stone-only-release.test.cjs": "f2f190d684aee67445c71c861528c95fbab22d8e7787f96f9608e5d92208e74e"
+}

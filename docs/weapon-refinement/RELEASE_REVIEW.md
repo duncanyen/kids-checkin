@@ -1,5 +1,8 @@
 # 武器精煉相容版本：發布分支審查入口
 
+> 最新：排行榜已由使用者確認正式上線，接回[精煉石原農場開放準備](stone-sources-opening-review.md)。40項來源／准入與分析、5項準備工具、官方Firestore精煉石2項及原每日／倉庫瀏覽器通過；準備stoneSources-only白名單、三通道參數與8筆runtime唯讀工具，不開精煉／戰鬥／解除／統計、不補發或重做排行發布。正式新證據仍待Cloud Shell，不宣稱精煉石已開。
+
+
 > 最新：指定農場移轉、只讀對帳及玩家被動驗收已由使用者確認通過。已完成[逾時恢復測試修正及白名單審查準備](refinement-recovery-and-single-farm-review.md)：舊測試仍等待被共用journal正確清除的精煉pointer；現完整UI與PWA安全流程通過，22客戶端／安全＋5審查工具單元、14組66項真實Firestore測試通過。木棒／按鈕87fe9cf已提交發布分支，未上main；新增唯讀審查工具，正式版本／材料／runtime新證據仍待Cloud Shell，不啟用／補發／部署。
 
 

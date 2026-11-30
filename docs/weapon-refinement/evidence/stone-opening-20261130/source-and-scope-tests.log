@@ -1,0 +1,48 @@
+✔ production admission works with testEnvironment=false and all legacy flags off; +1 server abilities are real (55.550985ms)
+✔ same farm across devices sees same version and entitlement; forged client release fields rejected (8.986705ms)
+✔ same account in another group is not admitted and client owner spoof cannot expand scope (4.786034ms)
+✔ server master gate off overrides a stored whitelist; no client or saved config turns it on (5.133695ms)
+✔ backend rejects split paid-refinement/combat and reset configurations or duplicate scopes (14.420166ms)
+✔ whitelist validates profile/account/group membership using backend data (2.76921ms)
+✔ release controls require current read/publish/risk permissions, including emergency pause (2.527366ms)
+✔ publish CAS, preview confirmation and immutable version journal are safe under retry (11.110225ms)
+✔ pausing rejects new refine/reset and invalidates old quotes; completed original request still returns once (22.792011ms)
+✔ pause and whitelist removal preserve V2 purchase/equip/sale with original prices and earned stats (17.18987ms)
+✔ old chest snapshot grants once while new source admission is closed or whitelist removed (6.258071ms)
+✔ malformed release setting fails admission closed without blocking owned V2 operations (12.36117ms)
+✔ opening release requires active cost/refund/material settings, never charges against unpublished setup (2.250193ms)
+✔ pause between intent reservation and commit rejects without debit, original rejection can be queried (6.46364ms)
+✔ real stored +1 equipped bonus survives all admission switches; reset preview/receipt replay is coherent (7.265259ms)
+✔ unmigrated or staging farm may be listed for preparation but cannot be opened for paid refinement (3.111542ms)
+✔ paused or removed admission still applies earned +1 to actual trusted battle snapshot (11.413785ms)
+✔ stone defaults cover real monster IDs and preserve all base chest settings (3.686751ms)
+✔ seven original checkin gold payouts unchanged; only days 3 and 7 add stones once (39.844938ms)
+✔ all original mission conditions required, Taipei daily grant atomic across devices/groups and resets next day (12.648738ms)
+✔ previously claimed checkin never backfills when source enabled later (2.13498ms)
+✔ daily delivery failure rolls back gold, stones and grant; same claim retries safely (4.905691ms)
+✔ disabled global adds no source reads and no stones; malformed auto source does not block original gold (29.889676ms)
+✔ new chest locks material version at drop; changed config cannot change opening, old boxes stay unchanged (15.129075ms)
+✔ zero, exact threshold, maximum quantity and full chance use independent inclusive secure draws (42.202994ms)
+✔ pausing new material sources honors already locked chest rewards and old boxes (17.220716ms)
+✔ overlapping batch opens and failed original item delivery never pay material twice or partially (7.775402ms)
+✔ material stacks separately without full inventory blocking original coin rewards; cannot be granted unguarded (5.120427ms)
+✔ snapshots cannot be corrupted and foreign actors cannot open stone boxes (3.85719ms)
+✔ gift authorization keeps explicit quantities and original claim rules; duplicate rows checked as sum (1.48283ms)
+✔ sampler caches retry draws; production cannot inject controllable RNG; config immutable revision and request replay (2.109275ms)
+✔ actual service admin claims, full gift redemption, disabled retry and one atomic gold/material grant (14.585834ms)
+✔ Firestore callback retry keeps material draw identical and failed original item delivery grants nothing (8.117018ms)
+✔ reward grants and Phase 3 refinement debit share the same material balance with no second inventory counter (19.862577ms)
+✔ stone-only production admission issues day3 once to the nominated farm, keeps refinement closed and excludes same account in another group (88.509976ms)
+✔ first-time proposal initializes missing settings locally and opens only stone sources for one scope (6.211268ms)
+✔ default stone rules retain day3/day7, task1, eight conditional chest rewards and hornet off (0.824735ms)
+✔ previously published operator settings are preserved without resetting to initial defaults (1.550005ms)
+✔ bad version hash, future effective time, owner or negative balance stop review (1.940371ms)
+✔ already-open release, active battle and backend readiness remain explicit blockers (0.964447ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337.764579
