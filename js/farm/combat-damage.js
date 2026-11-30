@@ -64,9 +64,10 @@ export function chronologicalDamage(battle,runs,attacks=battle.attacks||{melee:0
  return{damage,attacks:counts,chainState,actionCount:counts.melee+counts.ranged};
 }
 
-/** Shared client/server boundary. Legacy sessions without arrival metadata remain compatible. */
+/** Shared client/server time boundary. Entry animation does not grant invulnerability. */
 export function battleAttackAvailable(battle,now){
  if(!Number.isFinite(now))return false;
- if(battle?.approachEndsAt!==undefined&&(!Number.isFinite(battle.approachEndsAt)||now<battle.approachEndsAt))return false;
+ if(battle?.startedAt!==undefined&&(!Number.isFinite(battle.startedAt)||now<battle.startedAt))return false;
+ if(battle?.approachEndsAt!==undefined&&!Number.isFinite(battle.approachEndsAt))return false;
  return battle?.deadline===undefined||Number.isFinite(battle.deadline)&&now<battle.deadline;
 }
