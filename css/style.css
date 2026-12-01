@@ -171,6 +171,14 @@ body {
     display: none; 
 }
 
+/* Compact homepage todo card shares the ledger's two-column card size. */
+.mini-widget-todo { min-width: 0; }
+#todoWidgetContent { display: flex; flex-direction: column; gap: 8px; height: 64px; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+#todoWidgetContent > div { flex-shrink: 0; }
+.dashboard-todo-row { flex-wrap: wrap; gap: 4px; }
+.dashboard-todo-row-main { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.dashboard-todo-row-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
 /* === 手機版底部快捷導覽列 (Floating Dock) === */
 .bottom-dock { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.5); padding: 8px 12px; border-radius: 30px; display: flex; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); z-index: 1000; }
 .dock-item { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: calc(20px * var(--n-font-scale, 1)); border-radius: 50%; cursor: pointer; transition: 0.2s; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 2px 4px rgba(0,0,0,0.02);}

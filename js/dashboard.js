@@ -207,29 +207,15 @@ window.renderDynamicModules = async function(user, isCurrent = () => true) {
         
         if (allowedMenus.includes('todo') && modules.todo !== false) {
             miniCardsHtml += `
-                <div class="mini-widget" onclick="window.navTo('todo.html', '待辦事項')" style="grid-column: 1 / -1; min-height: auto; padding-bottom: 16px;">
+                <div class="mini-widget mini-widget-todo" onclick="window.navTo('todo.html', '待辦事項')">
                     <div class="mini-widget-icon-bg">${icon('todo')}</div>
-                    <div class="mini-widget-header" style="margin-bottom: 12px;">
+                    <div class="mini-widget-header">
                         <div class="mini-widget-icon">${icon('todo')}</div>
                         <div class="mini-widget-title">待辦清單</div>
                     </div>
-                    <div id="todoWidgetContent" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; padding-right:4px;">
+                    <div id="todoWidgetContent">
                         <div style="font-size: calc(13px * var(--n-font-scale, 1)); color: var(--text-sub);">連線取得中...</div>
                     </div>
-                </div>
-            `;
-        }
-        
-        if (allowedMenus.includes('wishlist') && modules.wishlist !== false) {
-            miniCardsHtml += `
-                <div class="mini-widget" onclick="window.navTo('wishwall.html', '成長森林')">
-                    <div class="mini-widget-icon-bg" style="opacity: 0.4;">${icon('wishlist')}</div>
-                    <div class="mini-widget-header">
-                        <div class="mini-widget-icon">${icon('wishlist')}</div>
-                        <div class="mini-widget-title" style="">成長森林</div>
-                    </div>
-                    <div class="mini-widget-value" style=" font-size: calc(16px * var(--n-font-scale, 1)); margin-top: 8px;">查看我的森林</div>
-                    <div class="mini-widget-sub" style="">種植、澆水與成長紀錄</div>
                 </div>
             `;
         }
@@ -349,10 +335,10 @@ window.checkWidgetData = function(user) {
                     let badgeStyle = isToday ? 'color: var(--danger); background: var(--danger-light);' : 'color: var(--primary-dark); background: var(--primary-light);';
 
                     html += `
-                        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-body); padding:10px 12px; border-radius:12px; border:1px solid var(--border-color);">
-                            <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+                        <div class="dashboard-todo-row" style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-body); padding:8px; border-radius:12px; border:1px solid var(--border-color);">
+                            <div class="dashboard-todo-row-main" style="display:flex; align-items:center; gap:6px; overflow:hidden;">
                                 <span style="font-size:calc(11px * var(--n-font-scale, 1)); font-weight:800; ${badgeStyle} padding:3px 8px; border-radius:8px; white-space:nowrap;">${displayDate}</span>
-                                <span style="font-size:calc(14px * var(--n-font-scale, 1)); font-weight:700; color:var(--text-main); white-space:nowrap;">${title}</span>
+                                <span class="dashboard-todo-row-title" style="font-size:calc(14px * var(--n-font-scale, 1)); font-weight:700; color:var(--text-main); white-space:nowrap;">${title}</span>
                             </div>
                             <div style="display:flex; align-items:center; flex-shrink:0; margin-left:8px;">${avatarsHtml}</div>
                         </div>
