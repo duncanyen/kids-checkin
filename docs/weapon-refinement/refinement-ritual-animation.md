@@ -1,6 +1,6 @@
 # 武器精煉儀式動畫
 
-2026-12-01（台灣）。依使用者要求，完成近戰／弓箭兩種精煉畫面，接入精煉、成功與失敗動作。只修改玩家端視覺、素材與版本，沒有改後端、機率、成本、精煉結果、戰鬥能力、准入或正式資料；本輪不發布main／GitHub Pages、不部署。
+2026-12-01（台灣）。依使用者要求，完成近戰／弓箭兩種精煉畫面，接入精煉、成功與失敗動作。只修改玩家端視覺、素材與版本，沒有改後端、機率、成本、精煉結果、戰鬥能力、准入或正式資料；實作階段不發布main／GitHub Pages、不部署；後續使用者追加核准的正式前端發布見末節。
 
 ## 視覺與流程
 
@@ -45,3 +45,11 @@ node tests/farm-public-art-cache-browser.cjs
 可選錄影：設定 `REFINEMENT_ANIMATION_VIDEO=1`，Playwright需有ffmpeg。工作區使用既有 `/usr/bin/ffmpeg` 配合暫存Playwright路徑，沒有安裝或修改全域套件。驗證用Chromium，沒有宣稱實體iPhone／Safari已測，也沒有重跑與本次無關的全套後端Emulator。
 
 隔離產出：`/tmp/nexus-refinement-ritual/summary.json`、各階段PNG與WebM；可分享MP4：`/workspace/exports/gugu-refinement-ritual.mp4`。影片及截圖只含測試村落，未將私人玩家快照或營運證據包加入畫面或Git。
+
+## 正式網站發布（使用者追加核准）
+
+2026-12-01（台灣），使用者明確要求「發布正式網站」。以當時遠端main `5415cb39e50e9716f07e64a4a3b28aeaad85845b` 為父，建立獨立發布提交 `80c0469c7dbc6a0f0e8a156294983863ffdeb928`，已以非force快轉推至main；遠端ls-remote確認一致。實作來源為 `5882706bcb80c568c5d845f433f5403c6546a62d`。
+
+正式提交僅包含上述8個runtime檔，逐檔bytes與已驗證來源一致；沒有整支合併發布分支。發布工作樹驗證JS語法、248筆art檔案hash與revision一致，並確認首頁dashboard.js／style.css內容完全保留。沒有部署Functions／Hosting／Rules、操作玩家資料、修改准入或接續移轉；main不包含本輪測試、文件或營運工具。
+
+公開網站：`https://duncanyen.github.io/kids-checkin/farmgame.html`。本環境對8個公開artifact GET皆無法建立連線，原因為 `Tunnel connection failed: 403 Forbidden`；GitHub Pages latest-build API亦Forbidden。故已確認Git發布，**尚未從本環境確認Pages建置完成、公開8檔雜湊或已安裝PWA更新**。沒有因讀回失敗重送發布，亦沒有繞過網路限制。待使用者正常更新／重開遊戲後驗收近戰、弓箭與成敗儀式；不要清除尚未完成交易的本機資料來強迫更新。
