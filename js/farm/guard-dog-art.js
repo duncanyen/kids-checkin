@@ -3,12 +3,12 @@ import { activeGuardDog, guardDogLeases, GUARD_DOG_BREEDS, guardDogPatrolPhase }
 import { expireDogs } from './guard-dog-store.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { getHenWalkArea } from './scenery.js';
-import { MASTIFF_ROUTINE, mastiffRoutineFor, forgetMastiffRoutine, mastiffRoute, mastiffRoutePoint } from './mastiff-routine.js';
+import { MASTIFF_ROUTINE, mastiffRoutineFor, forgetMastiffRoutine, calmGuardDestination, MASTIFF_DISPLAY_SIZE } from './mastiff-routine.js';
 import { CORGI_ROUTINE, corgiRoutineFor, forgetCorgiRoutine } from './corgi-routine.js';
 
 export function mountGuardDog(scene, getFarm, owner = false) {
     let disposed=false,identity=null,loading=false,sprite=null,move=null,activity=null,cleaning=false,lastCleanup=0;
-    let corgiRoutine=null,corgiAngle=0,corgiDirection=1,mastiffRoutine=null,mastiffPath=null;
+    let corgiRoutine=null,corgiAngle=0,corgiDirection=1,mastiffRoutine=null;
     const stopMovement=()=>{move?.stop();activity?.remove();move=null;activity=null;};
     // Calm breeds patrol the strip in front of the coop, above the hens' clearing.
     // The full 96px dog body stays at least 12px clear of the 64px hens.
@@ -16,14 +16,11 @@ export function mountGuardDog(scene, getFarm, owner = false) {
     const mastiffUpdate=()=>{
         if(!sprite?.active||!mastiffRoutine)return;
         const phase=mastiffRoutine.phase(scene.time.now);if(phase.kind==='guard')return;
-        let action;
-        if(phase.kind==='walk'){
-            if(!mastiffPath){const camera=scene.cameras.main,visible=camera.worldView;
-                mastiffPath=mastiffRoute(home(),scene.coop.getBounds(),scene.gardenBounds,{left:visible.x,top:visible.y,right:visible.right??visible.x+visible.width,bottom:visible.bottom??visible.y+visible.height});}
-            const point=mastiffRoutePoint(mastiffPath,phase.progress),dx=point.x-sprite.x;
-            if(Math.abs(dx)>.02)sprite.setFlipX(dx<0);sprite.setPosition(point.x,point.y);action='walk';
-        }else{const point=home();sprite.setPosition(point.x,point.y).setFlipX(false);action=phase.elapsed<1000?'sit_down':phase.elapsed<9000?'sit':phase.elapsed<10000?'lie_down':'sleep';}
-        sprite.setData('guardActivity',phase.kind==='walk'?'walk':'rest');
+        if(phase.kind==='walk'){if(!move)wander();return;}
+        if(phase.kind==='return'){if(sprite.getData('guardActivity')!=='return'){stopMovement();goHome();}return;}
+        const point=home();sprite.setPosition(point.x,point.y).setFlipX(false);
+        const action=phase.elapsed<1000?'sit_down':phase.elapsed<9000?'sit':phase.elapsed<10000?'lie_down':'sleep';
+        sprite.setData('guardActivity','rest');
         const key=`${sprite.texture.key}_${action}`;if(sprite.anims.currentAnim?.key!==key)sprite.play(key);
     };
     scene.events.on('update',mastiffUpdate);
@@ -85,6 +82,7 @@ export function mountGuardDog(scene, getFarm, owner = false) {
     };
     const rest=()=>{
         if(!sprite?.active)return;stopMovement();const point=home();
+        if(mastiffRoutine){const phase=mastiffRoutine.phase(scene.time.now);if(phase.kind==='walk'){wander();return;}if(phase.kind==='return')mastiffRoutine.arriveHome(scene.time.now);mastiffUpdate();return;}
         sprite.setPosition(point.x,point.y).setFlipX(false).play(`${sprite.texture.key}_rest`);
         sprite.setData('guardActivity','rest');
         activity=scene.time.delayedCall(8000+Math.random()*8000,()=>{
@@ -93,9 +91,8 @@ export function mountGuardDog(scene, getFarm, owner = false) {
     };
     const wander=()=>{
         if(!sprite?.active)return;const area=getHenWalkArea(scene);
-        const x=Phaser.Math.Clamp(area.left+Math.random()*(area.right-area.left),area.left,area.right);
-        const y=home().y;
-        const run=Math.random()<.35,dist=Math.hypot(x-sprite.x,y-sprite.y);
+        const {x,y}=calmGuardDestination(area,home());
+        const run=!mastiffRoutine&&Math.random()<.35,dist=Math.hypot(x-sprite.x,y-sprite.y);
         sprite.setFlipX(x<sprite.x).play(`${sprite.texture.key}_${run?'run':'walk'}`).setData('guardActivity',run?'run':'walk');
         move=scene.tweens.add({targets:sprite,x,y,duration:Math.max(600,dist/(run?80:35)*1000),ease:'Linear',onComplete:goHome});
     };
@@ -104,7 +101,7 @@ export function mountGuardDog(scene, getFarm, owner = false) {
         sprite.setFlipX(point.x<sprite.x).play(`${sprite.texture.key}_walk`).setData('guardActivity','return');
         move=scene.tweens.add({targets:sprite,...point,duration:Math.max(300,dist/35*1000),ease:'Linear',onComplete:rest});
     };
-    const remove=()=>{corgiRoutine?.resume(scene.time.now);mastiffRoutine?.resume(scene.time.now);stopMovement();sprite?.destroy();sprite=null;corgiRoutine=null;mastiffRoutine=null;mastiffPath=null;scene.guardDog=null;};
+    const remove=()=>{corgiRoutine?.resume(scene.time.now);mastiffRoutine?.resume(scene.time.now);stopMovement();sprite?.destroy();sprite=null;corgiRoutine=null;mastiffRoutine=null;scene.guardDog=null;};
     const tick=async()=>{
         const farm=getFarm();if(disposed||!farm)return;
         if(owner&&!cleaning&&Date.now()-lastCleanup>15000&&guardDogLeases(farm).length!==(farm.guardDogs||[]).length){
@@ -133,7 +130,7 @@ export function mountGuardDog(scene, getFarm, owner = false) {
                     if(!scene.anims.exists(`${breed.texture}_${action}`))scene.anims.create({key:`${breed.texture}_${action}`,frames:frames.map(frame=>({key:breed.texture,frame})),frameRate,repeat:-1});
                 }
             }
-            const size=breed.displaySize||96;
+            const size=dog.breedId==='mastiff'?MASTIFF_DISPLAY_SIZE:breed.displaySize||96;
             sprite=scene.guardDog=scene.add.sprite(0,0,breed.texture,0).setOrigin(.5,.875).setDisplaySize(size,size).setDepth(12);
             sprite.setData('guardLeaseId',dog.id).setData('guardBreedId',dog.breedId).setData('henObstacle',!!breed.herding).setData('guardPatrolStartedAt',scene.time.now);
             sprite.on('animationcomplete',anim=>{if(anim.key===`${breed.texture}_guard`){if(mastiffRoutine){mastiffRoutine.resume(scene.time.now);mastiffUpdate();}else if(corgiRoutine){corgiRoutine.resume(scene.time.now);corgiStep();}else if(breed.herding)herdingPatrol();else goHome();}});
@@ -145,7 +142,7 @@ export function mountGuardDog(scene, getFarm, owner = false) {
         }catch(error){/* Keep the farm usable; the next tick retries missing art. */}
         finally{loading=false;}
     };
-    const resize=()=>{if(sprite?.active){if(mastiffRoutine){mastiffPath=null;mastiffUpdate();}else if(corgiRoutine){if(sprite.getData('guardActivity')!=='guard')corgiStep();}else if(sprite.getData('henObstacle')){const point=home();sprite.setPosition(point.x,point.y);herdingPatrol();}else rest();}};scene.events.on('farm-viewport-resize',resize);
+    const resize=()=>{if(sprite?.active){if(mastiffRoutine){stopMovement();const point=home();sprite.setPosition(point.x,point.y);rest();}else if(corgiRoutine){if(sprite.getData('guardActivity')!=='guard')corgiStep();}else if(sprite.getData('henObstacle')){const point=home();sprite.setPosition(point.x,point.y);herdingPatrol();}else rest();}};scene.events.on('farm-viewport-resize',resize);
     const timer=scene.time.addEvent({delay:1000,loop:true,callback:tick});
     const controller={
         tick,
