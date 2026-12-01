@@ -1,5 +1,6 @@
 export const DAY_MS = 86400000;
 export const GUARD_DOG_BREEDS = {
+    mastiff: { rentable: true, name: '英國獒犬', texture: 'guard_mastiff', biteChance: 0.5, blockMs: 3 * 3600000, dayPrice: 80, weekPrice: 300, displaySize: 104 },
     pyrenees: { rentable: true, name: '大白熊犬', texture: 'guard_dog', biteChance: 0.7, blockMs: 4 * 3600000, dayPrice: 80, weekPrice: 400 },
     beagle: { rentable: true, name: '米格魯', texture: 'guard_beagle', biteChance: 0.33, blockMs: 2 * 3600000, dayPrice: 20, weekPrice: 100 },
     collie: { rentable: false, name: '邊境牧羊犬', texture: 'guard_collie', biteChance: 0.8, blockMs: 4 * 3600000, dayPrice: 200, weekPrice: 1000, herding: true },

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "e4aa3a47322ad72f2f35",
+  "revision": "de69e4e5b58212c1e6b6",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -37,6 +37,7 @@
     "assets/farm/catalog/v1/guard_collie.webp": "9b0448a968c31265a7e0",
     "assets/farm/catalog/v1/guard_corgi.webp": "60f2665c14a30ad62b69",
     "assets/farm/catalog/v1/guard_dog.webp": "27ef13d061de53fff2b3",
+    "assets/farm/catalog/v1/guard_mastiff.webp": "dadbaec650dfde1eb2b9",
     "assets/farm/catalog/v1/hen.webp": "eab326b43aca6b444735",
     "assets/farm/catalog/v1/honey.webp": "ff319e9eafcd1fff153b",
     "assets/farm/catalog/v1/huntingbow.webp": "3c74265daaaa2ba30b97",
@@ -151,6 +152,8 @@
     "assets/farm/guard-corgi-sheet.png": "67bf818edf1c6b776032",
     "assets/farm/guard-dog-sheet.json": "b696690fadb8fb601463",
     "assets/farm/guard-dog-sheet.png": "5bb553caed2796c1938b",
+    "assets/farm/guard-mastiff-sheet.json": "154e1ee3b48876723313",
+    "assets/farm/guard-mastiff-sheet.png": "ed0640762f56a2b33af1",
     "assets/farm/halloween-2026.json": "cf48b3e8c255431aacfe",
     "assets/farm/halloween-2026.png": "b1ca9a4286e50fca7baf",
     "assets/farm/hen-sheet.json": "5b952ea88f346b1db7b5",
