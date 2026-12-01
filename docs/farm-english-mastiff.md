@@ -31,3 +31,15 @@ MASTIFF_ONLY=1的實際Phaser瀏覽器流程通過：真實服務+隔離MemoryDB
 另唯讀投影ops_game_config/guard-dogs的mastiff覆寫及revision、ops_settings/global的租用開關與revision，確認沒有衝突價錢或停租；只讀兩個營運設定文件，不讀玩家。設定投影/metadata hash在執行前及後檢比對，絕不修改營運覆寫或自動打開停租。master/統計、其他breed與租約不變。已讀回核對固定metadata helper的下載SHA。
 
 8項發布工具隔離測試通過：僅變更一個來源檔、12檔提交保持舊main樹、6後端source-only PATCH完成才推前端、無核准不寫、後端後檢失敗不推、公開Pages待核對不重送、main漂移拒絕，以及只查營運設定與停租/價錢衝突拒絕。Google API只做mock，並非正式後檢。使用者已授權正式上線，可在Cloud Shell單次--prepare後以NEXUS_MASTIFF_RELEASE_APPROVAL=APPROVE_MASTIFF_SIX_FUNCTIONS_THEN_PLAYER_FILES執行--execute-approved。若曾中斷，保留私人目錄，只用--postcheck，不重送整段。
+
+## 正式畫面修正：體型與大白熊犬路徑（2026-12-02 台灣）
+
+使用者回報英國獒犬太小，要求體型參考大白熊犬、所有行走路徑沿用大白熊犬。接續同一犬種正式上線工作，僅修改3個玩家JS檔，不重部署6支後端。
+
+英國獒犬顯示畫布由104放大為128（約23%），固定原腳底錨點與原精靈圖，讓可見犬身更清楚；沒有把模型中所有犬種的96px基準改大。其他犬種尺寸不變。
+
+移除獒犬獨立菜園環繞路徑，與大白熊犬共用calmGuardDestination、wander、goHome流程：在getHenWalkArea左右範圍、home().y固定雞舍前道路散步，回同一雞舍休息點。獒犬保留慢走35場景單位/秒及8格步行動畫；大白熊原有隨機跑步與休息機率不變。獒犬60秒後返回，到家才計完整20秒休息，避免把路程當作休息或瞬移回家。坐下、趴下與睡眠、吠叫暫停、跨場景保存仍保留。
+
+22項犬種/租期/攔截與柯基/獒犬行為回歸通過；實際Phaser+隔離服務瀏覽器驗證尺寸128、步行至少3個實際幀變化、雞舍前固定y、手機/桌面、回家及坐姿/睡眠/換場景。回家測試用Tween.complete模擬抵達，再核對home錨點與完整休息，沒有耗時等待整段道路。新截圖位於docs/images/farm-mastiff-coop-route，舊版證據保留。
+
+發布範圍：js/farm/guard-dog-art.js、mastiff-routine.js、client-release.js；以已發布0951080為父建立獨立提交，不整支合併。正式部署的共用犬種價格/攔截模型、租約、資產與准入均不變。
