@@ -1,3 +1,4 @@
+import { catalogTexture } from './catalog-art.js';
 import { REFINEMENT_STONE, refinementStoneBalance } from './refinement-material.js';
 import { usesWeaponInstances } from './weapon-instance-client.js';
 import { openWeaponInstances } from './weapon-instance-ui.js';
@@ -45,6 +46,8 @@ export default class WarehouseScene extends Phaser.Scene {
 
         this.capacityText = this.add.text(195, 110, '容量: 0/10', { fontSize: '16px', color: '#fff', backgroundColor: '#000', padding: 5 }).setOrigin(0.5);
         this.itemsPanel = this.add.container(0, 310);
+        this.warehouseCards = new Map();
+        this.weaponEntry = null;
         this.emptyText = this.add.text(195, 340, '倉庫空空如也～', { fontSize: '18px', color: '#FFFFFF', fontStyle: 'bold', backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 10, y: 8 } }).setOrigin(0.5).setVisible(false);
 
         this.warehouseCategory = 'chickens';
@@ -87,6 +90,7 @@ export default class WarehouseScene extends Phaser.Scene {
             if (this.warehouseToken === token) {
                 this.warehouseToken = null;
                 this.isFeeding = false;
+                this.warehouseCards.clear();this.weaponEntry=null;
             }
             if (this.unsubscribe) this.unsubscribe();
         });
@@ -140,7 +144,7 @@ export default class WarehouseScene extends Phaser.Scene {
     }
 
     renderWarehouseItems() {
-        this.itemsPanel.removeAll(true); 
+        for(const object of this.itemsPanel.list)object.setVisible(false);
 
         if (!this.farmData) return;
 
@@ -153,9 +157,12 @@ export default class WarehouseScene extends Phaser.Scene {
         if(category==='weapons'&&usesWeaponInstances(this.farmData)){
             this.categoryTabs.select(category);this.emptyText.setVisible(false);
             for(const object of [this.warehousePageText,this.previousPage,this.previousLabel,this.nextPage,this.nextLabel])object.setVisible(false);
-            const open=this.add.rectangle(195,30,250,60,0x735038).setInteractive({cursor:'pointer'});
-            const label=this.add.text(195,30,'查看我的武器（各自獨立）',{fontSize:'16px',color:'#fff2cc'}).setOrigin(.5);
-            open.on('pointerdown',()=>openWeaponInstances(this));this.itemsPanel.add([open,label]);
+            if(!this.weaponEntry){
+                const open=this.add.rectangle(195,30,250,60,0x735038).setInteractive({cursor:'pointer'});
+                const label=this.add.text(195,30,'查看我的武器（各自獨立）',{fontSize:'16px',color:'#fff2cc'}).setOrigin(.5);
+                open.on('pointerdown',()=>openWeaponInstances(this));this.itemsPanel.add([open,label]);this.weaponEntry=[open,label];
+            }
+            this.weaponEntry.forEach(object=>object.setVisible(true));
             if(!this.eggResultDialog)openWeaponInstances(this);
             return;
         }
@@ -179,9 +186,13 @@ export default class WarehouseScene extends Phaser.Scene {
             const sceneItem=item.type==='scene',y = sceneItem?110+row*230:row * 72;
             const count = this.warehouseItemCount(item);
 
-            const bg = this.add.rectangle(x, y, 160, sceneItem?220:66, 0x000000, 0.6).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
+            const placeholder=item.type==='material'&&!this.textures.exists(item.icon);
+            let card=this.warehouseCards.get(item.key);
+            if(card&&card.placeholder!==placeholder){for(const object of [card.bg,card.img,card.txt])object.destroy();card=null;}
+            const bg = card?.bg || this.add.rectangle(x, y, 160, sceneItem?220:66, 0x000000, 0.6).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
             
-            const img = item.type==='material'&&!this.textures.exists(item.icon)?this.add.text(x-45,y,'石',{fontSize:'28px',color:'#d8bcff'}).setOrigin(.5):this.add.image(sceneItem?x:x - 45, sceneItem?y-20:y, item.icon);
+            const img = card?.img || (placeholder?this.add.text(x-45,y,'石',{fontSize:'28px',color:'#d8bcff'}).setOrigin(.5):this.add.image(sceneItem?x:x - 45, sceneItem?y-20:y, catalogTexture(this,item.icon)));
+            bg.setPosition(x,y).setVisible(true);img.setPosition(sceneItem?x:x-45,sceneItem?y-20:y).setVisible(true);
             
             const scale = Math.min((sceneItem?145:45) / img.width, (sceneItem?145:45) / img.height);
             img.setScale(scale);
@@ -197,10 +208,10 @@ export default class WarehouseScene extends Phaser.Scene {
                 displayTxt = `[裝備中]\n${displayTxt}`;
             }
 
-            const txt = this.add.text(sceneItem?x:x + 18, sceneItem?y+85:y - 10, displayTxt, { fontSize: item.type==='guardDog'?'11px':'14px', wordWrap: item.type==='guardDog'?{width:96}:undefined, color: '#fff', align: 'center', fontStyle: 'bold' }).setOrigin(0.5);
+            const txt = card?.txt || this.add.text(sceneItem?x:x + 18, sceneItem?y+85:y - 10, displayTxt, { fontSize: item.type==='guardDog'?'11px':'14px', wordWrap: item.type==='guardDog'?{width:96}:undefined, color: '#fff', align: 'center', fontStyle: 'bold' }).setOrigin(0.5);
 
-            bg.on('pointerdown', () => this.handleItemClick(item.key, item.name));
-            this.itemsPanel.add([bg, img, txt]);
+            txt.setText(displayTxt).setPosition(sceneItem?x:x+18,sceneItem?y+85:y-10).setVisible(true);
+            if(!card){bg.on('pointerdown', () => this.handleItemClick(item.key, item.name));this.itemsPanel.add([bg,img,txt]);this.warehouseCards.set(item.key,{bg,img,txt,placeholder});}
         });
     }
 
@@ -372,6 +383,8 @@ export default class WarehouseScene extends Phaser.Scene {
         const active = () => this.warehouseToken === token && this.sys.isActive();
         const now = Date.now();
         try {
+            await ensureAssets(this,[BREEDS[breed].texture]);
+            if (!active()) return;
             await farmCommandOrLegacy('feedPoultry',{item:key,breed},()=>runTransaction(db, async transaction => {
                 const snap = await transaction.get(myFarmRef), farm = snap.data()?.farm;
                 if (!farm) throw new Error('農場資料不存在');
