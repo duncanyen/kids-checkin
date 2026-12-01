@@ -8,7 +8,7 @@ import { COBRA_FANG_PRICE } from './cobra-rules.js';
 import { preloadSceneAssets, finishSceneAssets } from './assets.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { configureFarmViewport } from './viewport.js';
-import { itemCategory, addCategoryTabs, ITEM_CATEGORIES } from './item-categories.js';
+import { shopItemCategory, shopCategories, addCategoryTabs, SHOP_CATEGORIES } from './item-categories.js';
 import { addPoultryGuide } from './poultry-guide.js';
 import { BREEDS, poultryState, coopCapacity, tradePoultry } from './poultry.js';
 import { hitsToDefeat } from './combat-rules.js';
@@ -77,7 +77,7 @@ export default class ShopScene extends Phaser.Scene {
 
         this.shopPages = { buy: {}, sell: {} };
         this.shopCategory = 'chickens';
-        this.categoryTabs = addCategoryTabs(this, 230, key => this.selectShopCategory(key));
+        this.categoryTabs = addCategoryTabs(this, 230, key => this.selectShopCategory(key), {categories: SHOP_CATEGORIES});
         this.shopMode = 'buy';
         this.catalog = { buy: [], sell: [] };
         this.shopItems = { buy: new Map(), sell: new Map() };
@@ -109,7 +109,7 @@ export default class ShopScene extends Phaser.Scene {
             const container = mode === 'buy' ? this.buyContainer : this.sellContainer;
             const categoryIndexes = {};
             entries.forEach(([key, icon, text, action]) => {
-                const category = itemCategory(key);
+                const category = shopItemCategory(key);
                 const index = categoryIndexes[category] || 0;
                 categoryIndexes[category] = index + 1;
                 const pageSize = category === 'scenes' ? 2 : 6;
@@ -143,7 +143,7 @@ export default class ShopScene extends Phaser.Scene {
     }
 
     selectShopCategory(key) {
-        if (!ITEM_CATEGORIES.some(c => c.key === key) || this.shopMode==='sell'&&['coops','dogs','scenes'].includes(key)) return;
+        if (!shopCategories(this.shopMode).some(c => c.key === key)) return;
         this.shopCategory = key;
         this.changeShopPage(0);
         if(key==='dogs')this.loadGuardDogCatalogue().catch(()=>{if(this.sys.isActive())this.showMsg('護衛犬設定讀取失敗，請稍後重試','#F44336');});
@@ -199,11 +199,11 @@ export default class ShopScene extends Phaser.Scene {
 
     changeShopPage(delta) {
         const mode = this.shopMode;
-        const categories=ITEM_CATEGORIES.filter(c=>mode!=='sell'||!['coops','dogs','scenes'].includes(c.key)).map(c=>c.key);
+        const categories=shopCategories(mode).map(c=>c.key);
         if(!categories.includes(this.shopCategory))this.shopCategory=categories[0];
         this.categoryTabs.setCategories(categories);
         const category = this.shopCategory;
-        const count = this.catalog[mode].filter(([key]) => itemCategory(key) === category && (mode!=='sell'||this.sellQuantities.get(key)>0)).length;
+        const count = this.catalog[mode].filter(([key]) => shopItemCategory(key) === category && (mode!=='sell'||this.sellQuantities.get(key)>0)).length;
         const total = Math.max(1, Math.ceil(count / (category === 'scenes' ? 2 : 6)));
         const page = this.shopPages[mode][category] = Phaser.Math.Clamp((this.shopPages[mode][category] || 0) + delta, 0, total - 1);
         for (const [name, container] of [['buy', this.buyContainer], ['sell', this.sellContainer]]) {
