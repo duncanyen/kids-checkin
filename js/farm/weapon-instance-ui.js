@@ -1,3 +1,4 @@
+import { catalogTexture } from './catalog-art.js';
 import { refinementClient, pendingRefinement } from './refinement-client.js';
 import { mountWeaponDetails } from './weapon-refinement-ui.js';
 /** Individual weapon cards and in-place refinement pages, using the existing modal lifecycle. */
@@ -33,7 +34,7 @@ export function openWeaponInstances(scene,{mode='warehouse',weaponId=null}={}){
             message.textContent=result.rows.length?'':'本頁沒有武器';
             for(let item of result.rows){
                 const config=WEAPONS_CONFIG[item.weaponId],card=el('article');card.className='farm-weapon-card';card.dataset.weaponInstanceId=item.instanceId;card.dataset.refineTier=item.refineLevel===9?'gold':item.refineLevel>=6?'blue':item.refineLevel>=3?'green':'normal';
-                try{if(scene.textures.exists(config.icon)){const img=el('img');img.src=scene.textures.getBase64(config.icon);img.alt=config.name;img.width=48;img.height=48;img.style.objectFit='contain';card.append(img);}}catch{}
+                try{if(scene.textures.exists(catalogTexture(scene,config.icon))){const img=el('img');img.src=scene.textures.getBase64(catalogTexture(scene,config.icon));img.alt=config.name;img.width=48;img.height=48;img.style.objectFit='contain';card.append(img);}}catch{}
                 const label=el('span',`${config.name} +${item.refineLevel}${item.equipped?'（裝備中）':''}`);card.append(label);
                 if(capabilities.battleLocked){const locked=el('small','戰鬥中鎖定');card.append(locked);}
                 const actions=el('div');actions.className='farm-weapon-actions';card.append(actions);

@@ -1,3 +1,4 @@
+import { catalogTexture } from './catalog-art.js';
 /** Same parchment modal, in-place details/refine/reset pages; no main HUD entry. */
 import { refinementClient, pendingRefinement, startRefinement, recoverRefinement } from './refinement-client.js';
 import { WEAPONS_CONFIG } from './combat-rules.js';
@@ -11,7 +12,7 @@ export function mountWeaponDetails({scene,dialog,item,rows,footer,message,onBack
  const b=(label,fn,disabled=false)=>{const n=el('button',label,'farm-chest-button');n.type='button';n.disabled=disabled;n.onclick=fn;return n;};
  const back=()=>{if(busy)return;disposed=true;onBack();};
  const note=text=>rows.append(el('p',text));
- function header(){const c=WEAPONS_CONFIG[item.weaponId],head=el('div',undefined,'farm-refinement-heading');try{if(scene.textures.exists(c.icon)){const img=el('img');img.src=scene.textures.getBase64(c.icon);img.alt=c.name;head.append(img);}}catch{}head.append(el('h3',`${c.name} +${detail?.refineLevel??item.refineLevel}`));rows.append(head);}
+ function header(){const c=WEAPONS_CONFIG[item.weaponId],head=el('div',undefined,'farm-refinement-heading');try{if(scene.textures.exists(catalogTexture(scene,c.icon))){const img=el('img');img.src=scene.textures.getBase64(catalogTexture(scene,c.icon));img.alt=c.name;head.append(img);}}catch{}head.append(el('h3',`${c.name} +${detail?.refineLevel??item.refineLevel}`));rows.append(head);}
  function table(a,z){const t=el('table',undefined,'farm-refinement-stats'),head=el('tr');for(const s of ['能力','目前','預計','變化'])head.append(el('th',s));t.append(head);for(const [label,key,isRate]of [['攻擊力','attack',false],['爆擊率','criticalRateBp',true],['連續爆擊率','chainCriticalRateBp',true]]){const row=el('tr'),d=z[key]-a[key];for(const value of [label,isRate?pct(a[key]):num(a[key]),isRate?pct(z[key]):num(z[key]),isRate?`${delta(d/100)} 百分點`:delta(d)])row.append(el('td',value));t.append(row);}rows.append(t);}
  function controls(){footer.replaceChildren();footer.append(b(view==='details'?'返回武器清單':'返回詳細資訊',view==='details'?back:()=>{view='details';quote=null;message.textContent='';render();},busy));}
  function render(){if(!current())return;dialog.panel.querySelector('h2').textContent=view==='reset'?'解除精煉':view==='refine'?'武器精煉':'武器詳細資訊';rows.replaceChildren();controls();header();

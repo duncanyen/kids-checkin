@@ -7,6 +7,7 @@ exports.run=async({page,calls,db,errors})=>{
  await page.evaluate(()=>window.__privateEmitAll());
  await page.locator('.farm-hud-bottom button[aria-label="倉庫"]').click();
  await page.waitForFunction(()=>window.__farmGame.scene.isActive('WarehouseScene')&&window.__farmGame.scene.getScene('WarehouseScene').farmData?.hens===4);
+ const reuse=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('WarehouseScene'),bg=s.warehouseCards.get('bird:hen').bg,n=s.itemsPanel.list.length;for(let i=0;i<30;i++)s.renderWarehouseItems();return{same:bg===s.warehouseCards.get('bird:hen').bg,before:n,after:s.itemsPanel.list.length};});assert.equal(reuse.same,true);assert.equal(reuse.after,reuse.before,'inventory refresh must reuse existing cards');
  const results=[];
  for(const item of ['worms','earthworms']){
   for(const breed of breeds){

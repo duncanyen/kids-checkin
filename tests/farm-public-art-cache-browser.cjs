@@ -13,10 +13,10 @@ const server=http.createServer((req,res)=>{
  try{
   const context=await browser.newContext(),page=await context.newPage(),cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
   await page.goto(base+'/farmgame.html');await page.evaluate(async()=>{const m=await import('/js/farm/public-art-cache.js');const ready=await m.prepareFarmArtCache();if(!ready)throw Error('worker not ready');});
-  const assets=['assets/farm/farm-map.jpg','assets/farm/hen-sheet.png','assets/farm/hen-sheet.json','assets/farm/coin.png','assets/farm/daily-missions/v2/hen.png'];
+  const assets=['assets/farm/farm-map.jpg','assets/farm/hen-sheet.png','assets/farm/hen-sheet.json','assets/farm/coin.png','assets/farm/daily-missions/v2/hen.png','assets/farm/catalog/v1/ironhammer.webp','assets/farm/catalog/v1/guard_corgi.webp'];
   const load=()=>page.evaluate(async assets=>Promise.all(assets.map(async file=>{const response=await fetch('/'+file);if(!response.ok)throw Error(file);return(await response.arrayBuffer()).byteLength;})),assets);
   const count=()=>requests.filter(file=>assets.includes(file)).length;
-  await load();const initial=count();assert.equal(initial,5);const before=Date.now();
+  await load();const initial=count();assert.equal(initial,assets.length);const before=Date.now();
   await page.reload();await load();assert.equal(count(),initial);
   await page.goto(base+'/index.html');assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);await page.goto(base+'/farmgame.html');await load();assert.equal(count(),initial);
   const replies=await page.evaluate(async()=>Promise.all([fetch('/game-api').then(r=>r.json()),fetch('/game-api').then(r=>r.json())]));assert.deepEqual(replies.map(r=>r.sequence),[1,2]);

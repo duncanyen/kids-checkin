@@ -1,3 +1,4 @@
+import { catalogTexture } from './catalog-art.js';
 import { usesWeaponInstances } from './weapon-instance-client.js';
 import { openWeaponInstances } from './weapon-instance-ui.js';
 import { FARM_SCENES } from './farm-scenes-core.js';
@@ -52,6 +53,7 @@ export default class ShopScene extends Phaser.Scene {
 
         onSceneExit(this, () => {
             this.registry.events.off('changedata-myFarmData', this.onFarmDataChanged, this);
+            this.shopItems.buy.clear();this.shopItems.sell.clear();
         });
     }
 
@@ -105,11 +107,27 @@ export default class ShopScene extends Phaser.Scene {
         for (const [key, icon, name, price] of [['honey','honey','蜂蜜',300],['ancientStones', 'ancient_stone', '遠古巨石', 600], ['sweetPotatoes', 'sweet_potato', '地瓜', 300], ['cobraFangs', 'cobra_fang', '眼鏡蛇王毒牙', COBRA_FANG_PRICE], ['eagleFeathers', 'eagle-feather', '巨鷹羽毛', 300], ['worms', 'worm', '菜蟲', WORM_PRICE], ['earthworms', 'earthworm', '蚯蚓', EARTHWORM_PRICE], ['wolfFangs', 'fang', '狼牙', FANG_PRICE], ['tigerPelts', 'tiger_pelt', '虎皮', 50], ['dragonScales', 'dragon_scale', '龍麟', DRAGON_SCALE_PRICE], ['gorillaFangs', 'gorilla_fang', '猩猩尖牙', GORILLA_FANG_PRICE]]) {
             sell.push([key, icon, `${name}\n${price}金幣`, () => this.openTradeModal('sell', key, name, price)]);
         }
+        this.previousPage = this.add.rectangle(70, 640, 90, 36, 0x735038).setInteractive({ cursor: 'pointer' });
+        this.nextPage = this.add.rectangle(320, 640, 90, 36, 0x735038).setInteractive({ cursor: 'pointer' });
+        this.previousLabel = this.add.text(70, 640, '上一頁', { fontSize: '14px', color: '#fff2cc' }).setOrigin(0.5);
+        this.nextLabel = this.add.text(320, 640, '下一頁', { fontSize: '14px', color: '#fff2cc' }).setOrigin(0.5);
+        this.pageText = this.add.text(195, 640, '', { fontSize: '15px', color: '#fff2cc', backgroundColor: '#593b27', padding: 5 }).setOrigin(0.5);
+        this.previousPage.on('pointerdown', () => this.changeShopPage(-1));
+        this.nextPage.on('pointerdown', () => this.changeShopPage(1));
+        btnBuy.on('pointerdown', () => { this.shopMode = 'buy'; this.changeShopPage(0); });
+        btnSell.on('pointerdown', () => { this.shopMode = 'sell'; this.changeShopPage(0); });
+        this.emptyCategoryText = this.add.text(195, 400, '', { fontSize: '17px', color: '#fff2cc', align: 'center', backgroundColor: '#593b27', padding: 12 }).setOrigin(0.5);
+        this.refreshSellInventory();
+        this.changeShopPage(0);
+    }
+
+    ensureShopCategory(requestedCategory) {
         for (const [mode, entries] of Object.entries(this.catalog)) {
             const container = mode === 'buy' ? this.buyContainer : this.sellContainer;
             const categoryIndexes = {};
             entries.forEach(([key, icon, text, action]) => {
                 const category = shopItemCategory(key);
+                if(category!==requestedCategory||this.shopItems[mode].has(key))return;
                 const index = categoryIndexes[category] || 0;
                 categoryIndexes[category] = index + 1;
                 const pageSize = category === 'scenes' ? 2 : 6;
@@ -128,18 +146,6 @@ export default class ShopScene extends Phaser.Scene {
                 for (const object of objects) { object.catalogPage = Math.floor(index / pageSize); object.catalogCategory = category; object.catalogKey = key; }
             });
         }
-        this.previousPage = this.add.rectangle(70, 640, 90, 36, 0x735038).setInteractive({ cursor: 'pointer' });
-        this.nextPage = this.add.rectangle(320, 640, 90, 36, 0x735038).setInteractive({ cursor: 'pointer' });
-        this.previousLabel = this.add.text(70, 640, '上一頁', { fontSize: '14px', color: '#fff2cc' }).setOrigin(0.5);
-        this.nextLabel = this.add.text(320, 640, '下一頁', { fontSize: '14px', color: '#fff2cc' }).setOrigin(0.5);
-        this.pageText = this.add.text(195, 640, '', { fontSize: '15px', color: '#fff2cc', backgroundColor: '#593b27', padding: 5 }).setOrigin(0.5);
-        this.previousPage.on('pointerdown', () => this.changeShopPage(-1));
-        this.nextPage.on('pointerdown', () => this.changeShopPage(1));
-        btnBuy.on('pointerdown', () => { this.shopMode = 'buy'; this.changeShopPage(0); });
-        btnSell.on('pointerdown', () => { this.shopMode = 'sell'; this.changeShopPage(0); });
-        this.emptyCategoryText = this.add.text(195, 400, '', { fontSize: '17px', color: '#fff2cc', align: 'center', backgroundColor: '#593b27', padding: 12 }).setOrigin(0.5);
-        this.refreshSellInventory();
-        this.changeShopPage(0);
     }
 
     selectShopCategory(key) {
@@ -181,7 +187,8 @@ export default class ShopScene extends Phaser.Scene {
         for(const [key] of this.catalog.sell){
             const quantity=key.startsWith('bird:')?(counts[key.slice(5)]||0):(Number.isSafeInteger(this.farmData?.[key])&&this.farmData[key]>0?this.farmData[key]:0);
             this.sellQuantities.set(key,quantity);
-            const item=this.shopItems.sell.get(key),[bg,icon,label,stock]=item.objects;
+            const item=this.shopItems.sell.get(key);if(!item)continue;
+            const [bg,icon,label,stock]=item.objects;
             for(const object of item.objects)object.catalogAvailable=quantity>0;
             stock.setData('stockQuantity',quantity);
             if(!quantity){for(const object of item.objects)object.setVisible(false);bg.disableInteractive();continue;}
@@ -203,6 +210,8 @@ export default class ShopScene extends Phaser.Scene {
         if(!categories.includes(this.shopCategory))this.shopCategory=categories[0];
         this.categoryTabs.setCategories(categories);
         const category = this.shopCategory;
+        this.ensureShopCategory(category);
+        this.refreshSellInventory();
         const count = this.catalog[mode].filter(([key]) => shopItemCategory(key) === category && (mode!=='sell'||this.sellQuantities.get(key)>0)).length;
         const total = Math.max(1, Math.ceil(count / (category === 'scenes' ? 2 : 6)));
         const page = this.shopPages[mode][category] = Phaser.Math.Clamp((this.shopPages[mode][category] || 0) + delta, 0, total - 1);
@@ -247,7 +256,7 @@ export default class ShopScene extends Phaser.Scene {
     addShopItem(container, x, y, iconKey, text, color, callback) {
         const sceneItem=iconKey.startsWith('scene_');if(sceneItem)y=150;
         const bg = this.add.rectangle(x, y, 170, sceneItem?250:80, color, 0.9).setInteractive({ cursor: 'pointer' });
-        const icon = this.add.image(sceneItem?x:x - 45, sceneItem?y-25:y, iconKey);
+        const icon = this.add.image(sceneItem?x:x - 45, sceneItem?y-25:y, catalogTexture(this,iconKey));
         const iconSize = sceneItem?156:iconKey === 'onagadori' ? 56 : 45;
         const scale = Math.min(iconSize / icon.width, iconSize / icon.height);
         icon.setScale(scale);

@@ -1,3 +1,4 @@
+import { CATALOG_ICONS } from './catalog-art.js';
 // Public file descriptions; safe to inspect without Phaser or Firebase.
 export const ASSET_MANIFEST = {
     club:{type:'image',image:'club.png'},
@@ -29,16 +30,16 @@ export const ASSET_MANIFEST = {
     cobra_fang: {type:'image',image:'cobra-fang.png'},
     dragon: {type:'sheet',image:'dragon-sheet.webp'},
     ...Object.fromEntries(Object.entries({egg:'egg.png',silkie_egg:'silkie-egg.png',bresse_egg:'bresse-egg.png',coin:'coin.png',worm:'worm.png',earthworm:'earthworm.png',fang:'wolf-fang.png',tiger_pelt:'tiger-pelt.png'}).map(([key,image]) => [key,{type:'image',image}])),
-    ...Object.fromEntries(Object.entries({farm_background:'background.webp',farm_map:'farm-map.jpg',farm_panorama:'farm-panorama.webp',ui_wood:'ui-wood.webp',ui_wood_selected:'ui-wood-selected.webp',ui_parchment:'ui-parchment.webp',ui_page:'ui-page.webp',shortbow:'shortbow.png',huntingbow:'huntingbow.png',paladinbow:'paladinbow.png','eagle-feather':'eagle-feather.png',arrow:'arrow.png',mace:'mace.png',battleaxe:'battleaxe.png',katana:'katana.png',coop:'coop.webp',dragon_scale:'dragon-scale.webp',gorilla_fang:'gorilla-fang.png',signboard:'signboard.webp'}).map(([key,image]) => [key,{type:'image',image}]))
+    ...Object.fromEntries(Object.entries({farm_background:'background.webp',farm_map:'farm-map.jpg',farm_panorama:'farm-panorama.webp',ui_wood:'ui-wood.webp',ui_wood_selected:'ui-wood-selected.webp',ui_parchment:'ui-parchment.webp',ui_page:'ui-page.webp',shortbow:'shortbow.png',huntingbow:'huntingbow.png',paladinbow:'paladinbow.png','eagle-feather':'eagle-feather.png',arrow:'arrow.png',mace:'mace.png',battleaxe:'battleaxe.png',katana:'katana.png',coop:'coop.webp',dragon_scale:'dragon-scale.webp',gorilla_fang:'gorilla-fang.png',signboard:'signboard.webp'}).map(([key,image]) => [key,{type:'image',image}])),
+    ...CATALOG_ICONS
 };
 // Both map orientations remain ready for immediate mobile/tablet resizing.
 export const CORE_ASSETS = ['club','hen','farm_map','farm_panorama','ui_parchment','signboard','egg','coin','worm','earthworm'];
 // Seasonal art is demand-loaded only while its explicitly dated event is active.
-export const ALL_ASSETS = Object.keys(ASSET_MANIFEST).filter(key => key !== 'halloween_2026' && key !== 'refinement_stone' && !/^scene_.+_(portrait|landscape)$/.test(key));
-// Catalogues need item/hen/dog art, not every full combat animation.
-const combatOnly=new Set(['wolf','tiger','dragon','gorilla','eagle','cobra','mole','giant','hornet','arrow']);
-export const CATALOG_ASSETS=ALL_ASSETS.filter(key=>!combatOnly.has(key));
+export const ALL_ASSETS = Object.keys(ASSET_MANIFEST).filter(key => !key.startsWith('catalog_') && key !== 'halloween_2026' && key !== 'refinement_stone' && !/^scene_.+_(portrait|landscape)$/.test(key));
+// Catalogue views use static icons, never full chicken/dog/combat atlases.
+export const CATALOG_ASSETS = ['farm_background','ui_wood','ui_wood_selected','ui_parchment','ui_page',...Object.keys(CATALOG_ICONS),...Object.keys(ASSET_MANIFEST).filter(key=>/^scene_.+_thumb$/.test(key))];
 export const SCENE_ASSETS=Object.freeze({
     LobbyScene:['farm_background','coop','ui_wood','ui_wood_selected','ui_parchment','ui_page'],
-    ShopScene:CATALOG_ASSETS,WarehouseScene:CATALOG_ASSETS,VisitScene:ALL_ASSETS
+    ShopScene:CATALOG_ASSETS,WarehouseScene:[...CATALOG_ASSETS,'hen'],VisitScene:ALL_ASSETS
 });

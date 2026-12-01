@@ -6,6 +6,8 @@ exports.run=async({page,calls,db,errors,auth,service,setRoll,setFailBefore,setRe
  const waitDetail=()=>dialog.getByRole('button',{name:'精煉',exact:true}).waitFor();
  const open=async()=>{await page.locator('.farm-hud-bottom button[aria-label=倉庫]').click();await page.waitForFunction(()=>window.__farmGame.scene.isActive('WarehouseScene'));const p=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('WarehouseScene'),o=s.categoryTabs.tabs.get('weapons').background,w=o.getWorldTransformMatrix().transformPoint(0,0),q=s.cameras.main.matrix.transformPoint(w.x-s.cameras.main.scrollX,w.y-s.cameras.main.scrollY),r=s.game.canvas.getBoundingClientRect();return{x:r.x+q.x/s.scale.width*r.width,y:r.y+q.y/s.scale.height*r.height};});await page.mouse.click(p.x,p.y);};
  const warehouseStart=Date.now();await open();await dialog.locator('[data-weapon-instance-id]').nth(3).waitFor();require('node:fs').writeFileSync('/tmp/nexus-phase5/warehouse-load.json',JSON.stringify({environment:'local headless Chromium + real Phaser + MemoryDB/isolated SDK; no actual Firebase network or physical iPhone',sampleCount:1,firstWarehouseToFourCardsMs:Date.now()-warehouseStart,renderedCards:4,serverPageLimit:20,listRpcCount:count('listWeapons'),capabilitiesRpcCount:count('getRefinementCapabilities'),perCardDetailRpcCount:count('getWeaponDetails')},null,2));const cards=dialog.locator('.farm-weapon-card').filter({hasText:'大鐵槌 +0'});assert.equal(await cards.count(),3);const ids=await cards.evaluateAll(n=>n.map(n=>n.dataset.weaponInstanceId));assert.equal(new Set(ids).size,3);
+ // Measure tap targets after the existing modal entrance transform has finished.
+ await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
  // Inventory controls remain equal-size and identifiers stay out of player-facing text.
  for(const [width,height] of [[320,568],[390,844],[402,874],[768,1024]]){
   await page.setViewportSize({width,height});
@@ -17,9 +19,11 @@ exports.run=async({page,calls,db,errors,auth,service,setRoll,setFailBefore,setRe
  }
  await page.setViewportSize({width:390,height:844});
  if(process.env.WEAPON_CARD_UI_ONLY==='1'){
+  assert.equal(await dialog.locator('.farm-weapon-card img').count(),await dialog.locator('.farm-weapon-card').count(),'all weapon cards retain their artwork with small catalogue textures');
   await dialog.locator('.farm-weapon-card').first().getByRole('button',{name:'詳細資訊'}).click();
   await dialog.getByRole('button',{name:'返回武器清單'}).waitFor();
   await dialog.locator('.farm-refinement-details').waitFor();
+  assert.equal(await dialog.locator('.farm-refinement-heading img').count(),1,'details retain weapon artwork');
   assert.doesNotMatch(await dialog.innerText(),/伺服器戰鬥快照|暫停新精煉|系統綁定武器|新精煉與戰鬥能力尚未開放|沿用原有瞄準/);
   assert.equal(await dialog.getByRole('button',{name:'出售',exact:true}).count(),0);
   for(const [width,height] of [[320,568],[390,844],[402,874],[768,1024]]){

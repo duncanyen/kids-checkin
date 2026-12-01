@@ -22,6 +22,9 @@ exports.run=async({page,calls,db,errors})=>{
  const visibleTabs=()=>page.evaluate(()=>[...window.__farmGame.scene.getScene('ShopScene').categoryTabs.tabs].filter(([,tab])=>tab.background.visible&&tab.label.visible).map(([key])=>key));
  const buyTabs=['chickens','weapons','coops','dogs','scenes','other'],sellTabs=['chickens','eggs','weapons','other'];
  assert.deepEqual(await visibleTabs(),buyTabs);
+ assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('ShopScene').shopItems.buy.size),4,'only the first chicken category is built at entry');
+ const reused=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('ShopScene'),bg=s.shopItems.buy.get('hen').objects[0],n=s.children.list.length;for(let i=0;i<30;i++)s.onFarmDataChanged(null,s.farmData);return{sames:bg===s.shopItems.buy.get('hen').objects[0],before:n,after:s.children.list.length};});assert.equal(reused.sames,true);assert.equal(reused.after,reused.before);
+
  for(const category of ['coops','dogs','scenes']){
   await click('tab',category);await click('mode','sell');assert.deepEqual(await visibleTabs(),sellTabs);assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('ShopScene').shopCategory),'chickens');
   await click('mode','buy');assert.deepEqual(await visibleTabs(),buyTabs);

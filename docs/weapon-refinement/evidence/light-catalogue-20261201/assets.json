@@ -1,0 +1,40 @@
+{
+  "environment": "local source sizes; not production network timing",
+  "baselineCommit": "ccb5116bbae4594f1501081618a0e10509d7fd15",
+  "scenes": {
+    "ShopScene": {
+      "before": {
+        "files": 52,
+        "bytes": 21293206
+      },
+      "after": {
+        "files": 42,
+        "bytes": 1395982
+      },
+      "reductionPercent": 93.4
+    },
+    "WarehouseScene": {
+      "before": {
+        "files": 52,
+        "bytes": 21293206
+      },
+      "after": {
+        "files": 44,
+        "bytes": 3263327
+      },
+      "reductionPercent": 84.7
+    },
+    "VisitScene": {
+      "before": {
+        "files": 68,
+        "bytes": 30211680
+      },
+      "after": {
+        "files": 68,
+        "bytes": 30211680
+      },
+      "reductionPercent": 0
+    }
+  },
+  "originalsModified": false
+}

@@ -23,12 +23,18 @@ test('HTML, JavaScript, private/API requests and POST never enter the art cache'
  assert.equal(await w.get('assets/farm/coin.png',{method:'POST'}),null);assert.equal(w.requests.length,0);
  await w.get('assets/farm/unknown.png');assert.equal(w.puts.filter(key=>key.includes('unknown')).length,0);
 });
-test('catalogues retain item, hen and dog art without full combat atlases',async()=>{
- const {ALL_ASSETS,SCENE_ASSETS,CATALOG_ASSETS}=await import('../js/farm/asset-manifest.js');
- for(const key of ['wolf','tiger','dragon','gorilla','eagle','cobra','mole','giant','hornet','arrow'])assert.ok(!CATALOG_ASSETS.includes(key),key);
- for(const key of ['hen','silkie','bresse','onagadori','egg','coin','honey','katana','chest_inventory','guard_dog','guard_corgi','ancient_stone','sweet_potato','ironhammer'])assert.ok(CATALOG_ASSETS.includes(key),key);
- assert.equal(SCENE_ASSETS.ShopScene,CATALOG_ASSETS);assert.equal(SCENE_ASSETS.WarehouseScene,CATALOG_ASSETS);
- assert.equal(SCENE_ASSETS.VisitScene,ALL_ASSETS,'all encounter art is still prepared before starting a server-authorized visit');
+test('catalogue bundles use small icons, preserve combat assets and stay within byte budgets',async()=>{
+ const {ALL_ASSETS,SCENE_ASSETS,CATALOG_ASSETS,ASSET_MANIFEST:m}=await import('../js/farm/asset-manifest.js');
+ const {CATALOG_ICON_KEYS,catalogTexture}=await import('../js/farm/catalog-art.js');
+ const sources=JSON.parse(fs.readFileSync('scripts/catalog-icon-sources.json'));
+ assert.deepEqual([...CATALOG_ICON_KEYS].sort(),Object.keys(sources).sort());
+ for(const key of ['wolf','tiger','dragon','gorilla','eagle','cobra','mole','giant','hornet','arrow',...CATALOG_ICON_KEYS])assert.ok(!CATALOG_ASSETS.includes(key),key);
+ for(const key of CATALOG_ICON_KEYS){assert.deepEqual(m[key],sources[key],'thumbnail source must follow the original asset spec');assert.ok(CATALOG_ASSETS.includes('catalog_'+key));assert.equal(m['catalog_'+key].type,'image');assert.ok(fs.existsSync('assets/farm/'+m['catalog_'+key].image));}
+ assert.equal(SCENE_ASSETS.ShopScene,CATALOG_ASSETS);assert.deepEqual(SCENE_ASSETS.WarehouseScene,[...CATALOG_ASSETS,'hen']);
+ assert.equal(SCENE_ASSETS.VisitScene,ALL_ASSETS);assert.ok(!ALL_ASSETS.some(k=>k.startsWith('catalog_')),'combat visits do not also download all UI thumbnails');
+ const bytes=keys=>[...new Set(keys.flatMap(k=>[m[k].image,m[k].json].filter(Boolean)))].reduce((n,f)=>n+fs.statSync('assets/farm/'+f).size,0);
+ assert.ok(bytes(SCENE_ASSETS.ShopScene)<1.5*1024*1024);assert.ok(bytes(SCENE_ASSETS.WarehouseScene)<3.5*1024*1024);
+ assert.equal(catalogTexture({textures:{exists:k=>k==='catalog_ironhammer'}},'ironhammer'),'catalog_ironhammer');assert.equal(catalogTexture({textures:{exists:()=>false}},'ironhammer'),'ironhammer');
 });
 test('optional worker startup wait is bounded and failures fall back to normal loading',async()=>{
  const {artCacheStartup,prepareFarmArtCache}=await import('../js/farm/public-art-cache.js');

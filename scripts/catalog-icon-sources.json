@@ -1,0 +1,160 @@
+{
+  "hen": {
+    "type": "atlas",
+    "image": "hen-sheet.png",
+    "json": "hen-sheet.json"
+  },
+  "silkie": {
+    "type": "atlas",
+    "image": "silkie-sheet.png",
+    "json": "silkie-sheet.json"
+  },
+  "bresse": {
+    "type": "atlas",
+    "image": "bresse-sheet.png",
+    "json": "bresse-sheet.json"
+  },
+  "onagadori": {
+    "type": "atlas",
+    "image": "onagadori-sheet.png",
+    "json": "onagadori-sheet.json"
+  },
+  "guard_dog": {
+    "type": "atlas",
+    "image": "guard-dog-sheet.png",
+    "json": "guard-dog-sheet.json"
+  },
+  "guard_beagle": {
+    "type": "atlas",
+    "image": "guard-beagle-sheet.png",
+    "json": "guard-beagle-sheet.json"
+  },
+  "guard_collie": {
+    "type": "atlas",
+    "image": "guard-collie-sheet.png",
+    "json": "guard-collie-sheet.json"
+  },
+  "guard_corgi": {
+    "type": "atlas",
+    "image": "guard-corgi-sheet.png",
+    "json": "guard-corgi-sheet.json"
+  },
+  "club": {
+    "type": "image",
+    "image": "club.png"
+  },
+  "shortbow": {
+    "type": "image",
+    "image": "shortbow.png"
+  },
+  "huntingbow": {
+    "type": "image",
+    "image": "huntingbow.png"
+  },
+  "paladinbow": {
+    "type": "image",
+    "image": "paladinbow.png"
+  },
+  "mace": {
+    "type": "image",
+    "image": "mace.png"
+  },
+  "battleaxe": {
+    "type": "image",
+    "image": "battleaxe.png"
+  },
+  "katana": {
+    "type": "image",
+    "image": "katana.png"
+  },
+  "ironhammer": {
+    "type": "image",
+    "image": "mole-sheet.png",
+    "crop": [
+      314,
+      940,
+      313,
+      314
+    ]
+  },
+  "ancient_stone": {
+    "type": "image",
+    "image": "giant-sheet.png",
+    "crop": [
+      1552,
+      665,
+      222,
+      222
+    ]
+  },
+  "sweet_potato": {
+    "type": "image",
+    "image": "mole-sheet.png",
+    "crop": [
+      0,
+      940,
+      314,
+      314
+    ]
+  },
+  "honey": {
+    "type": "image",
+    "image": "honey.png"
+  },
+  "gorilla_fang": {
+    "type": "image",
+    "image": "gorilla-fang.png"
+  },
+  "cobra_fang": {
+    "type": "image",
+    "image": "cobra-fang.png"
+  },
+  "eagle-feather": {
+    "type": "image",
+    "image": "eagle-feather.png"
+  },
+  "fang": {
+    "type": "image",
+    "image": "wolf-fang.png"
+  },
+  "tiger_pelt": {
+    "type": "image",
+    "image": "tiger-pelt.png"
+  },
+  "egg": {
+    "type": "image",
+    "image": "egg.png"
+  },
+  "silkie_egg": {
+    "type": "image",
+    "image": "silkie-egg.png"
+  },
+  "bresse_egg": {
+    "type": "image",
+    "image": "bresse-egg.png"
+  },
+  "worm": {
+    "type": "image",
+    "image": "worm.png"
+  },
+  "earthworm": {
+    "type": "image",
+    "image": "earthworm.png"
+  },
+  "coin": {
+    "type": "image",
+    "image": "coin.png"
+  },
+  "coop": {
+    "type": "image",
+    "image": "coop.webp"
+  },
+  "dragon_scale": {
+    "type": "image",
+    "image": "dragon-scale.webp"
+  },
+  "chest_inventory": {
+    "type": "image",
+    "image": "chest/v1/chest_inventory_icon.png"
+  }
+}
