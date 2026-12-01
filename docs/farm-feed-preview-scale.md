@@ -14,3 +14,9 @@
 - 截圖：/tmp/gugu-feed-preview-worms-hen.png、/tmp/gugu-feed-preview-worms-onagadori.png，其他品種與蚯蚓亦各有截圖。皆為隔離假資料，不是正式餵食交易。
 
 本輪提交原發布分支，沒有推main／部署、修改正式玩家資料、功能准入或精煉設定；正式前端更新仍須另行核准。
+
+## 已核准的正式前端發布
+
+使用者後續明確要求發布正式網站。已以main `76e174a4418907bc9c55d5ae2ac416d043ee3616`為父建立兩檔獨立提交`8acb41977ce4835a63ca13e4ce4b69e5f09ebf87`，推main成功並讀回相同SHA；兩檔blob與測試過的`864c88806f188cf9d8279a598a0fd3e1fa52d085`一致。其餘main檔案保持，沒有整支合併發布分支或更新Functions。
+
+公開兩檔GET在CONNECT階段被本環境網路代理403拒絕，未取得網站回應；不可宣稱Pages公開新版已核對或正式玩家已驗收。推送已完成，不自動重送或回復。新版本標記為20261201-feed-preview-scale-v1。
