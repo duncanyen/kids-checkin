@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新商店雞／蛋正式發布核准（2026-12-01 台灣）：使用者明確要求發布正式網站，允許ShopScene.js、item-categories.js及client-release.js三檔以現行main為父的獨立發布及核對。不部署Functions／Rules／Hosting、不修改玩家資料或准入。見docs/farm-shop-chicken-egg-tabs.md發布紀錄。
+
 最新商店賣出分類修正（2026-12-01 台灣）：使用者要求將雞隻與蛋分成「雞／蛋」兩類避免誤賣。允許商店專用前端分類、版本標記、隔離交易／手機驗證及原發布分支提交推送；不改倉庫分類、價格、正式資料／准入，不部署後端或自行推main。見docs/farm-shop-chicken-egg-tabs.md。
 
 最新弓箭前端發布核准（2026-12-01 台灣）：使用者明確核准發布main／GitHub Pages，僅以現行main為父發布已驗證archery.js及client-release.js兩檔並核對遠端；不部署後端、不修改其他前端／正式資料／開關。發布結果與公開網路核對限制見docs/farm-bow-draw-cooldown-20261201.md。

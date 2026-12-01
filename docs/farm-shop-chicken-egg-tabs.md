@@ -13,3 +13,9 @@
 - 已檢視`/tmp/gugu-shop-stock-eggs.png`截圖，確認四個分類按鈕及蛋庫存顯示；測試圖片為本機假資料，不是正式交易。
 
 本輪只修改前端並提交原發布分支，尚未發布main／GitHub Pages；沒有部署Functions或修改正式資料、精煉准入、價格或Rules。正式發布範圍為ShopScene.js、item-categories.js、client-release.js三個玩家檔案，保留先前弓箭及武士刀修正。
+
+## 正式發布紀錄
+
+使用者已明確核准發布正式網站。以遠端main `84a7093f4e023f229e0970e8963443da4f143e40`為父，建立三檔獨立提交`76e174a4418907bc9c55d5ae2ac416d043ee3616`；推main成功並讀回相同SHA。三檔blob與測試過的`466e301a1ae3a724b611d4f721bbf8b1f1838043`完全一致，archery.js及combat-rules.js均保留當時main原內容，沒有整支合併發布分支。
+
+三個Pages公開檔案GET皆於CONNECT階段被環境網路代理403拒絕，未取得網站HTTP回應，不能宣稱公開新版artifact已驗證。推送main已完成，Pages公開結果與更新後玩家畫面仍待確認；未重送部署、修改Functions或操作正式玩家資料。
