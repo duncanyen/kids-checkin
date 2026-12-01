@@ -53,3 +53,11 @@ GUARD_RENTAL_TESTS=1 node tests/farm-private-backend-browser.cjs
 僅提交原發布分支，不推main、不部署Functions／Rules／Hosting，不改正式資料或功能開關。本輪正式前端候選為assets.js、catalogue-lifecycle.js、ShopScene.js、WarehouseScene.js、guard-dog-ui.js及client-release.js六檔，須另經使用者核准發布。
 
 緊急回復可回退這六個前端檔案並走原安全更新；留存不寫入伺服器或localStorage，不需移轉或回復玩家資產。未完成交易的日誌與原ID須保留，不能以清快取解決未知交易結果。
+
+## 已核准正式前端發布
+
+使用者後續明確要求發布正式網站。以當時main `515a92fdc18b9ad4bdaad57e872e81e4af62a2af`為父，建立六檔獨立提交`f04de02a02b46e13c94dfa5500ebe94efe8ffa00`；推main成功並git ls-remote讀回同SHA。六檔為ShopScene.js、WarehouseScene.js、assets.js、catalogue-lifecycle.js、client-release.js及guard-dog-ui.js，blob均與已驗證`6fa4bbd8ef3b22f27913c6aec2be17ef05da301a`一致；既存檔main基底亦與測試來源父提交一致。其他前端、素材與後端保持原樣，未整支合併發布分支。
+
+首次GET公開ShopScene.js在CONNECT階段被目前環境代理403阻擋，未取得網站回應；其餘同站檔案標NOT_REQUESTED_NETWORK_BLOCK，沒有重複請求或宣稱公開新版已核對。main推送已完成，Pages公開artifact與玩家實際更新後驗收仍待確認。沒有部署Functions、Rules或Hosting，沒有修改正式資料／准入、沒有自動重送或回復。
+
+更新後標記應為20261201-retained-catalogues-v1。人工驗收：商店／倉庫各進入一次後，使用返回按鈕回自家再進入數次，原分類保留；庫存／金幣／裝備更新，確認視窗不殘留，餵食與租用正常。第一次更新仍需重新載入程式；本次重用只適用同一次遊戲開啟期間。
