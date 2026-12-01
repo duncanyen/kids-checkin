@@ -43,3 +43,5 @@ MASTIFF_ONLY=1的實際Phaser瀏覽器流程通過：真實服務+隔離MemoryDB
 22項犬種/租期/攔截與柯基/獒犬行為回歸通過；實際Phaser+隔離服務瀏覽器驗證尺寸128、步行至少3個實際幀變化、雞舍前固定y、手機/桌面、回家及坐姿/睡眠/換場景。回家測試用Tween.complete模擬抵達，再核對home錨點與完整休息，沒有耗時等待整段道路。新截圖位於docs/images/farm-mastiff-coop-route，舊版證據保留。
 
 發布範圍：js/farm/guard-dog-art.js、mastiff-routine.js、client-release.js；以已發布0951080為父建立獨立提交，不整支合併。正式部署的共用犬種價格/攔截模型、租約、資產與准入均不變。
+
+本次正式Git發布提交e72f9a0ceadd34c8ec1c38897747b7465059c7b6，以0951080為父，僅上述3檔；已推main並由ls-remote核對。發布分支實作9f2f4f9。工作區對3檔Pages GET皆遭CONNECT 403，未能確認公開檔案或Pages完成，不因讀回受限重送發布。此前0951080的Cloud Shell後檢仍保留作舊版本證據；舊發布工具的main精確比對現在會因新前端版本不同而停止，不應拿舊--execute-approved重部署來追平前端。未部署後端／操作玩家資產。
