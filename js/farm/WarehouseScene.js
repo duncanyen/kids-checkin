@@ -378,7 +378,10 @@ export default class WarehouseScene extends Phaser.Scene {
                 transaction.update(myFarmRef, feedPoultry(farm, key, breed, now));
             }));
             if (!active()) return;
-            this.hen.setTexture(BREEDS[breed].texture, 0).setScale(96 / this.hen.width).play(`${breed}_idle`);
+            // Match the farm's breed proportions: the long-tailed chicken has a
+            // larger source frame, so equal frame widths make its body too small.
+            const previewWidth = 96 * (BREEDS[breed].displayWidth || 64) / 64;
+            this.hen.setTexture(BREEDS[breed].texture, 0).setScale(previewWidth / this.hen.width).play(`${breed}_idle`);
             this.showHeartEffect(key === 'earthworms');
             this.showMsg(`${BREEDS[breed].name}很開心！加速 ${key === 'worms' ? 30 : 60} 分鐘`, '#4CAF50');
         } catch (e) { if (active()) this.showMsg(e.message || '餵食失敗，請稍後重試', '#F44336'); }
