@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新第二批入口審查（2026-12-02 台灣）：使用者已回傳第二批8檔同generation異機核對成功，要求批次／快照／來源／操作者與首批收據綁定及唯讀審查。允許第二批專用review-only入口、本機固定來源準備、Cloud Shell metadata與首批/第二批既有範圍唯讀核對、隔離測試及原分支提交推送。不移轉、不新增寫入permit／approval、不上傳、不改IAM／部署／准入；快照過期只列阻擋，先審其他項目。真實Cloud結果待回傳。見second-batch-entry-review.md。
+
 最新第二批前檢授權（2026-12-02 台灣）：使用者回報首批5農場人工驗收pass，要求第二批5農場最新前檢、完整快照與獨立移轉審核。允許沿原26農場plan固定batchNumber 2，唯讀查首批完成收據、第二批未嘗試及5農場完整farm本機快照、離線打包與上傳提案、隔離驗證及原分支提交推送；不移轉、不上傳、不部署／改准入。正式第二批入口及新快照異機保存、寫入核准另審，第一批permit不可套用第二批。見second-batch-preflight-review.md。
 
 最新報價文字正式發布（2026-12-01 台灣）：使用者核准發布正式網站。以main 80c0469為父，僅發布weapon-refinement-ui.js與client-release.js兩檔，提交c0ac20e0f8216ac149e2f0f791fba04ab433f996已推main並由ls-remote核對。8項client測試通過；公開Pages GET因CONNECT 403無法確認，建置及瀏覽器更新待驗。不變更後端／資料／准入，不自動重送。
