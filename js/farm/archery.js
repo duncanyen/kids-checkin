@@ -23,7 +23,9 @@ export class ArcheryControls {
         s.events.on('farm-viewport-resize',this.layout);this.layout();
         this.button.on('pointerdown',()=>{this.selected=!this.selected;this.cancel();if(this.encounter.battle)recordBattleModeSwitch(this.encounter.battle.id,this.selected?'ranged':'melee',this.encounter.battle);this.refresh();});
         this.bow.on('pointerdown',pointer=>{
-            if(!this.selected||!this.getBow()||this.encounter.result||s.time.now<this.nextShot||!this.ready())return;
+            // Cooldown limits arrow release, not the start of the next draw. Ignoring
+            // pointerdown here loses the whole held gesture even after cooldown ends.
+            if(!this.selected||!this.getBow()||this.encounter.result||!this.ready())return;
             this.drag={id:pointer.id,origin:{x:this.bow.x,y:this.bow.y}};this.aim(pointer);
         });
         this.move=pointer=>{if(this.drag?.id===pointer.id)this.aim(pointer);};
@@ -47,7 +49,7 @@ export class ArcheryControls {
     cancel(){this.drag=null;this.velocity=null;this.path.clear();this.bow.setRotation(-Math.PI/2);}
     release(pointer){
         this.aim(pointer);const origin=this.drag.origin,velocity=this.velocity,bow=this.getBow();this.cancel();
-        if(!velocity||!bow||!this.ready()||this.encounter.result)return;
+        if(!velocity||!bow||!this.ready()||this.encounter.result||this.scene.time.now<this.nextShot)return;
         if(this.encounter.battle?.inputProtocol===1){if(verifiedInputFor(this.encounter.battle).shoot({...ARENA.bow},this.verifiedPull))this.nextShot=this.scene.time.now+250;return;}
         this.nextShot=this.scene.time.now+250;
         const image=this.scene.add.image(origin.x,origin.y,'arrow').setDisplaySize(44,10).setDepth(36);
