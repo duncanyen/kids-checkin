@@ -42,7 +42,7 @@ export function mountWeaponDetails({scene,dialog,item,rows,footer,message,onBack
    note(`成功率 ${pct(quote.effectiveSuccessRateBp)}`);note(`金幣：需 ${num(quote.cost.coins)}／持有 ${num(quote.coins)}`);
    const stones=el('p',undefined,'farm-refinement-material');const img=el('img');img.src='assets/farm/'+REFINEMENT_STONE.image;img.alt='精煉石';stones.append(img,document.createTextNode(`精煉石：需 ${num(quote.cost.stones)}／持有 ${num(quote.stones)}`));rows.append(stones);
    if(quote.pity.enabled)note(`保底：已失敗 ${num(quote.pity.failures)} 次，第 ${num(quote.pity.guaranteeAttempt)} 次必定成功。`);
-   note('失敗不降級、不毀損；本次金幣與精煉石仍會消耗。');note(`報價版本：${quote.configVersion}`);if(!quote.eligibility.eligible)note('資源不足，無法開始精煉。');footer.append(b('開始精煉',()=>void execute(false),busy||!quote.eligibility.eligible));
+   note('失敗不降級、不毀損；本次金幣與精煉石仍會消耗。');if(!quote.eligibility.eligible)note('資源不足，無法開始精煉。');footer.append(b('開始精煉',()=>void execute(false),busy||!quote.eligibility.eligible));
   }
  }
  async function load(){const token=++generation;try{const data=await refinementClient.details(item.instanceId);if(!current()||token!==generation)return;detail=data;render();}catch(error){if(current()){if(pendingRefinement()){render();return;}message.textContent=error.message||'讀取失敗';footer.replaceChildren(b('返回武器清單',back),b('重新讀取',()=>void load()));}}}
