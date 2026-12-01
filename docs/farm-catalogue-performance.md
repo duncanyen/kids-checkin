@@ -48,3 +48,11 @@ node scripts/build-farm-art-cache.cjs
 素材來源記錄在scripts/catalog-icon-sources.json，測試比對其鍵與catalog-art.js，避免漏圖。新增檔案為assets/farm/catalog/v1/*.webp。
 
 尚未推main／GitHub Pages，未部署Functions／Rules／Hosting，沒有正式玩家資料或功能開關修改。只提交既有發布分支供審查；正式前端發布須包含所有新增小圖、cache-manifest、art-cache-revision、新catalog-art模組與本輪改動的前端模組，不可只發布ShopScene或版本標記。相容回復只回退這批前端與版本標記，新增靜態小圖可保留，不回復任何玩家資產。
+
+## 已核准的正式前端發布
+
+使用者後續明確核准「發布正式網站」。以當時main `8acb41977ce4835a63ca13e4ce4b69e5f09ebf87`為父，建立44檔獨立提交`515a92fdc18b9ad4bdaad57e872e81e4af62a2af`，推main成功並git ls-remote讀回同SHA。44檔為33張縮圖、公開cache manifest及10個玩家JS檔，沒有整支合併發布分支。發布前每個既存目標main blob均與已測試來源7176d3a的父提交相同；新檔原本均不存在；發布後44個blob與已測試來源完全一致。其他main檔案維持原樣。
+
+首次公開GET cache-manifest在CONNECT階段被目前環境網路代理403拒絕，未取得網站HTTP回應，因此其餘同站檔案標NOT_REQUESTED_NETWORK_BLOCK，沒有重複請求或宣稱44檔公開核對完成。推送已完成，Pages公開檔案及玩家實機更新後驗收仍待確認。私人作業報告保存於本機/tmp/nexus-light-catalogue-publication-current所指目錄，不含正式登入或玩家資料。
+
+沒有部署Functions／Rules／Hosting，沒有改正式玩家資料、交易規則、價格或准入；沒有自動重送發布或回復。更新後版本標記應為20261201-light-catalogue-v1。驗收商店／倉庫圖片及庫存、雞蛋分類、武器清單、四種雞餵食與護衛犬租用；首次可能下載新縮圖，後續切換應重用。
