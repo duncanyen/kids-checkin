@@ -48,8 +48,9 @@ function modal(scene, title) {
 }
 
 export async function openGuardDogRental(scene, breedId) {
-    try{await scene.loadGuardDogCatalogue?.(true);}catch{if(scene.sys.isActive())scene.showMsg('無法確認最新租用價格，請稍後重試','#F44336');return;}
-    if(!scene.sys.isActive())return;
+    const visit=scene.catalogueVisitToken;
+    try{await scene.loadGuardDogCatalogue?.(true);}catch{if(scene.sys.isActive()&&visit===scene.catalogueVisitToken)scene.showMsg('無法確認最新租用價格，請稍後重試','#F44336');return;}
+    if(!scene.sys.isActive()||visit!==scene.catalogueVisitToken)return;
     const catalog=scene.guardDogCatalogue||GUARD_DOG_BREEDS,breed=catalog[breedId];
     if(!breed){scene.showMsg('護衛犬商品尚未同步至伺服器，請稍後再試','#F44336');return;}
     const dialog=modal(scene,`租用${breed.name}`);

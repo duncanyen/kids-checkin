@@ -1,3 +1,4 @@
+import { canLeaveCatalogue, enterFarmScene } from './catalogue-lifecycle.js';
 import { registerPoultryAnimations } from './poultry-art.js';
 import { registerPredatorAnimations } from './predators.js';
 import { registerDragonAnimations } from './dragon.js';
@@ -116,8 +117,8 @@ export function finishSceneAssets(scene) {
 /** Keep the current screen visible while genuinely missing art is prepared. */
 export async function navigateFarmScene(scene,target){
     const keys=bundles[target]||CORE_ASSETS;
-    if(!scene.sys.isActive()||scene.farmNavigationToken)return false;
-    if(keys.every(key=>scene.textures.exists(key))){scene.scene.start(target);return true;}
+    if(!scene.sys.isActive()||scene.farmNavigationToken||!canLeaveCatalogue(scene))return false;
+    if(keys.every(key=>scene.textures.exists(key))){return enterFarmScene(scene,target);}
     const token=scene.farmNavigationToken=Symbol('navigation'),input=scene.input,before=input.enabled;
     input.enabled=false;let shown=false,handoff=false;
     const active=()=>scene.sys.isActive()&&scene.farmNavigationToken===token;
@@ -127,7 +128,7 @@ export async function navigateFarmScene(scene,target){
     try{
         await ensureAssets(scene,keys,n=>{if(shown&&active())farmLoading.progress(n*95,'載入功能素材');});
         if(!active())return false;
-        handoff=true;input.enabled=before;scene.scene.start(target);return true;
+        input.enabled=before;handoff=enterFarmScene(scene,target);if(shown&&handoff&&scene.game.scene.getScene(target).catalogueRetained)farmLoading.complete(true);return handoff;
     }catch(error){
         const current=active();teardown();
         if(current)farmLoading.error('功能素材載入失敗，存檔未變更。請重試。',()=>{farmLoading.begin('重新載入功能素材');void navigateFarmScene(scene,target);});

@@ -1,0 +1,35 @@
+{
+  "environment": "local Chromium + real Phaser + actual service/MemoryDB; no production requests",
+  "sceneCreateCounts": {
+    "ShopScene": 1,
+    "WarehouseScene": 1
+  },
+  "nativeReturnLoops": 6,
+  "viewportWidths": [
+    320,
+    390,
+    430
+  ],
+  "samePresentationObjects": true,
+  "warmArtRequests": 0,
+  "registryListenerCounts": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "resizeListenerCounts": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+  ],
+  "lateOldPopupPrevented": true,
+  "pricesRefreshed": true,
+  "pendingBuyFeedEquipDiscardNavigationBlocked": true,
+  "serverHomeEntryChecksPreserved": true
+}

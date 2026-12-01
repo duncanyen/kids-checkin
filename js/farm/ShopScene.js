@@ -1,3 +1,4 @@
+import { retainCatalogue } from './catalogue-lifecycle.js';
 import { catalogTexture } from './catalog-art.js';
 import { usesWeaponInstances } from './weapon-instance-client.js';
 import { openWeaponInstances } from './weapon-instance-ui.js';
@@ -6,7 +7,7 @@ import { openScenePurchase } from './farm-scene-ui.js';
 import {FARM_BACKEND_ENABLED,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,farmNow} from './backend-client.js';
 import { MOLE_CONFIG } from './mole-rules.js';
 import { COBRA_FANG_PRICE } from './cobra-rules.js';
-import { preloadSceneAssets, finishSceneAssets } from './assets.js';
+import { preloadSceneAssets, finishSceneAssets, navigateFarmScene } from './assets.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { configureFarmViewport } from './viewport.js';
 import { shopItemCategory, shopCategories, addCategoryTabs, SHOP_CATEGORIES } from './item-categories.js';
@@ -36,7 +37,7 @@ export default class ShopScene extends Phaser.Scene {
 
         const btnBack = this.add.rectangle(55, 60, 70, 40, 0x757575, 0.9).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
         this.add.text(55, 60, '返回', { fontSize: '14px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
-        btnBack.on('pointerdown', () => this.scene.start('MyFarmScene'));
+        btnBack.on('pointerdown', () => { void navigateFarmScene(this,'MyFarmScene'); });
 
         this.assetText = this.add.text(195, 120, '讀取中...', { fontSize: '16px', color: '#FFD54F', align: 'left', backgroundColor: '#000', padding: { left: 34, right: 10, top: 6, bottom: 6 } }).setOrigin(0.5);
         this.assetCoin = this.add.image(this.assetText.getBounds().left + 17, this.assetText.getBounds().top + 16, 'coin').setDisplaySize(24, 24);
@@ -50,6 +51,10 @@ export default class ShopScene extends Phaser.Scene {
 
         this.msgText = this.add.text(195, 680, '', { fontSize: '16px', fontStyle: 'bold', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5);
         this.initGlobalData();
+        retainCatalogue(this,{
+            suspend:()=>{this.registry.events.off('changedata-myFarmData',this.onFarmDataChanged,this);this.guardCatalogueLoading=null;},
+            refresh:()=>{this.initGlobalData();if(this.shopCategory==='dogs')this.loadGuardDogCatalogue(true).catch(()=>this.showMsg('護衛犬設定讀取失敗，請稍後重試','#F44336'));}
+        });
 
         onSceneExit(this, () => {
             this.registry.events.off('changedata-myFarmData', this.onFarmDataChanged, this);
@@ -162,8 +167,10 @@ export default class ShopScene extends Phaser.Scene {
     async loadGuardDogCatalogue(force=false){
         if(this.guardCatalogueLoading)return this.guardCatalogueLoading;
         if(!force&&this.guardDogCatalogue&&Date.now()-this.guardCatalogueFetchedAt<30000)return this.guardDogCatalogue;
-        this.guardCatalogueLoading=loadGuardDogCatalogue().then(result=>{
+        const visit=this.catalogueVisitToken;
+        let work;work=loadGuardDogCatalogue().then(result=>{
             if(!result?.breeds)throw Error('無法確認護衛犬設定');
+            if(visit!==this.catalogueVisitToken)return result;
             this.guardDogCatalogue=result.breeds;this.guardCatalogueFetchedAt=Date.now();
             if(this.sys.isActive()&&this.buyContainer?.scene){
                 for(const entry of this.catalog.buy.filter(entry=>entry[0].startsWith('guard:'))){
@@ -175,8 +182,8 @@ export default class ShopScene extends Phaser.Scene {
                 }
             }
             return result.breeds;
-        }).finally(()=>{this.guardCatalogueLoading=null;});
-        return this.guardCatalogueLoading;
+        }).catch(error=>{if(visit!==this.catalogueVisitToken)return null;throw error;}).finally(()=>{if(this.guardCatalogueLoading===work)this.guardCatalogueLoading=null;});
+        this.guardCatalogueLoading=work;return work;
     }
 
     // Derive the list from the existing farm snapshot; no extra subscriptions or reads.
@@ -407,6 +414,7 @@ export default class ShopScene extends Phaser.Scene {
     }
 
     initGlobalData() {
+        this.registry.events.off('changedata-myFarmData',this.onFarmDataChanged,this);
         const currentData = this.registry.get('myFarmData');
         if (currentData) this.onFarmDataChanged(null, currentData);
         this.registry.events.on('changedata-myFarmData', this.onFarmDataChanged, this);
