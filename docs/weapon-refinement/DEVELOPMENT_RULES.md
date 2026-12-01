@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新倉庫餵食預覽修正（2026-12-01 台灣）：使用者要求日本長尾雞餵食畫面與其他雞大小一致。允許純前端品種預覽縮放、版本標記、隔離真實場景／餵食測試與原發布分支提交推送；不改商品／餵食規則／素材／正式資料或准入，不推main、不部署Functions。見docs/farm-feed-preview-scale.md。
+
 最新商店雞／蛋正式發布核准（2026-12-01 台灣）：使用者明確要求發布正式網站，允許ShopScene.js、item-categories.js及client-release.js三檔以現行main為父的獨立發布及核對。不部署Functions／Rules／Hosting、不修改玩家資料或准入。見docs/farm-shop-chicken-egg-tabs.md發布紀錄。
 
 最新商店賣出分類修正（2026-12-01 台灣）：使用者要求將雞隻與蛋分成「雞／蛋」兩類避免誤賣。允許商店專用前端分類、版本標記、隔離交易／手機驗證及原發布分支提交推送；不改倉庫分類、價格、正式資料／准入，不部署後端或自行推main。見docs/farm-shop-chicken-egg-tabs.md。

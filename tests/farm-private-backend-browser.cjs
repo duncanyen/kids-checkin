@@ -12,6 +12,7 @@ const weaponInstanceTests=releasePlayerTests||process.env.WEAPON_INSTANCE_TESTS=
 const weaponAdmissionClosed=process.env.WEAPON_INSTANCE_ADMISSION_CLOSED==='1';
 const chestBatchTests=process.env.CHEST_BATCH_TESTS==='1';
 const shopStockTests=process.env.SHOP_STOCK_TESTS==='1';
+const feedPreviewTests=process.env.FEED_PREVIEW_TESTS==='1';
 const visitHudTests=process.env.VISIT_HUD_TESTS==='1';
 const navigationTests=process.env.NAVIGATION_LOAD_TESTS==='1',navigationBefore=process.env.NAVIGATION_LOAD_BEFORE==='1';
 const guardRentalTests=process.env.GUARD_RENTAL_TESTS==='1';
@@ -78,7 +79,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  db.data.set('groups/A',{name:'隔離測試村落',members:['alice','bob'],farmVillageVisibility:'public'});
  db.data.set('ops_identity_state/global',{ready:true,farmReady:true});
  for(const id of ['alice','bob']){db.data.set('users/'+id,{accountId:id,name:id,role:'member'});db.data.set('groups/A/users/'+id,{farm:structuredClone(farm)});db.data.set('ops_identity_credentials/'+id,{authUid:I.profileUid(id),accountId:id,sessionVersion:1,disabled:false});}
- if(stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
+ if(stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||feedPreviewTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
  if(criticalFeedbackTests||criticalZeroTests){const C=await import('../js/farm/combat-rules.js');db.data.set('ops_game_config/combat',{revision:1,monsters:{gorilla:{hp:5000}},weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack:id==='ironhammer'?194:attack,criticalRate:criticalFeedbackTests?100:0,chainCriticalRate:criticalFeedbackTests?5:0}]))});}
  if(hornetTests){const E=require('../game-admin/functions/encounters.cjs'),m=structuredClone(E.DEFAULTS);for(const v of Object.values(m))v.enabled=false;m.hornet.enabled=true;m.hornet.home.rate=m.hornet.visit.rate=100;db.data.set('ops_game_config/encounters',{monsters:m,revision:1});}
  const pendingKey='ops_farm_active/'+I.hash('alice:A');
@@ -171,6 +172,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(refinementUiTests){releaseSettlement();await require('./helpers/refinement-ui-browser.cjs').run({page,calls,db,errors,auth,service,setRoll:value=>{refinementRoll=value;},setFailBefore:value=>{refinementFailBefore=value;},setReplyDelay:value=>{weaponReplyDelay=value;}});return;}
   if(weaponInstanceTests){releaseSettlement();await require('./helpers/weapon-instances-browser.cjs').run({page,calls,db,errors,setReplyDelay:ms=>{weaponReplyDelay=ms;}});return;}
   if(chestBatchTests){releaseSettlement();await require('./helpers/chest-batch-browser.cjs').run({page,calls,db,errors,auth,service,setDelay:value=>{chestReplyDelay=value;}});return;}
+  if(feedPreviewTests){releaseSettlement();await require('./helpers/feed-preview-browser.cjs').run({page,calls,db,errors});return;}
   if(shopStockTests){releaseSettlement();await require('./helpers/shop-stock-browser.cjs').run({page,calls,db,errors});return;}
   if(combatFeedbackTests){if(!countdownTests)releaseSettlement();await require('./helpers/combat-feedback-browser.cjs').run({page,calls,db,errors,countdownTests,releaseSettlement,criticalMode:criticalFeedbackTests,zeroMode:criticalZeroTests,advance:async ms=>{backendNow+=ms;await page.evaluate(async()=>{const api=await import('/js/farm/backend-client.js');await api.farmCommand('ensureWelcome');});}});return;}
   if(visitHudTests){releaseSettlement();await require('./helpers/visit-hud-browser.cjs').run({page,calls,db,errors});return;}
