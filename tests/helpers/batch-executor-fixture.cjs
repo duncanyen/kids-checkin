@@ -1,0 +1,10 @@
+const crypto=require('node:crypto');
+const W=require('../../game-admin/functions/weapon-repository.cjs'),D=require('../../game-admin/functions/domain.cjs'),M=require('../../game-admin/functions/migrations/weapon-instances.cjs');
+async function fixture(db,{count=5,now=Date.now()}={}){
+ const tag=crypto.randomBytes(5).toString('hex'),original={uid:'original-'+tag,accountId:'original',groupId:'original-'+tag},flags={instances:true,refinement:true,combat:true,reset:false,stoneSources:true},config={schemaVersion:1,flags,allowlist:[original]},release={...config,revision:4,version:'fixture-release',contentHash:D.fingerprint(config)};
+ await db.doc('ops_refinement_release/current').set(release);const rows=[];
+ for(let i=0;i<count;i++){const actor={uid:'profile-'+tag+'-'+i,groupId:'group-'+tag+'-'+i,accountId:'player-'+tag+'-'+i},farm={battleaxe:1,huntingbow:1,equippedWeapon:'battleaxe',equippedBow:'huntingbow',coins:2000+i,refinementStones:5,eggs:3,progress:{preserve:true}};
+ await db.doc('users/'+actor.uid).set({accountId:actor.accountId});await db.doc('groups/'+actor.groupId).set({members:[actor.accountId]});await db.doc(W.farmPath(actor)).set({farm,outsideFarm:'keep'});const inspection=M.inspect(farm),body={actor,scopeHash:W.scope(actor),farmPath:W.farmPath(actor),sourceFingerprint:inspection.fingerprint,expectedCounts:inspection.counts,equippedWeapon:inspection.equippedWeapon,equippedBow:inspection.equippedBow,generation:'migrate-'+D.hash(tag+':'+i)};rows.push({...body,farmPlanHash:D.fingerprint(body)});}
+ const plan={kind:'emulator-fixture-only',farms:rows,requiredRelease:{version:release.version,revision:release.revision,flags,allowlistCount:1},originalFarmExcluded:W.scope(original),expiresAt:now+3600000};const planHash=D.fingerprint(plan),body={designPlanHash:planHash,batchNumber:1,farms:rows.map(r=>({scopeHash:r.scopeHash,farmPlanHash:r.farmPlanHash,generation:r.generation})),authorized:false};return{db,batchNumber:1,design:{plan,planHash,batches:[{...body,batchPlanHash:D.fingerprint(body)}]},rows,project:'demo-nexus-private-farm',env:{FIRESTORE_EMULATOR_HOST:'127.0.0.1:8095'}};
+}
+module.exports={fixture,W,D};
