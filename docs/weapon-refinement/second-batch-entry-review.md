@@ -1,5 +1,7 @@
 # 第二批專用正式唯讀入口與證據綁定
 
+本文件記錄ef47711階段的review-only來源。後續使用者核准準備寫入程式，最新入口與重審規範見[second-batch-write-entry.md](second-batch-write-entry.md)；舊review不作新寫入批准。
+
 2026-12-02（台灣）。依使用者要求，完成第二批入口的本機證據綁定及隔離驗證，準備Cloud Shell真實唯讀審查。本輪沒有正式資料讀寫、雲端上傳、部署、IAM修改或功能啟用。真實權限／runtime及私人證據端到端結果仍待使用者Cloud Shell輸出，不能宣稱已通過正式審查。
 
 ## 固定範圍與既有證據
