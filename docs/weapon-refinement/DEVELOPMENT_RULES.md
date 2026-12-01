@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新英國獒犬正式發布授權（2026-12-02 台灣）：使用者核准新犬50%攔截／3h禁偷／80日租300週租／60秒慢步環繞雞舍菜園／回家休息20秒，要求正式上線。允許新美術打包、共用犬種模型與巡邏/休息呈現、商店倉庫/catalog/cache、隔離測試與限定來源發布工具。後端限兩區GuardDog/FarmTransaction/Admin六支既有函式只改game/guard-dog-core.js、保存設定/IAM/來源並後檢後再推前端main；不整支合併、不改其他函式/Rules/Hosting/玩家資料/移轉/准入。工作區無正式憑證，正式操作由Cloud Shell核對，沒有完成前不宣稱已上線。見docs/farm-english-mastiff.md。
+
 最新第二批寫入入口準備（2026-12-02 台灣）：使用者回傳舊第二批readonly審查通過，要求完成正式寫入入口、隔離測試、來源與entryBindingHash重綁定，之後再單獨核准5農場。允許第二批專用permit/核心/入口、獨立首次與resume核准/重送防護、過期只讀對帳、固定來源下載與Cloud Shell review指令、隔離測試及原分支提交推送。不執行正式移轉/續跑/回復、不填真實批准值、不上傳/部署/改IAM或准入；原快照過期先審其他阻擋，再更新保護。見second-batch-write-entry.md。
 
 最新第二批入口審查（2026-12-02 台灣）：使用者已回傳第二批8檔同generation異機核對成功，要求批次／快照／來源／操作者與首批收據綁定及唯讀審查。允許第二批專用review-only入口、本機固定來源準備、Cloud Shell metadata與首批/第二批既有範圍唯讀核對、隔離測試及原分支提交推送。不移轉、不新增寫入permit／approval、不上傳、不改IAM／部署／准入；快照過期只列阻擋，先審其他項目。真實Cloud結果待回傳。見second-batch-entry-review.md。

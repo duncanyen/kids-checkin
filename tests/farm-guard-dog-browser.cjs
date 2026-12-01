@@ -38,18 +38,20 @@ export const addDoc=async(ref,data)=>{const id=crypto.randomUUID();await setDoc(
   for(const write of op.writes){const value=write.merge?clone(docs[write.path]||{}):{};for(const [key,data]of Object.entries(write.data)){let target=value;const bits=key.split('.');for(const bit of bits.slice(0,-1))target=target[bit]??={};target[bits.at(-1)]=clone(data);}docs[write.path]=value;}
  });
  const backendDB=new MemoryDB();let backendNow=epoch,rpcQueue=Promise.resolve();
- const backendService=createService({db:backendDB,auth:{getUser:async()=>({disabled:false})},now:()=>backendNow});
+ const backendService=createService({db:backendDB,auth:{getUser:async()=>({disabled:false})},now:()=>backendNow,privateIdentityEnabled:()=>!!process.env.MASTIFF_ONLY,farmBackendEnabled:()=>!!process.env.MASTIFF_ONLY,farmRandom:()=>.99});
  await page.exposeFunction('__guardDogAPI',op=>{
   const call=rpcQueue.then(async()=>{
    backendNow=op.now;backendDB.data=new Map(Object.entries(docs).map(([path,data])=>[path,clone(data)]));
    for(const id of ['owner','thief','friend','neighbor'])backendDB.data.set('users/'+id,{accountId:id,role:'member'});
-   try{return await backendService.guardDog({auth:{uid:op.accountId,token:{photoAccountId:op.accountId,photoGroupId:op.groupId}},data:{action:op.action,...op.payload,groupId:op.groupId,requestId:op.requestId}});}
+   if(process.env.MASTIFF_ONLY){backendDB.data.set('ops_identity_state/global',{ready:true,farmReady:true});for(const id of ['owner','thief','friend','neighbor'])backendDB.data.set('ops_identity_credentials/'+id,{authUid:require('../game-admin/functions/identity-domain.cjs').profileUid(id),accountId:id,sessionVersion:1,disabled:false});}
+   const auth=process.env.MASTIFF_ONLY?{uid:require('../game-admin/functions/identity-domain.cjs').profileUid(op.accountId),token:{photoAccountId:op.accountId,photoGroupId:op.groupId,nexusProfileId:op.accountId,nexusAccountId:op.accountId,nexusSessionVersion:1}}:{uid:op.accountId,token:{photoAccountId:op.accountId,photoGroupId:op.groupId}};
+   try{return await backendService[op.channel==='farm'?'farmTransaction':'guardDog']({auth,data:{action:op.action,...op.payload,groupId:op.groupId,requestId:op.requestId}});}
    finally{for(const [path,data]of backendDB.data)docs[path]=clone(data);}
-  });rpcQueue=call.catch(()=>{});return call;
+  });rpcQueue=call.catch(()=>{});if(process.env.MASTIFF_ONLY)call.catch(error=>console.error('isolated RPC',op.channel,op.action,error.code,error.message));return call;
  });
  await page.route('**/js/farm/operations-client.js*',r=>r.fulfill({contentType:'text/javascript',body:`
  import {notify} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
- export function createGameOperationsClient(context){return{guardDog:async(action,payload={})=>{
+ export function createGameOperationsClient(context){return{farmTransaction:async(action,payload={},requestId=crypto.randomUUID())=>{const user=JSON.parse(sessionStorage.getItem('familyCheckInUser'));const result=await window.__guardDogAPI({channel:'farm',action,payload,accountId:user.accountId,groupId:context.groupId,now:Date.now(),requestId});await notify();return result;},guardDog:async(action,payload={})=>{
  const user=JSON.parse(sessionStorage.getItem('familyCheckInUser'));(window.__guardCalls??=[]).push(action);const result=await window.__guardDogAPI({action,payload,accountId:user.accountId,groupId:context.groupId,now:Date.now(),requestId:crypto.randomUUID()});await notify();if(action==='catalog'&&window.__oldGuardAPI)delete result.leasePolicy;return result;}};}
  `}));
  await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('/tmp/kids-phaser.js','utf8')}));
@@ -68,6 +70,7 @@ export const addDoc=async(ref,data)=>{const id=crypto.randomUUID();await setDoc(
  const rent=async(days,breedId='pyrenees')=>{await scene('ShopScene');await page.evaluate(breedId=>{const s=__farmGame.scene.getScene('ShopScene');s.selectShopCategory('dogs');s.catalog.buy.find(row=>row[0]===`guard:${breedId}`)[3]();},breedId);if(await page.getByLabel('租用天數').isEnabled())await page.getByLabel('租用天數').fill(String(days));};
  await page.goto(base+'/farmgame.html');await ready();
  const resetGuardFixture=async()=>{docs['groups/A/users/owner'].farm.guardDogs=[];await page.evaluate(async()=>{const {notify}=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js');await notify();});};
+ if(process.env.MASTIFF_ONLY){await require('./helpers/mastiff-browser.cjs').run({page,scene,rent,docs,errors});return;}
  if(process.env.GUARD_PAUSE_ONLY){
   await rent(1);await page.getByRole('button',{name:'確認租用',exact:true}).click();await page.locator('[data-guard-dog-dialog]').waitFor({state:'detached'});
   const first=docs['groups/A/users/owner'].farm.guardDogs[0];

@@ -156,5 +156,10 @@
   "chest_inventory": {
     "type": "image",
     "image": "chest/v1/chest_inventory_icon.png"
+  },
+  "guard_mastiff": {
+    "type": "atlas",
+    "image": "guard-mastiff-sheet.png",
+    "json": "guard-mastiff-sheet.json"
   }
 }
