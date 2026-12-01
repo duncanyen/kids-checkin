@@ -23,3 +23,11 @@ MASTIFF_ONLY=1的實際Phaser瀏覽器流程通過：真實服務+隔離MemoryDB
 工作區沒有gcloud／正式憑證。依既有Cloud Shell流程，準備來源限定更新兩區gameOpsGuardDog、gameOpsFarmTransaction、gameOpsAdmin共6支，僅替換game/guard-dog-core.js，保留其餘壓縮檔內容、所有既有env、IAM、精煉主開關、統計及白名單。不重做B1/B2/B3，不部署Rules／Hosting／其他函式，不操作玩家文件。
 
 部署工具先私人保存六支現行來源與metadata，核對完整inventory／IAM／Hosting及main。後端全部後檢通過才單次推12檔玩家素材/JS至main，父提交固定現行main，不整支合併。公開Pages逐檔hash核對失敗僅保存pending，不自動重送。中斷後只跑postcheck；來源／main／設定漂移停止。正式部署與公開網站結果待Cloud Shell回傳，不宣稱已上線。
+
+### 單次正式發布工具
+
+`scripts/release-english-mastiff.py` 固定候選c1a44e03e81e9daab31d590bc25d738d6b7a3e55、main父c0ac20e0f8216ac149e2f0f791fba04ab433f996與12份前端hash。在既有checkout以獨立GIT_INDEX_FILE/commit-tree準備限定檔案提交，不動工作目錄或整支合併。6支舊來源須game/guard-dog-core.js hash96a4bb74a7d5f7dca873bcd1a97962c1f8864039eb35e84da7d1f18df126c930，替換為14f22304b7a0a8b4cc31264b77beca8e8f3d10f250968b9436086c399a91993a；來源不符停下，不猜測其他版本。
+
+另唯讀投影ops_game_config/guard-dogs的mastiff覆寫及revision、ops_settings/global的租用開關與revision，確認沒有衝突價錢或停租；只讀兩個營運設定文件，不讀玩家。設定投影/metadata hash在執行前及後檢比對，絕不修改營運覆寫或自動打開停租。master/統計、其他breed與租約不變。已讀回核對固定metadata helper的下載SHA。
+
+8項發布工具隔離測試通過：僅變更一個來源檔、12檔提交保持舊main樹、6後端source-only PATCH完成才推前端、無核准不寫、後端後檢失敗不推、公開Pages待核對不重送、main漂移拒絕，以及只查營運設定與停租/價錢衝突拒絕。Google API只做mock，並非正式後檢。使用者已授權正式上線，可在Cloud Shell單次--prepare後以NEXUS_MASTIFF_RELEASE_APPROVAL=APPROVE_MASTIFF_SIX_FUNCTIONS_THEN_PLAYER_FILES執行--execute-approved。若曾中斷，保留私人目錄，只用--postcheck，不重送整段。
