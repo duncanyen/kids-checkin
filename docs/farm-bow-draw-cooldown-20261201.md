@@ -39,3 +39,11 @@ node tests/farm-archery-repeat-browser.cjs
 目前只提交原發布分支，沒有更新main／GitHub Pages、Functions、Rules、Hosting、玩家資料或精煉設定。後續正式發布僅需`js/farm/archery.js`與`js/farm/client-release.js`兩個玩家檔案，以當時main為父保留已上線武士刀商品、排行與其他更新；不需重部署B1／B2／B3或兩區FarmTransaction。
 
 正式前端另經核准發布後，安全更新並驗收：對飛行怪物連續拉弓，上一箭剛放開即可重新瞄準；冷卻後放箭有效，快速點放不會繞過射速，戰鬥傷害與獎勵仍由原後端確認。Chromium不代替iPhone／Safari實機驗收。
+
+## 本次正式前端發布紀錄
+
+使用者後續明確核准發布main／GitHub Pages。以當時遠端main `4a3f4e41a6834537188f9d46b8f1463dd44b06cf`為父，建立獨立兩檔提交`84a7093f4e023f229e0970e8963443da4f143e40`，已推main且git ls-remote確認一致。兩檔blob與已驗證修正`b72ceb7958b94a5e37f8a53a91b9fb7f07c38385`完全相同，其他檔案沿用當時main，沒有整支合併發布分支。
+
+GitHub Pages兩個公開檔案GET均在CONNECT階段被目前環境代理403拒絕，未取得網站HTTP回應；此結果不代表網站回403，也不代表Pages更新成功或失敗。公開artifact核對及玩家實機連射驗收仍待確認，不自行重送發布或回復。
+
+預期SHA256：`js/farm/archery.js`＝`3d269ccd327c3b6dc57f27b361ddd0e39694c9e752d96a1ed7a863e92238c5e7`；`js/farm/client-release.js`＝`d1051433a68dd9e379383aff28dc31992ac5affe71e3363662382a30336b4a58`。未部署Functions／Rules／Hosting，未變更正式資料、設定、白名單或功能開關。

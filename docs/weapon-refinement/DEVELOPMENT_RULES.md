@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新弓箭前端發布核准（2026-12-01 台灣）：使用者明確核准發布main／GitHub Pages，僅以現行main為父發布已驗證archery.js及client-release.js兩檔並核對遠端；不部署後端、不修改其他前端／正式資料／開關。發布結果與公開網路核對限制見docs/farm-bow-draw-cooldown-20261201.md。
+
 最新弓箭連續拉弓修正（2026-12-01 台灣）：使用者要求找出飛行怪物戰鬥途中無法拉弓、切換後恢復的原因並修正。僅調整玩家前端拉弓／放箭冷卻判定及相容版本標記，允許隔離重現、相關回歸與既有發布分支提交推送；保留250ms放箭間隔、能力／碰撞／怪物／合併攻擊及准入。不推main、不部署Functions／Hosting／Rules、不讀寫正式玩家資料或變更開關。見docs/farm-bow-draw-cooldown-20261201.md。
 
 最新武士刀正式商店更新核准（2026-12-01 台灣）：使用者明確要求同步後端商品模型再發布玩家前端；允許兩區gameOpsFarmTransaction/gameOpsAdmin共四既有實例各自來源／env／權限備份與game/combat-rules.js單檔source-only更新，全部後檢後單次兩檔玩家main發布、公開檔案核對、隔離工具測試與原發布分支提交推送。保留進場攻擊、倉庫UI、排行及現行開關／Secrets／IAM；不寫玩家或准入，不部署其他Functions／Rules／Hosting，不自動重送／回復。不重問前端同一授權；工作區無正式Google登入，Cloud Shell執行不冒稱本機已操作。見docs/farm-katana-sale-20261201.md。
