@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "files": {
+    "scripts/run-first-batch-entry.cjs": "2541d646943345add2e75202ee295e03779584f6c131706be3f96cf063fc01ad",
+    "scripts/lib/first-batch-production-admission.cjs": "7400c6e85fe0ac1e8ed5601596d1dfe444c575787085b7bc263608f38151b45c",
+    "scripts/lib/first-batch-entry-evidence.cjs": "f2f2b3ddc4bbfaf86926befead4f814adb4bc7fa51b5c60f83571e980c6566a7",
+    "scripts/lib/first-batch-live-review.cjs": "635399a812b20c659b90ab7f2055347fd9e6ff5be201cb70b1172ac230243c7a",
+    "scripts/lib/batch-migration-executor.cjs": "a923c58b074c6a97a9ba67cfe2cc36da7856fb9161eb35e657b0453bb8d9d5dd",
+    "scripts/lib/single-farm-migration-guard.cjs": "aefce9d676c0319e5880be0254be837ba84298fa7633aebc539f33b8002970c6",
+    "scripts/lib/weapon-migration-plan.cjs": "b2724e04ac488abdd4ec8b34578e47081c98b02edf0717878100deea7209c6b8",
+    "scripts/lib/farm-batch-design.cjs": "7be8b7d49b036af9df5b73ba8e114174c8de37246f5d601a990ab3134b51ce83",
+    "scripts/audit-26-farm-restore.cjs": "c653bb4aee295a1e85d1d9e3489bd9416760d402d6692b1dad3e643c067ac51f",
+    "scripts/review-legacy-farms-readonly.cjs": "0ef3f3eba1b06a92861d9abfa1722145ae8f38414b98d306575f554dc61f8fb2",
+    "game-admin/functions/domain.cjs": "650e72f6ea0676a82107ed0ed768accb149041a03ec11652d502e1c324d5e5cc",
+    "game-admin/functions/weapon-repository.cjs": "43e6e37c3405c2d51f065eb669c82f7964f10fed589846729f7f02452ecf3518",
+    "game-admin/functions/refinement-core.cjs": "b046b238e63e6c9c5d33d7e3069ab394cba37d7b5f4f438866ae880360196185",
+    "game-admin/functions/refinement-release.cjs": "c59d57c21da0fa7de728d27d5e75b47f2a977f9e9898e11322dae472b5683d32",
+    "game-admin/functions/migrations/weapon-instances.cjs": "6443ceb4563b6d143565372bfdf594720afece3682ed8bc51aa99daba241b3fe",
+    "scripts/prepare-first-batch-entry.cjs": "454c8aa69138f9dcad0cc9fe5756fa93854ef0806dc9c4f14281dea8ca6c83e1"
+  }
+}
