@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "1598a1cab1bf732c4d16",
+  "revision": "e4aa3a47322ad72f2f35",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -204,6 +204,8 @@
     "assets/farm/reference-ui/v2/eggs_panel_dynamic_base.png": "e80e0e4e6c4d72420d97",
     "assets/farm/reference-ui/v2/mail_unread_badge.png": "938b1809c9e5a7279e74",
     "assets/farm/reference-ui/v2/manifest.json": "07c12008a40b225995db",
+    "assets/farm/refinement/ui-v1/bow-cradle.svg": "c8a45667810ca85ddcf7",
+    "assets/farm/refinement/ui-v1/forge-workbench.svg": "240eb9b04292bc770888",
     "assets/farm/refinement/v1/refinement_stone.png": "bccfe01d1cf19507fb39",
     "assets/farm/scenes/arctic-aurora-v1-landscape.webp": "b040834324b8e3304691",
     "assets/farm/scenes/arctic-aurora-v1-portrait.webp": "48651816b2288eec49e1",

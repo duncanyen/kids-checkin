@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" fill="none">
+<defs><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c99a60"/><stop offset="1" stop-color="#784924"/></linearGradient><linearGradient id="gem" x2="0" y2="1"><stop stop-color="#b9fff3"/><stop offset=".45" stop-color="#48bfc3"/><stop offset="1" stop-color="#326f89"/></linearGradient></defs>
+<ellipse cx="160" cy="145" rx="116" ry="11" fill="#633817" opacity=".18"/>
+<path d="M67 118Q160 83 253 118L238 140Q163 157 81 140Z" fill="url(#wood)" stroke="#684327" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 119Q160 102 228 120M97 137Q160 148 223 136" stroke="#edc987" stroke-width="3" stroke-linecap="round"/>
+<path d="M103 112Q69 86 99 53Q74 62 69 83Q67 106 83 122M217 112Q251 86 221 53Q246 62 251 83Q253 106 237 122" fill="url(#wood)" stroke="#684327" stroke-width="4" stroke-linejoin="round"/>
+<path d="M112 126L119 119L126 126L119 133ZM194 126L201 119L208 126L201 133Z" fill="#78d3ca" stroke="#477276" stroke-width="2"/>
+<path d="M160 104L176 122L160 142L144 122Z" fill="url(#gem)" stroke="#475e5b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M160 109V134L149 122Z" fill="#d0fff0" opacity=".65"/>
+</svg>

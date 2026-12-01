@@ -7,7 +7,8 @@ const stoneRewardTests=process.env.STONE_REWARD_TESTS==='1';
 const verifiedInputTests=process.env.VERIFIED_INPUT_TESTS==='1';
 const refinementCombatTests=verifiedInputTests||process.env.REFINEMENT_COMBAT_TESTS==='1';
 const releasePlayerTests=process.env.REFINEMENT_RELEASE_TESTS==='1';
-const refinementUiTests=process.env.REFINEMENT_UI_TESTS==='1';
+const refinementAnimationTests=process.env.REFINEMENT_ANIMATION_TESTS==='1';
+const refinementUiTests=process.env.REFINEMENT_UI_TESTS==='1'||refinementAnimationTests;
 const weaponInstanceTests=releasePlayerTests||process.env.WEAPON_INSTANCE_TESTS==='1'||refinementUiTests||refinementCombatTests;
 const weaponAdmissionClosed=process.env.WEAPON_INSTANCE_ADMISSION_CLOSED==='1';
 const chestBatchTests=process.env.CHEST_BATCH_TESTS==='1';
@@ -73,6 +74,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  let releaseEntryGate;const entryGate=new Promise(resolve=>releaseEntryGate=resolve);
  const farm={coins:12345,hens:1,hensState:[{id:'hen1',breed:'hen',laidAt:stamp,isSick:false}],poultryVersion:2,lastLayTime:stamp,readyEggs:{hen:3,silkie:0,bresse:0,onagadori:0},eggsReady:3,warehouseLimit:100,coopLevel:3,cleanliness:30,equippedWeapon:'club',worms:2,earthworms:3};
  if(weaponInstanceTests)Object.assign(farm,{ironhammer:3,equippedWeapon:'ironhammer'});
+ if(refinementAnimationTests)Object.assign(farm,{coins:1000000,huntingbow:1});
  if(dragonStartupTests)farm.coopLevel=2;
  if(predatorRewardTests)Object.assign(farm,{equippedWeapon:'ironhammer',ironhammer:1});
  if(hornetTests)Object.assign(farm,{shortbow:1,huntingbow:1,paladinbow:1,equippedBow:'paladinbow'});
@@ -103,7 +105,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  const service=createService({db,verifiedCombatTestEnvironment:verifiedInputTests,verifiedCombatTestAccounts:verifiedInputTests?[{uid:'alice',groupId:'A',accountId:'alice'}]:[],refinementReleaseControlEnabled:()=>releasePlayerTests,weaponRefinementEnabled:()=>refinementUiTests||refinementCombatTests,refinementCombatBonusEnabled:()=>refinementUiTests||refinementCombatTests,refinementResetEnabled:()=>refinementUiTests||refinementCombatTests,refinementTestEnvironment:refinementUiTests||refinementCombatTests,refinementTestAccounts:refinementUiTests||refinementCombatTests?[{uid:'alice',groupId:'A',accountId:'alice'}]:[],refinementRandomInt:refinementUiTests||refinementCombatTests?()=>refinementRoll:null,refinementStoneRewardEnabled:()=>stoneRewardTests,stoneRewardTestEnvironment:stoneRewardTests,stoneRewardRandomInt:stoneRewardTests?()=>0:null,weaponInstanceEnabled:()=>weaponInstanceTests&&!releasePlayerTests&&!weaponAdmissionClosed,auth:{getUser:async()=>({disabled:false})},now:()=>refinementCombatTests||combatFeedbackTests||weeklyRankingTests||hornetTests||readOptimizationTests||stealResultTests||entryEncounterTests||battleExitTests?backendNow:Date.now(),privateIdentityEnabled:()=>true,farmBackendEnabled:()=>true,farmRandom:()=>typeof serverRoll==='function'?serverRoll():serverRoll});
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
-  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:guardRentalTests||visitHudTests}),startupLogs=[];page.on('console',message=>{if(message.type()==='error')startupLogs.push(message.text());if(message.text().includes('farm-entry-encounter'))console.log(message.text());});page.setDefaultTimeout(15000);page.on('pageerror',e=>{errors.push(e.message);if(visitReturnTests)console.error('RETURN_PAGE_ERROR',e.stack);});
+  const page=await browser.newPage({recordVideo:refinementAnimationTests&&process.env.REFINEMENT_ANIMATION_VIDEO==='1'?{dir:'/tmp/nexus-refinement-ritual',size:{width:390,height:844}}:undefined,serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:guardRentalTests||visitHudTests}),startupLogs=[];page.on('console',message=>{if(message.type()==='error')startupLogs.push(message.text());if(message.text().includes('farm-entry-encounter'))console.log(message.text());});page.setDefaultTimeout(15000);page.on('pageerror',e=>{errors.push(e.message);if(visitReturnTests)console.error('RETURN_PAGE_ERROR',e.stack);});
   await page.exposeFunction('__saveDb',async op=>{if(op.kind==='query')return [...db.data].filter(([key,value])=>key.startsWith(op.path+'/')&&key.split('/').length===op.path.split('/').length+1&&(op.filters||[]).every(f=>f.op==='in'?f.value.includes(value[f.field]):value[f.field]===f.value)).map(([path,data])=>({path,data}));if(op.kind==='get')return structuredClone(db.data.get(op.path));throw Error('Private mode attempted direct Firestore write: '+op.kind);});
   await page.exposeFunction('__privateServer',async(name,data)=>{
    if(legacyBattlePageBackend&&data.action==='beginBattlePage')return{__fixtureError:{code:'functions/invalid-argument',message:'選項無效 [400]'}};
@@ -164,14 +166,14 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(refinementCombatTests||stealResultTests||entryEncounterTests||battleExitTests)await page.clock.setFixedTime(new Date(stamp));
   if(countdownTests||hornetTests||weeklyRankingTests)await page.clock.install({time:new Date(stamp)});
   if(costTests)await page.clock.install({time:new Date(stamp)});
-  await page.goto(base+'/farmgame.html');await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.farmData?.coins===12345);
+  await page.goto(base+'/farmgame.html');await page.waitForFunction(expected=>window.__farmGame?.scene.getScene('MyFarmScene')?.farmData?.coins===expected,refinementAnimationTests?1000000:12345);
   if(!resumeMode&&!entryEncounterTests)await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').entryChecked===true);
   if(pwaSafetyTests){releaseSettlement();await require('./helpers/pwa-safety-game-browser.cjs').run({page,calls,db,errors,setLoseReply:()=>{pwaLoseReply=true;}});return;}
   if(stoneRewardTests){releaseSettlement();await require('./helpers/stone-rewards-browser.cjs').run({page,calls,db,errors,auth,service});return;}
   if(verifiedInputTests){releaseSettlement();await require('./helpers/verified-input-browser.cjs').run({page,calls,db,errors,auth,service,stepClock:async ms=>{backendNow+=ms;await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now())+ms));},advance:async ms=>{backendNow+=ms;await page.evaluate(async()=>{const api=await import('/js/farm/backend-client.js');await api.farmCommand('ensureWelcome');});}});return;}
   if(refinementCombatTests){releaseSettlement();await require('./helpers/refinement-combat-browser.cjs').run({page,calls,db,errors,auth,service,advance:async ms=>{backendNow+=ms;await page.evaluate(async()=>{const api=await import('/js/farm/backend-client.js');await api.farmCommand('ensureWelcome');});},setReplyDelay:ms=>{weaponReplyDelay=ms;}});return;}
   if(releasePlayerTests){releaseSettlement();await require('./helpers/refinement-release-player.cjs').run({page,calls,db,errors,auth,service});return;}
-  if(refinementUiTests){releaseSettlement();await require('./helpers/refinement-ui-browser.cjs').run({page,calls,db,errors,auth,service,setRoll:value=>{refinementRoll=value;},setFailBefore:value=>{refinementFailBefore=value;},setReplyDelay:value=>{weaponReplyDelay=value;}});return;}
+  if(refinementUiTests){releaseSettlement();await require(refinementAnimationTests?'./helpers/refinement-animation-browser.cjs':'./helpers/refinement-ui-browser.cjs').run({page,calls,db,errors,auth,service,setRoll:value=>{refinementRoll=value;},setFailBefore:value=>{refinementFailBefore=value;},setReplyDelay:value=>{weaponReplyDelay=value;}});return;}
   if(weaponInstanceTests){releaseSettlement();await require('./helpers/weapon-instances-browser.cjs').run({page,calls,db,errors,setReplyDelay:ms=>{weaponReplyDelay=ms;}});return;}
   if(chestBatchTests){releaseSettlement();await require('./helpers/chest-batch-browser.cjs').run({page,calls,db,errors,auth,service,setDelay:value=>{chestReplyDelay=value;}});return;}
   if(retainedCatalogueTests){releaseSettlement();await require('./helpers/retained-catalogue-browser.cjs').run({page,calls,db,errors,setReplyDelay:value=>{catalogueReplyDelay=value;}});return;}

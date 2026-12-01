@@ -74,3 +74,64 @@
 [data-result-kind="weapons"] .farm-weapon-header{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;flex:none}
 [data-result-kind="weapons"] .farm-weapon-header .farm-chest-button{width:76px;height:44px;min-height:44px;padding:6px}
 [data-result-kind="weapons"] .farm-weapon-header h2{font-size:20px;overflow-wrap:anywhere}
+
+/* A self-contained cosmetic stage; the existing dialog and transaction controls stay in place. */
+[data-result-kind="weapons"] .farm-refine-ritual{position:absolute;inset:104px 24px 82px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:14px 10px;overflow:hidden;border:1px solid #bd9557;border-radius:16px;background:radial-gradient(ellipse at 50% 44%,#fff9df 0%,#f8e8c5 62%,#ead2a4 100%);box-shadow:inset 0 0 26px #a2743324,0 5px 12px #70442025;color:#624021;isolation:isolate}
+[data-result-kind="weapons"] .farm-refine-ritual p{margin:0;text-align:center}
+[data-result-kind="weapons"] .farm-refine-ritual-kicker{font-size:12px;letter-spacing:.25em;color:#92703e}
+[data-result-kind="weapons"] .farm-refine-ritual h3{margin:0;font-size:clamp(22px,6vw,29px);font-weight:900;letter-spacing:.09em;color:#68451f;text-shadow:0 2px #fff8e7}
+.farm-refine-ritual-scene{position:relative;width:min(100%,280px);height:210px;max-height:42vh;flex:0 1 210px;min-height:130px}
+.farm-refine-ritual-art{position:absolute;inset:0;pointer-events:none}
+.farm-refine-ritual-aura{position:absolute;inset:1% 5% 9%;border-radius:50%;background:radial-gradient(ellipse,#ffdb7977,transparent 66%);animation:farm-refine-breathe 1.4s ease-in-out infinite}
+.farm-refine-ritual-stand{position:absolute;width:100%;height:62%;left:0;bottom:0;object-fit:contain;filter:drop-shadow(0 4px 3px #62381722)}
+.farm-refine-ritual-weapon{position:absolute;inset:9% 26% 26%;display:grid;place-items:center;filter:drop-shadow(0 3px 2px #633a2b55);transform-origin:50% 70%;animation:farm-refine-weapon .6s ease-in-out infinite}
+.farm-refine-ritual-weapon img{width:100%;height:100%;object-fit:contain;max-height:142px}
+.farm-refine-ritual-fallback{font-size:80px;color:#a9cfc0}
+.farm-refine-ritual-hammer{position:absolute;left:20%;top:0;width:30%;height:54%;transform:rotate(-37deg);transform-origin:18% 100%;animation:farm-refine-hammer .6s ease-in-out infinite}
+.farm-refine-ritual-hammer-head{position:absolute;left:2%;top:9%;width:87%;height:29%;border:2px solid #5e482f;border-radius:7px 10px 8px 5px;background:linear-gradient(125deg,#ede0b6,#aa9571 48%,#655a46);box-shadow:inset 0 3px #fff0c9,inset -4px -3px #57462c44;transform:rotate(-12deg);z-index:1}
+.farm-refine-ritual-hammer-handle{position:absolute;left:36%;top:29%;width:17%;height:70%;border:2px solid #684021;border-radius:5px;background:repeating-linear-gradient(15deg,#966334 0 9px,#744721 10px 12px)}
+.farm-refine-ritual-ring{position:absolute;left:15%;top:4%;width:70%;height:77%;border:2px solid #d8b66e66;border-radius:50%;box-sizing:border-box;opacity:.35}
+.farm-refine-ritual-rays{position:absolute;inset:-10%;border-radius:50%;background:repeating-conic-gradient(from 8deg,#edc45a99 0deg 5deg,transparent 5deg 29deg);mask-image:radial-gradient(ellipse,transparent 24%,#000 40%,transparent 64%);opacity:0}
+.farm-refine-ritual-sparks{position:absolute;left:50%;top:44%}
+.farm-refine-ritual-sparks i{position:absolute;width:5px;height:9px;border-radius:50%;background:#ffdc70;box-shadow:0 0 7px #f1ae4c;opacity:0;animation:farm-refine-spark .6s ease-out infinite;animation-delay:var(--delay)}
+.farm-refine-ritual-level{font:900 25px/1.2 system-ui;color:#88622d;font-variant-numeric:tabular-nums;text-shadow:0 1px #fff8e3}
+[data-result-kind="weapons"] .farm-refine-ritual-name{font-weight:700;font-size:15px;color:#775632}
+[data-result-kind="weapons"] .farm-refine-ritual-caption{font-size:12px;line-height:1.5;min-height:18px;color:#977348}
+.farm-refine-ritual[data-weapon-kind="bow"] .farm-refine-ritual-aura{background:radial-gradient(ellipse,#80dacc55,transparent 67%)}
+.farm-refine-ritual[data-weapon-kind="bow"] .farm-refine-ritual-ring{border:2px dashed #63ada4;outline:1px solid #b4c9a755;outline-offset:7px;opacity:.6;animation:farm-refine-orbit 9s linear infinite}
+.farm-refine-ritual[data-weapon-kind="bow"] .farm-refine-ritual-weapon{animation:farm-refine-float 1.4s ease-in-out infinite}
+.farm-refine-ritual[data-weapon-kind="bow"] .farm-refine-ritual-sparks i{background:#9de5c9;box-shadow:0 0 7px #49b8b4;animation-name:farm-refine-gather;animation-duration:1.4s}
+.farm-refine-ritual-string{position:absolute;left:50%;top:9%;width:1px;height:56%;background:linear-gradient(transparent,#a4efda,#fff0bd,transparent);transform-origin:50% 50%;animation:farm-refine-string 1.4s ease-in-out infinite}
+.farm-refine-ritual-focus{position:absolute;left:calc(50% - 7px);top:40%;width:14px;height:14px;background:#fff9dd;box-shadow:0 0 14px #70c8b2;transform:rotate(45deg);animation:farm-refine-breathe 1.4s ease-in-out infinite}
+.farm-refine-ritual[data-phase="checking"] .farm-refine-ritual-hammer,.farm-refine-ritual[data-phase="checking"] .farm-refine-ritual-sparks{visibility:hidden}
+.farm-refine-ritual[data-phase="checking"] .farm-refine-ritual-weapon{animation:farm-refine-float 1.8s ease-in-out infinite}
+.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-hammer,.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-hammer,.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-string,.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-string,.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-focus,.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-focus{display:none}
+.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-weapon{animation:farm-refine-success var(--ritual-duration) ease-out both;filter:drop-shadow(0 0 12px #ebbb45)}
+.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-ring{border:3px solid #e1b44f;outline:1px solid #fff2aa;outline-offset:8px;animation:farm-refine-ring var(--ritual-duration) ease-out both}
+.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-rays{animation:farm-refine-rays var(--ritual-duration) ease-out both}
+.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-sparks i{background:#f5d981;animation:farm-refine-burst var(--ritual-duration) ease-out both;animation-delay:0s}
+[data-result-kind="weapons"] .farm-refine-ritual[data-phase="success"] h3,.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-level{color:#927016}
+.farm-refine-ritual[data-milestone="true"]{box-shadow:inset 0 0 28px #e4bf5744,0 0 16px #c69b3b44}
+.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-weapon{animation:farm-refine-settle var(--ritual-duration) ease-out both}
+.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-ring,.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-aura{animation:farm-refine-extinguish var(--ritual-duration) ease-out both}
+.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-sparks i{background:#c3ab8a;animation:farm-refine-extinguish var(--ritual-duration) ease-out both}
+[data-result-kind="weapons"] .farm-refine-ritual-skip{flex:none;width:148px;min-width:0;height:44px;margin-top:4px}
+@keyframes farm-refine-breathe{50%{opacity:.5;transform:scale(.94)}}
+@keyframes farm-refine-hammer{0%,100%{transform:rotate(-37deg)}42%{transform:rotate(17deg)}54%{transform:rotate(20deg)}72%{transform:rotate(-22deg)}}
+@keyframes farm-refine-weapon{0%,42%,100%{transform:translateY(0) rotate(-9deg)}54%{transform:translateY(4px) rotate(-6deg)}}
+@keyframes farm-refine-spark{0%,45%{opacity:0;transform:translate(0,0) scale(.4)}52%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes farm-refine-gather{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}35%{opacity:.8}100%{opacity:0;transform:translate(0,0) scale(.9)}}
+@keyframes farm-refine-float{50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes farm-refine-orbit{to{transform:rotate(360deg)}}
+@keyframes farm-refine-string{50%{transform:scaleX(3) scaleY(.8);opacity:.45}}
+@keyframes farm-refine-success{0%{transform:scale(.88)}40%{transform:translateY(-10px) scale(1.12)}100%{transform:translateY(-5px) scale(1.04)}}
+@keyframes farm-refine-ring{0%{opacity:0;transform:scale(.55)}35%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+@keyframes farm-refine-rays{0%{opacity:0;transform:rotate(-12deg) scale(.7)}40%{opacity:.9}100%{opacity:.2;transform:rotate(8deg) scale(1.08)}}
+@keyframes farm-refine-burst{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+@keyframes farm-refine-settle{0%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}65%{transform:translateX(-2px)}100%{transform:translateY(4px);filter:saturate(.65)}}
+@keyframes farm-refine-extinguish{0%{opacity:.6}100%{opacity:0;transform:scale(.9)}}
+@media(max-height:650px){[data-result-kind="weapons"] .farm-refine-ritual{inset:88px 22px 78px;padding:8px;gap:2px}.farm-refine-ritual-scene{flex-basis:145px;min-height:110px}[data-result-kind="weapons"] .farm-refine-ritual h3{font-size:22px}.farm-refine-ritual-level{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.farm-refine-ritual *{animation:none!important;transition:none!important}.farm-refine-ritual-hammer,.farm-refine-ritual-sparks,.farm-refine-ritual-rays,.farm-refine-ritual-string{display:none}.farm-refine-ritual[data-phase="success"] .farm-refine-ritual-ring{opacity:.7}.farm-refine-ritual[data-phase="failure"] .farm-refine-ritual-weapon{filter:saturate(.65)}}
+
+@media(max-height:480px){[data-result-kind="weapons"] .farm-refine-ritual{inset:88px 22px 64px;display:grid;grid-template-columns:42% minmax(0,1fr);align-content:center;column-gap:8px;row-gap:0;padding:6px}.farm-refine-ritual>.farm-refine-ritual-scene{grid-column:1;grid-row:1 / span 6;width:100%;height:100%;min-height:0;max-height:none}.farm-refine-ritual>:not(.farm-refine-ritual-scene){grid-column:2}[data-result-kind="weapons"] .farm-refine-ritual h3{font-size:20px;line-height:1.2}[data-result-kind="weapons"] .farm-refine-ritual-name{font-size:13px}[data-result-kind="weapons"] .farm-refine-ritual-caption{font-size:11px;line-height:1.25}[data-result-kind="weapons"] .farm-refine-ritual-skip{justify-self:center;margin:0}}
+@media(max-height:480px){[data-result-kind="weapons"] .farm-chest-panel{width:min(94vw,480px)}}
