@@ -1,3 +1,4 @@
+import { retainCatalogue } from './catalogue-lifecycle.js';
 import { catalogTexture } from './catalog-art.js';
 import { REFINEMENT_STONE, refinementStoneBalance } from './refinement-material.js';
 import { usesWeaponInstances } from './weapon-instance-client.js';
@@ -8,7 +9,7 @@ import { openOwnedScene } from './farm-scene-ui.js';
 import {FARM_BACKEND_ENABLED,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,farmNow} from './backend-client.js';
 import { housingPatch, outdoorCounts } from './poultry-housing.js';
 import { openHousing } from './poultry-housing-ui.js';
-import { preloadSceneAssets, finishSceneAssets, ensureAssets } from './assets.js';
+import { preloadSceneAssets, finishSceneAssets, ensureAssets, navigateFarmScene } from './assets.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { configureFarmViewport } from './viewport.js';
 import { itemCategory, addCategoryTabs, ITEM_CATEGORIES, coopName } from './item-categories.js';
@@ -28,21 +29,22 @@ export default class WarehouseScene extends Phaser.Scene {
 
     create() {
         if (!finishSceneAssets(this)) return;
-        const token = this.warehouseToken = Symbol('warehouse');
+        this.warehouseToken = Symbol('warehouse');
         configureFarmViewport(this);
         addFarmBackground(this);
         
         // 以顯示尺寸計算比例，讓高解析精靈圖維持原本的預覽大小。
         this.hen = this.add.sprite(195, 180, 'hen', 0).setOrigin(0.5).play('hen_idle');
         this.hen.setScale(96 / this.hen.width);
-        this.isFeeding = false;
+        this.isFeeding = false;this.isProcessing=false;
+        this.feedHearts=new Set();
 
         this.add.rectangle(195, 60, 240, 50, 0x000000, 0.7).setOrigin(0.5);
         this.add.text(195, 60, '我的倉庫', { fontSize: '22px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
 
         const btnBack = this.add.rectangle(55, 60, 70, 40, 0x757575, 0.9).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
         this.add.text(55, 60, '返回', { fontSize: '14px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
-        btnBack.on('pointerdown', () => this.scene.start('MyFarmScene'));
+        btnBack.on('pointerdown', () => { void navigateFarmScene(this,'MyFarmScene'); });
 
         this.capacityText = this.add.text(195, 110, '容量: 0/10', { fontSize: '16px', color: '#fff', backgroundColor: '#000', padding: 5 }).setOrigin(0.5);
         this.itemsPanel = this.add.container(0, 310);
@@ -85,13 +87,15 @@ export default class WarehouseScene extends Phaser.Scene {
         this.msgText = this.add.text(195, 680, '', { fontSize: '16px', fontStyle: 'bold', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(30);
 
         this.initFirebase();
+        retainCatalogue(this,{
+            suspend:()=>{this.warehouseToken=Symbol('warehouse-sleep');this.unsubscribe?.();for(const heart of this.feedHearts)heart.destroy();this.feedHearts.clear();this.hen.setPosition(195,180);},
+            refresh:()=>{this.warehouseToken=Symbol('warehouse-visit');this.catalogueResuming=true;try{this.initFirebase();}finally{this.catalogueResuming=false;}}
+        });
         watchGuardDogInventory(this,()=>this.farmData,()=>this.renderWarehouseItems());
         onSceneExit(this, () => {
-            if (this.warehouseToken === token) {
-                this.warehouseToken = null;
-                this.isFeeding = false;
-                this.warehouseCards.clear();this.weaponEntry=null;
-            }
+            this.warehouseToken = null;
+            this.isFeeding = false;
+            this.warehouseCards.clear();this.weaponEntry=null;
             if (this.unsubscribe) this.unsubscribe();
         });
     }
@@ -121,6 +125,7 @@ export default class WarehouseScene extends Phaser.Scene {
     }
 
     initFirebase() {
+        this.unsubscribe?.();
         let closed = false;
         const apply = farm => {
             if (closed || !farm) return;
@@ -163,7 +168,7 @@ export default class WarehouseScene extends Phaser.Scene {
                 open.on('pointerdown',()=>openWeaponInstances(this));this.itemsPanel.add([open,label]);this.weaponEntry=[open,label];
             }
             this.weaponEntry.forEach(object=>object.setVisible(true));
-            if(!this.eggResultDialog)openWeaponInstances(this);
+            if(!this.eggResultDialog&&!this.catalogueResuming)openWeaponInstances(this);
             return;
         }
         const ownedItems = this.allConfigItems.filter(item => itemCategory(item.key) === category && this.warehouseItemCount(item) > 0);
@@ -292,6 +297,7 @@ export default class WarehouseScene extends Phaser.Scene {
     }
 
     async toggleEquipWeapon(key, currentlyEquipped) {
+        if(this.isProcessing||this.isFeeding)return;this.isProcessing=true;const visit=this.warehouseToken;
         this.actionPanel.setVisible(false);
         try {
             await farmCommandOrLegacy('equipWeapon',{item:key,currentlyEquipped},()=>runTransaction(db, async (t) => {
@@ -303,8 +309,9 @@ export default class WarehouseScene extends Phaser.Scene {
                 const next = currentlyEquipped ? (slot === 'equippedBow' ? null : 'club') : key;
                 t.update(myFarmRef, { [`farm.${slot}`]: next });
             }));
-            this.showMsg(currentlyEquipped ? '已卸下裝備！' : `裝備成功！已換上 [${WEAPONS_CONFIG[key].name}]`, '#4CAF50');
-        } catch (e) { this.showMsg(typeof e === 'string' ? e : '配備失敗，請稍後重試', '#F44336'); }
+            if(this.warehouseToken===visit)this.showMsg(currentlyEquipped ? '已卸下裝備！' : `裝備成功！已換上 [${WEAPONS_CONFIG[key].name}]`, '#4CAF50');
+        } catch (e) { if(this.warehouseToken===visit)this.showMsg(typeof e === 'string' ? e : '配備失敗，請稍後重試', '#F44336'); }
+        finally{if(this.warehouseToken===visit)this.isProcessing=false;}
     }
 
     warehouseItemCount(item) {
@@ -402,7 +409,8 @@ export default class WarehouseScene extends Phaser.Scene {
     }
 
     async discardItem(key) {
-        if (!this.farmData || (this.farmData[key] || 0) <= 0) return;
+        if (this.isProcessing||this.isFeeding||!this.farmData || (this.farmData[key] || 0) <= 0) return;
+        this.isProcessing=true;const visit=this.warehouseToken;
         this.actionPanel.setVisible(false);
         try {
             await farmCommandOrLegacy('discardItem',{item:key},()=>runTransaction(db, async (t) => {
@@ -418,8 +426,9 @@ export default class WarehouseScene extends Phaser.Scene {
                     t.update(myFarmRef, updates);
                 }
             }));
-            this.showMsg('已丟棄物品！', '#BDBDBD');
+            if(this.warehouseToken===visit)this.showMsg('已丟棄物品！', '#BDBDBD');
         } catch (e) { console.error(e); }
+        finally{if(this.warehouseToken===visit)this.isProcessing=false;}
     }
 
     showHeartEffect(isBig) {
@@ -428,6 +437,7 @@ export default class WarehouseScene extends Phaser.Scene {
 
         const size = isBig ? 1 : .7;
         const heart = this.add.graphics({ x: this.hen.x, y: this.hen.y - 30 }).setDepth(30);
+        this.feedHearts.add(heart);
         const points = Array.from({ length: 48 }, (_, index) => {
             const angle = index / 48 * Math.PI * 2;
             return { x: 16 * Math.sin(angle) ** 3 * size, y: -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * size };
@@ -435,7 +445,7 @@ export default class WarehouseScene extends Phaser.Scene {
         heart.fillStyle(0xe56a88, 1).fillPoints(points, true);
         this.tweens.add({
             targets: heart, y: heart.y - 60, scaleX: 1.3, scaleY: 1.3, alpha: 0, duration: 1500, ease: 'Power1',
-            onComplete: () => heart.destroy()
+            onComplete: () => {this.feedHearts.delete(heart);heart.destroy();}
         });
     }
 
