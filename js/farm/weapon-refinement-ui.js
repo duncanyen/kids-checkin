@@ -1,4 +1,5 @@
 import { catalogTexture } from './catalog-art.js';
+import { createRefinementAnimation } from './refinement-animation.js';
 /** Same parchment modal, in-place details/refine/reset pages; no main HUD entry. */
 import { refinementClient, pendingRefinement, startRefinement, recoverRefinement } from './refinement-client.js';
 import { WEAPONS_CONFIG } from './combat-rules.js';
@@ -7,7 +8,10 @@ const el=(tag,text,cls='')=>{const n=document.createElement(tag);if(text!==undef
 const num=n=>Number(n).toLocaleString('zh-TW'),pct=n=>`${num(n/100)}%`,delta=n=>`${n>=0?'+':''}${num(n)}`;
 const MONSTERS={wolf:'大野狼',tiger:'老虎',eagle:'巨飛鷹',dragon:'烈火龍',hornet:'虎頭蜂',gorilla:'大金剛',mole:'地鼠',cobra:'毒牙眼鏡蛇王',giant:'遠古巨人'};
 export function mountWeaponDetails({scene,dialog,item,rows,footer,message,onBack,onAction}){
- let detail=null,quote=null,view='details',busy=false,generation=0,disposed=false;
+ let detail=null,quote=null,view='details',busy=false,generation=0,disposed=false,ritual=null;
+ const previousClose=dialog.onClose;
+ const dispose=()=>{disposed=true;generation++;ritual?.dispose();ritual=null;};
+ const closeDetails=()=>{dispose();previousClose?.();};dialog.onClose=closeDetails;
  const current=()=>!disposed&&dialog.isCurrent();
  const b=(label,fn,disabled=false)=>{const n=el('button',label,'farm-chest-button');n.type='button';n.disabled=disabled;n.onclick=fn;return n;};
  const back=()=>{if(busy)return;disposed=true;onBack();};
@@ -44,18 +48,21 @@ export function mountWeaponDetails({scene,dialog,item,rows,footer,message,onBack
  async function load(){const token=++generation;try{const data=await refinementClient.details(item.instanceId);if(!current()||token!==generation)return;detail=data;render();}catch(error){if(current()){if(pendingRefinement()){render();return;}message.textContent=error.message||'讀取失敗';footer.replaceChildren(b('返回武器清單',back),b('重新讀取',()=>void load()));}}}
  async function preview(kind){if(busy||pendingRefinement())return;busy=true;view=kind;quote=null;message.textContent='確認報價中…';render();try{quote=await(kind==='reset'?refinementClient.resetPreview(item.instanceId):refinementClient.preview(item.instanceId));message.textContent='';}catch(error){view='details';message.textContent=error.message||'無法取得報價，請重新讀取';}finally{busy=false;if(current())render();}}
  async function animate(result){
+  if(result.action!=='resetRefinement'&&ritual){await ritual.finish(result);return;}
   const special=result.action!=='resetRefinement'&&result.success&&[3,6,9].includes(result.refineLevel),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=special?1100:450;
   if(reduced||!current())return;
   const effect=rows.animate?.([{filter:'brightness(1)'},{filter:result.success||result.action==='resetRefinement'?'brightness(1.25)':'brightness(.85)'},{filter:'brightness(1)'}],{duration});
   if(!effect)return;const skip=special?b('略過特效',()=>effect.finish()):null;if(skip)footer.append(skip);await effect.finished.catch(()=>{});skip?.remove();
  }
  async function execute(recover){if(busy)return;const started=performance.now();let settled=null;busy=true;message.textContent=recover?'確認原交易結果…':'處理中…';render();try{
+   const action=recover?pendingRefinement()?.action:(view==='reset'?'resetRefinement':'refineWeapon');
+   if(action==='refineWeapon'){try{const config=WEAPONS_CONFIG[item.weaponId];let image='';const texture=scene.textures.exists(config.icon)?config.icon:catalogTexture(scene,config.icon);if(scene.textures.exists(texture))image=scene.textures.getBase64(texture);ritual=createRefinementAnimation({panel:dialog.panel,weaponName:config.name,weaponImage:image,ranged:config.ranged===true,currentLevel:quote?.currentLevel??detail?.refineLevel??item.refineLevel??0,targetLevel:quote?.targetLevel,isCurrent:current});ritual.start({recover});}catch{ritual?.dispose();ritual=null;}}
    const result=await(recover?recoverRefinement():startRefinement(view==='reset'?'resetRefinement':'refineWeapon',quote));settled=result;if(!current())return;
    message.textContent=result.action==='resetRefinement'?`解除完成：返還 ${num(result.refund.coins)} 金幣、${num(result.refund.stones)} 顆精煉石。`:result.success?`精煉成功！+${result.refineLevel}`:`精煉失敗，仍為 +${result.refineLevel}；已消耗 ${num(result.actualCost.coins)} 金幣及 ${num(result.actualCost.stones)} 顆精煉石。`;
    try{await animate(result);}catch{}if(!current())return;detail=await refinementClient.details(item.instanceId);if(!current())return;
    if(result.action!=='resetRefinement'&&detail.refineLevel<9){view='refine';try{quote=await refinementClient.preview(item.instanceId);}catch{view='details';quote=null;}}else{view='details';quote=null;}
   }catch(error){if(current()){if(settled){message.textContent='原交易已結算，最新資料尚未讀取完成；請重新讀取，不會再次扣款。';view='details';quote=null;detail=null;}else{message.textContent=pendingRefinement()?'結果確認中，請查回原交易。':(error.message||'操作未完成，請重新確認');if(!pendingRefinement()){view='details';quote=null;try{detail=await refinementClient.details(item.instanceId);}catch{}}}}}
-  finally{if(settled){const remainder=300-(performance.now()-started);if(remainder>0)await new Promise(resolve=>setTimeout(resolve,remainder));}busy=false;if(current())render();}
+  finally{ritual?.dispose();ritual=null;if(settled){const remainder=300-(performance.now()-started);if(remainder>0)await new Promise(resolve=>setTimeout(resolve,remainder));}busy=false;if(current())render();}
  }
- render();void load();return()=>{disposed=true;generation++;};
+ render();void load();return()=>{dispose();if(dialog.onClose===closeDetails)dialog.onClose=previousClose;};
 }
