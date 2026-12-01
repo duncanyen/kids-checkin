@@ -9,6 +9,14 @@ export const ITEM_CATEGORIES = [
     { key: 'scenes', label: '場景' },
     { key: 'other', label: '其他' }
 ];
+// Shop-only egg tab: keep the warehouse's existing poultry grouping unchanged.
+export const SHOP_CATEGORIES = [ITEM_CATEGORIES[0], { key: 'eggs', label: '蛋' }, ...ITEM_CATEGORIES.slice(1)];
+export function shopCategories(mode) {
+    return SHOP_CATEGORIES.filter(c => mode === 'sell' ? !['coops', 'dogs', 'scenes'].includes(c.key) : c.key !== 'eggs');
+}
+export function shopItemCategory(key) {
+    return Object.values(BREEDS).some(b => b.eggKey === key) ? 'eggs' : itemCategory(key);
+}
 export const COOP_NAMES = { 1: '基礎雞舍', 2: '中級雞舍', 3: '高級雞舍', 4: '特級雞舍', 5: '頂級雞舍' };
 export const coopName = level => COOP_NAMES[level || 1] || `Lv.${level} 雞舍`;
 export function itemCategory(key) {
