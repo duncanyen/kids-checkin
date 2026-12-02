@@ -1,4 +1,5 @@
 """Offline guards only. No credentials, cloud calls, deploys or pushes."""
+from unittest.mock import patch
 import copy, hashlib, importlib.util, io, json, subprocess, tempfile, unittest, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,6 +33,12 @@ class ReleaseGuards(unittest.TestCase):
   self.assertEqual(R.HELPER_SHA,hashlib.sha256((ROOT/'scripts/release-weekly-rankings-20261130.py').read_bytes()).hexdigest())
   self.assertEqual(len(R.TARGETS),4)
   for name,digest in R.PLAYER_FILES.items():self.assertEqual(hashlib.sha256(subprocess.check_output(['git','show',R.PLAYER_COMMIT+':'+name],cwd=ROOT)).hexdigest(),digest)
+ def test_changed_main_stops_before_any_cloud_access_or_publication(self):
+  with tempfile.TemporaryDirectory()as temp:
+   out=Path(temp)/'evidence';out.mkdir()
+   with patch.object(R,'load',return_value=W),patch.object(R,'main_ref',return_value='moved-main'),patch.object(W,'Cloud',side_effect=AssertionError('no cloud calls allowed')),patch.object(R,'prepare_player',side_effect=AssertionError('no player preparation allowed')):
+    with self.assertRaisesRegex(R.Stop,'PLAYER_MAIN_CHANGED'):R.prepare(out,ROOT)
+   self.assertEqual(list(out.iterdir()),[])
  def test_player_commit_uses_current_main_parent_only_selected_files(self):
   with tempfile.TemporaryDirectory()as temp:
    repo=Path(temp)/'repo';subprocess.run(['git','clone','--shared','--quiet',str(ROOT),str(repo)],check=True);out=Path(temp)/'evidence';out.mkdir()
@@ -43,4 +50,12 @@ class ReleaseGuards(unittest.TestCase):
    R.validate_player(out,{'repo':str(repo),'publicationCommit':commit},W)
    self.assertEqual(subprocess.check_output(['git','-C',str(repo),'rev-parse',commit+'^'],text=True).strip(),R.PLAYER_BASE)
    self.assertEqual(sorted(subprocess.check_output(['git','-C',str(repo),'diff','--name-only',R.PLAYER_BASE,commit],text=True).splitlines()),sorted(R.PLAYER_FILES))
+   for file in ['js/farm/battle-countdown.js','js/farm/scenery.js','js/farm/farm-presentation.js','js/farm/LobbyScene.js']:
+    self.assertEqual(subprocess.check_output(['git','-C',str(repo),'show',commit+':'+file]),subprocess.check_output(['git','-C',str(repo),'show',R.PLAYER_BASE+':'+file]))
+   required={'js/farm/MyFarmScene.js':['farmPresentationAssets','finishSceneAssets'], 'js/farm/VisitScene.js':['presentationFarm','handoffId','renderedTargetCleanliness','const group = await ('], 'js/farm/assets.js':["typeof prepareKeys!=='function'",'farmPresentationAssets']}
+   for file,markers in required.items():
+    source=subprocess.check_output(['git','-C',str(repo),'show',commit+':'+file],text=True)
+    for marker in markers:self.assertIn(marker,source)
+   controls=subprocess.check_output(['git','-C',str(repo),'show',commit+':js/farm/archery.js'],text=True);self.assertIn('bottom-112*unit-size/2',controls);self.assertIn('melee={x,y:button.y-size-28*unit}',controls)
+
 if __name__=='__main__':unittest.main()

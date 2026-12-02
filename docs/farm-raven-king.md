@@ -51,3 +51,5 @@
 ## main更新後重新綁定發布
 
 使用者回傳舊df6d39a工具在--prepare因PLAYER_MAIN_CHANGED_REVIEW_BEFORE_PREPARATION停止。該保護位於任何Functions來源上傳/PATCH與main push之前，舊目錄保留；不能用postcheck修復不存在的完整計畫，也不能直接只換PLAYER_BASE覆蓋已上線修正。重新以c58528f為父整合目前玩家來源，保留村落進場/場景預載/結算提示三項修正與左下角劍弓排列。後端候選/四支範圍/既有單次attempt標記保持，驗證後提供新固定工具與新目錄prepare/execute指令。
+
+重新綁定驗證完成：玩家候選8c261f0400aaadb5ac55b1b25fd488b5807fd21a、main父版本c58528f4c9fee0d0ee8107cf1fea378bd179bd93；後端仍固定5aea2b7。五項離線發布工具測試通過，新增main變動時在任何雲端查詢前停止；31檔獨立發布提交核對保留村落功能與左下角控制。整合後候選真實Phaser核心拉弓命中／伺服器確認扣血、村落首幀背景／素材失敗不啟戰、原Lobby點擊進場／快速重點／取消及重啟保護均通過。測試使用隔離MemoryDB與替身SDK，未操作正式資料。新工具準備失敗明示未送部署，要求新目錄；正式執行中斷仍只後檢，不重送。
