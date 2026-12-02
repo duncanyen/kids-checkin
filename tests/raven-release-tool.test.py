@@ -24,6 +24,34 @@ class ReleaseGuards(unittest.TestCase):
    with zipfile.ZipFile(io.BytesIO(out))as z:
     for name in self.before:self.assertEqual(z.read(name),self.new[name] if name in allowed else self.before[name])
     self.assertEqual('game/raven-core.js'in z.namelist(),function=='gameOpsFarmTransaction')
+ def test_archive_rebuild_is_byte_identical_across_wall_clock_times(self):
+  old=self.archive(self.before)
+  for function in ['gameOpsFarmTransaction','gameOpsAdmin']:
+   with patch('zipfile.time.localtime',return_value=(2026,12,2,1,0,0,2,336,0)):
+    first,manifest=R.patch_archive(old,self.new,W,function)
+   with patch('zipfile.time.localtime',return_value=(2026,12,3,23,59,58,3,337,0)):
+    rebuilt,repeated=R.patch_archive(old,self.new,W,function)
+   self.assertEqual(first,rebuilt)
+   self.assertEqual(manifest,repeated)
+ def test_saved_plan_bindings_across_time_and_tampering(self):
+  with tempfile.TemporaryDirectory()as temp:
+   out=Path(temp);targets=[];old=self.archive(self.before)
+   for name,data in self.new.items():
+    path=out/'replacement'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+   for region,function in R.TARGETS:
+    prefix=region+'-'+function
+    with patch('zipfile.time.localtime',return_value=(2026,12,2,1,0,0,2,336,0)):
+     new,manifest=R.patch_archive(old,self.new,W,function)
+    (out/(prefix+'-before.zip')).write_bytes(old);(out/(prefix+'-new.zip')).write_bytes(new)
+    (out/(prefix+'-before.private.json')).write_text('{}')
+    targets.append({'region':region,'function':function,'beforeSha256':R.sha(old),'newSha256':R.sha(new),'manifest':manifest,'metadataHash':W.digest(W.canonical({}))})
+   plan={'project':R.PROJECT,'candidate':R.COMMIT,'main':R.PLAYER_BASE,'publicationCommit':'a'*40,'toolSha256':R.sha(Path(R.__file__).read_bytes()),'targets':targets}
+   (out/'plan.private.json').write_text(json.dumps(plan));(out/'plan.sha256').write_text(W.digest(plan))
+   with patch.object(R,'load',return_value=W),patch.object(R,'validate_player'),patch('zipfile.time.localtime',return_value=(2026,12,3,23,59,58,3,337,0)):
+    self.assertEqual(R.bindings(out)[0],plan)
+    path=out/(R.TARGETS[0][0]+'-'+R.TARGETS[0][1]+'-new.zip')
+    path.write_bytes(path.read_bytes()+b'tampered')
+    with self.assertRaisesRegex(R.Stop,'PRIVATE_BASELINE_CHANGED'):R.bindings(out)
  def test_unknown_source_or_duplicate_new_module_cannot_be_replaced(self):
   before={**self.before,'farm-combat.cjs':b'an unreviewed production change'}
   with self.assertRaisesRegex(R.Stop,'CURRENT_SOURCE'):R.patch_archive(self.archive(before),self.new,W,'gameOpsFarmTransaction')

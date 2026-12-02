@@ -41,7 +41,10 @@ def patch_archive(data,replacements,w,function):
   buf=io.BytesIO()
   with zipfile.ZipFile(buf,'w') as dest:
    for row in rows:dest.writestr(copy.copy(row),replacements[row.filename] if row.filename in allowed else z.read(row))
-   for name in sorted(allowed-names):dest.writestr(name,replacements[name])
+   for name in sorted(allowed-names):
+    # ZipFile.writestr(str, ...) embeds wall-clock time. Rebuilds must be byte-identical.
+    info=zipfile.ZipInfo(name,date_time=(1980,1,1,0,0,0));info.create_system=3;info.external_attr=0o100644<<16;info.compress_type=zipfile.ZIP_STORED
+    dest.writestr(info,replacements[name])
  result=buf.getvalue();before=w.archive_map(data);after=w.archive_map(result)
  if set(before)-set(after) or set(after)-set(before)!={name for name in allowed if FILES[name][1] is None} or {name for name in before if before[name]!=after[name]}!={name for name in allowed if FILES[name][1] is not None}:raise Stop('SOURCE_CHANGE_SCOPE_NOT_EXACT')
  return result,after
@@ -128,6 +131,7 @@ def prepare(out,repo):
   targets.append({'region':region,'function':name,'metadataHash':w.digest(w.canonical(row)),'beforeSha256':sha(data),'newSha256':sha(patched),'manifest':manifest,'policyHash':w.policy(row)})
  plan={'project':PROJECT,'candidate':COMMIT,'releaseSettingsHash':w.digest(settings),'toolSha256':sha(Path(__file__).read_bytes()),'createdAt':time.time(),'targets':targets,'protected':protected(rows,w),'hosting':hosting,'main':main,'playerDataWrites':False,'frontendPublication':False,'repo':str(repo.resolve()),'publicationCommit':player}
  w.save(out/'plan.private.json',plan);(out/'plan.sha256').write_text(w.digest(plan)+'\n')
+ bindings(out) # Recheck saved bytes and player publication before reporting readiness.
  w.save(out/'summary.json',{'status':'RAVEN_RELEASE_PREPARED_NOT_EXECUTED','planHash':w.digest(plan),'functions':4,'publicationCommit':player,'playerFiles':list(PLAYER_FILES),'onlyChangedSourceFiles':list(FILES),'existingFeatureGatesPreserved':True,'frontendPublished':False,'output':str(out)})
  print(json.dumps(json.loads((out/'summary.json').read_text()),ensure_ascii=False,indent=2))
 
