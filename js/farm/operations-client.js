@@ -47,7 +47,13 @@ export function createGameOperationsClient(context,{timeoutMs=20000}={}) {
     }
     return{
         async farmTransaction(action,payload={},requestId=crypto.randomUUID()){
-            return withDeadline(async()=>(await connect('farm'))('gameOpsFarmTransaction',{...payload,action,requestId}),()=>Object.assign(Error('交易結果尚未確認，請以同一請求重試'),{code:'ops/timeout'}));
+            const expiresAt=Date.now()+timeoutMs,timeoutFailure=()=>Object.assign(Error('交易結果尚未確認，請以同一請求重試'),{code:'ops/timeout'});
+            try{return await withDeadline(async()=>{const api=await connect('farm');if(Date.now()>=expiresAt)throw timeoutFailure();return api('gameOpsFarmTransaction',{...payload,action,requestId});},timeoutFailure);}
+            catch(error){
+                // Refresh the isolated Auth bridge on the caller's next attempt. Never resend an economic action here.
+                if(['ops/timeout','functions/unauthenticated'].includes(error.code))connections.delete('farm');
+                throw error;
+            }
         },
         async dailyChallenges(action,payload={}) {
             return withDeadline(async()=> (await connect('daily'))('gameOpsDailyChallenges',{...payload,action}),

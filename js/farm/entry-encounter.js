@@ -5,3 +5,12 @@ export function farmActionsBlocked(scene, pendingBattle = false) {
         ['hornetEncounter','giantEncounter','moleEncounter','cobraEncounter','eagleEncounter','dragonEncounter','gorillaEncounter'].some(key => scene[key] && !scene[key].destroyed && !scene[key].settled) ||
         ['wolf','tiger'].some(key => scene[key]?.active && !scene[key].getData('resolved'));
 }
+
+/** Only the plain entry authorization is retried; farmCommand preserves its original request ID. */
+export async function confirmEntryEncounter(request,{isActive=()=>true,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ try{return await request();}catch(error){
+  if(!isActive()||!['ops/timeout','functions/unauthenticated','functions/unavailable','functions/deadline-exceeded'].includes(error?.code))throw error;
+  await wait(600);if(!isActive())throw error;
+  return request();
+ }
+}

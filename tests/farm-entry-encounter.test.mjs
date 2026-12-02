@@ -18,3 +18,11 @@ test('進場確認期間 HUD 隱藏導覽；一般交易不被誤認為怪物',a
  assert.equal(hasFarmHudEncounter({entryChecked:true,checkingEntry:true}),true);
  assert.equal(hasFarmHudEncounter({entryChecked:true,isHarvesting:true}),false);
 });
+
+test('plain entry retries one transient authorization failure, but never permission/update or departed scenes',async()=>{
+ const{confirmEntryEncounter}=await import('../js/farm/entry-encounter.js');
+ for(const code of ['ops/timeout','functions/unauthenticated','functions/unavailable','functions/deadline-exceeded']){let calls=0;const result=await confirmEntryEncounter(async()=>{if(++calls===1)throw Object.assign(Error('temporary'),{code});return{kind:null};},{wait:async()=>{}});assert.equal(calls,2);assert.equal(result.kind,null);}
+ for(const code of ['functions/permission-denied','functions/failed-precondition','ops/update-required','ops/other-tab']){let calls=0;await assert.rejects(confirmEntryEncounter(async()=>{calls++;throw Object.assign(Error('stop'),{code});},{wait:async()=>{}}));assert.equal(calls,1);}
+ let calls=0;await assert.rejects(confirmEntryEncounter(async()=>{calls++;throw Object.assign(Error('offline'),{code:'functions/unavailable'});},{wait:async()=>{}}));assert.equal(calls,2,'no unbounded retries');
+ let active=true;calls=0;await assert.rejects(confirmEntryEncounter(async()=>{calls++;throw Object.assign(Error('offline'),{code:'functions/unavailable'});},{isActive:()=>active,wait:async()=>{active=false;}}));assert.equal(calls,1,'a departed scene never resends');
+});

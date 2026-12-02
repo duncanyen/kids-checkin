@@ -1,6 +1,6 @@
-import { farmActionsBlocked } from './entry-encounter.js';
+import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js';
 import { isUncertainSteal } from './steal-request.js';
-import {FARM_BACKEND_ENABLED,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,hasPendingBackendBattle,farmNow,routeBackendChallenge} from './backend-client.js';
+import {FARM_BACKEND_ENABLED,farmSafety,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,hasPendingBackendBattle,farmNow,routeBackendChallenge} from './backend-client.js';
 import { maybeStartGiant } from './giant-trigger.js';
 import { restorePendingBattle } from './pending-battle.js';
 import { LayingVisit } from './laying-visit.js';
@@ -241,6 +241,7 @@ export default class MyFarmScene extends Phaser.Scene {
         if (this.checkingEntry || this.entryChecked || !this.farmData) return;
         const token = this.farmSceneToken, active = () => this.sys.isActive() && this.farmSceneToken === token;
         this.checkingEntry = true;
+        let entryStage='entry-encounter/authorize';
         try {
             // 里程碑也只在進場檢查，抓蟲／收蛋及擊倒後不臨時開下一場。
             for (const start of (FARM_BACKEND_ENABLED ? [] : this.farmData.giantChallenge ? [maybeStartGiant] : this.farmData.moleChallenge ? [maybeStartMole] : [maybeStartCobra, maybeStartGiant, maybeStartMole])) {
@@ -252,10 +253,10 @@ export default class MyFarmScene extends Phaser.Scene {
                     return;
                 }
             }
-            let authorized = FARM_BACKEND_ENABLED ? await farmCommand('homeEncounter', {}) : { kind: rollHomeBossEncounter(this.farmData.coopLevel) };
+            let authorized = FARM_BACKEND_ENABLED ? await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active}) : { kind: rollHomeBossEncounter(this.farmData.coopLevel) };
             if (!active()) return;
             if (authorized?.result && !authorized.challenge) {
-                authorized = await farmCommand('homeEncounter', {});
+                authorized = await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active});
                 if (!active()) return;
             }
             if (FARM_BACKEND_ENABLED && !routeBackendChallenge(this, authorized)) return;
@@ -265,6 +266,7 @@ export default class MyFarmScene extends Phaser.Scene {
             const kind = authorized?.kind;
             if (kind) {
                 this.preparingEncounter = true;
+                entryStage='entry-encounter/assets';
                 await ensureAssets(this, [...bossAssets(kind), equippedWeapon(this.farmData).icon]);
                 if (!active()) return;
                 // 包含伺服器原有會話；不改血量、期限或原始目標。
@@ -278,8 +280,11 @@ export default class MyFarmScene extends Phaser.Scene {
             }
             if (active()) this.entryChecked = true;
         } catch (error) {
-            if (active()) farmLoading.error('進場怪物確認失敗，請重試；尚未開放農場操作。', () => this.startEntryEncounter());
-            console.warn('farm-entry-encounter-failure', error?.code || error?.name || 'unknown');
+            if(active()){
+                if(farmSafety?.blocked)farmLoading.progress(100,'請先完成畫面上的版本更新、登入或交易確認。');
+                else farmLoading.error('進場怪物確認暫時失敗，請重試；農場操作仍受保護。',()=>this.startEntryEncounter(),{error,stage:entryStage});
+            }
+            console.warn('farm-entry-encounter-failure',JSON.stringify({stage:entryStage,code:error?.code||null,name:error?.name||'Error'}));
         } finally { if (this.farmSceneToken === token) { this.checkingEntry = false; this.preparingEncounter = false; if(this.entryChecked){this.updateEggCountdown();farmLoading.complete();} } }
     }
 

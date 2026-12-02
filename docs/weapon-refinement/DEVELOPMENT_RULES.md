@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新進場確認恢復正式發布授權（2026-12-02 台灣）：使用者回報統一進場怪物確認失敗訊息，要求修正並上線。允許修正前端farm認證/逾時連線恢復、純進場授權原ID一次重試、保留原始錯誤與專屬安全介面、client版本及隔離回歸；僅以最新main為父發布MyFarmScene.js/entry-encounter.js/operations-client.js/client-release.js四檔。不略過權威戰鬥驗證、不重送經濟交易、不改後端/Rules/Hosting/玩家資料/准入。不把尚無正式原error的個案斷言為已查明後端根因。見docs/farm-entry-confirmation-recovery.md。
+
 最新音訊載入修正與發布授權（2026-12-02 台灣）：使用者回報Failed to start the audio device/InvalidStateError code11，明確要求修正並上線。允許關閉目前未使用的Phaser音效初始化、client版本、隔離失敗注入與完整遊戲回歸、文件及原分支提交推送；僅以最新main為父發布main.js/client-release.js兩檔。不吞其他載入錯誤、不改其他前端/引擎/音訊素材/Functions/Rules/正式資料/准入。見docs/farm-audio-startup-fix.md。
 
 最新獒犬體型與路徑修正（2026-12-02 台灣）：使用者在已核准正式上線的英國獒犬功能中要求放大體型並沿用大白熊犬行走路徑。接續此正式功能的前端修正：共用雞舍前wander/goHome、保留慢走及到家後20秒坐下/睡眠、尺寸校準、隔離回歸；僅以現行main為父發布guard-dog-art.js/mastiff-routine.js/client-release.js三檔。不部署後端、不改攔截/租金/禁偷/玩家資料或准入。見docs/farm-english-mastiff.md最新修正節。
