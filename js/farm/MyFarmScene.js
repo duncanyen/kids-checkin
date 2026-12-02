@@ -68,6 +68,9 @@ export default class MyFarmScene extends Phaser.Scene {
         this.cobraEncounter = null;
         this.cobra = null;
         this.farmSceneToken = Symbol();
+        const resumeAfterSync=()=>{if(this.sys.isActive()&&!this.entryChecked&&!this.checkingEntry)void this.startEntryEncounter();};
+        window.addEventListener('nexus-farm-sync-ready',resumeAfterSync);
+        onSceneExit(this,()=>window.removeEventListener('nexus-farm-sync-ready',resumeAfterSync));
         this.henVisualKey = null;
         this.rubbishVisualKey = null;
         this.isHenSitting = false;
@@ -281,7 +284,7 @@ export default class MyFarmScene extends Phaser.Scene {
             if (active()) this.entryChecked = true;
         } catch (error) {
             if(active()){
-                if(farmSafety?.blocked)farmLoading.progress(100,'請先完成畫面上的版本更新、登入或交易確認。');
+                if(farmSafety?.blocked)farmLoading.progress(100,farmSafety.blocked==='recovery'?'正在同步遊戲資料…':'請先完成畫面上的版本更新或登入。');
                 else farmLoading.error('進場怪物確認暫時失敗，請重試；農場操作仍受保護。',()=>this.startEntryEncounter(),{error,stage:entryStage});
             }
             console.warn('farm-entry-encounter-failure',JSON.stringify({stage:entryStage,code:error?.code||null,name:error?.name||'Error'}));

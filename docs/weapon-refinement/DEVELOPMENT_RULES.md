@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新交易確認介面修正（2026-12-02 台灣）：使用者要求修正遊戲操作出現的交易結果確認頁並移除該頁。延續現行正式玩家前端修正範圍，改為背景唯讀查詢原收據與非阻擋式同步提示、保留未知結果的原ID/防重扣/跨分頁保護，隔離真實遊戲回歸及限定四檔前端發布。不清除未知交易、不自動重播經濟交易，不部署後端或修改正式資料/開關。見docs/farm-background-transaction-sync.md。
+
 最新進場確認恢復正式發布授權（2026-12-02 台灣）：使用者回報統一進場怪物確認失敗訊息，要求修正並上線。允許修正前端farm認證/逾時連線恢復、純進場授權原ID一次重試、保留原始錯誤與專屬安全介面、client版本及隔離回歸；僅以最新main為父發布MyFarmScene.js/entry-encounter.js/operations-client.js/client-release.js四檔。不略過權威戰鬥驗證、不重送經濟交易、不改後端/Rules/Hosting/玩家資料/准入。不把尚無正式原error的個案斷言為已查明後端根因。見docs/farm-entry-confirmation-recovery.md。
 
 最新音訊載入修正與發布授權（2026-12-02 台灣）：使用者回報Failed to start the audio device/InvalidStateError code11，明確要求修正並上線。允許關閉目前未使用的Phaser音效初始化、client版本、隔離失敗注入與完整遊戲回歸、文件及原分支提交推送；僅以最新main為父發布main.js/client-release.js兩檔。不吞其他載入錯誤、不改其他前端/引擎/音訊素材/Functions/Rules/正式資料/准入。見docs/farm-audio-startup-fix.md。
