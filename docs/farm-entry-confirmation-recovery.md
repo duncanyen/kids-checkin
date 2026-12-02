@@ -32,3 +32,5 @@
 只發布js/farm/MyFarmScene.js、entry-encounter.js、operations-client.js、client-release.js四檔，以現行main為父，不整支合併發布分支。保留先前noAudio修正與獒犬修正，不部署Functions／Rules／Hosting，不修改怪物、報酬、玩家資產或功能准入。
 
 本次新增entry helper export，MyFarmScene對該相依使用固定版本query（v=20261202-entry-recovery），避免快取中的舊helper缺少新export而讓整個module graph無法初始化。版本v2；版本化相依後實際認證失效進場恢復再驗通過，不加載兩套Phaser或重置交易。
+
+發布記錄：941ce8bc7daf734dcedcf4f91d8f24e702f6d5ff（父f23a496，4檔）及後續相依版本化f88c11be9cf4d1c4ebebfd59d404771c9ec1eef1（父941ce8b，2檔）已推main，ls-remote確認最新版f88c11b。沒有合併發布分支或部署Functions。公開4檔GET皆因工作區CONNECT 403無法讀回，Pages建置/公開hash及該使用者實機狀態尚未確認，不因讀回受限重送。若更新後仍拒絕，應取得新版entry-encounter/authorize或assets的原始code/message再處理真正後端或素材原因，不能用generic訊息推測並任意放寬驗證。
