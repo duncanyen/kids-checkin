@@ -23,7 +23,7 @@ async function shot(b,stamp,{offsetX=0,offsetY=0}={}){
 test('authoritative physics hits only exposed moon core, never wings/clones/melee or forged hit-count downgrade',async()=>{
  const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge,M=await import('../../js/farm/verified-combat.js');
  const at=b.startedAt+8000,p=await shot(b,at),hit=M.evaluateInputs(b,p,p.endAt);assert.equal(hit.hits.length,1);assert.ok(hit.battle.health<50000);
- const miss=await shot(b,at,{offsetX:80});assert.equal(M.evaluateInputs(b,miss,miss.endAt).hits.length,0);
+ const miss=await shot(b,at,{offsetX:80});const peripheral=M.evaluateInputs(b,miss,miss.endAt);assert.equal(peripheral.hits.length,1);assert.equal(peripheral.hits[0].hitZone,'body');assert.equal(peripheral.hits[0].damage,Math.floor(hit.hits[0].damage/3));assert.equal(hit.hits[0].hitZone,'core');const legacy={...b,ravenRulesVersion:2};assert.equal(M.evaluateInputs(legacy,miss,miss.endAt).hits.length,0);
  assert.throws(()=>M.evaluateInputs(b,{firstInputSeq:0,events:[{type:'tap',seq:0,at,x:195,y:300}],endAt:at},at),/INPUT_TAP_POINT/);
  assert.equal(M.arrowCollision({x:190,y:123},{x:210,y:123},{x:200,y:123,width:38,height:38,originY:.5,coreOpen:false},{x:200,y:123,width:38,height:38,originY:.5,coreOpen:false}),false);
  f.setTime(at);await assert.rejects(f.api.handle(f.req('battleAttack',{battleId:b.id,mode:'ranged',count:10000,combatVersion:2,damageVersion:4})),/只接受輸入/);
@@ -43,7 +43,7 @@ test('half-health transformation cannot teleport the authoritative core',async()
 
 test('new raven starts at 50k for 120 seconds with immediate authoritative core hits; old snapshots retain vulnerability windows',async()=>{
  const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge,R=await import('../../js/farm/raven-core.js'),M=await import('../../js/farm/verified-combat.js');
- assert.equal(b.health,50000);assert.equal(b.maxHealth,50000);assert.equal(b.deadline-b.startedAt,120000);assert.equal(b.approachEndsAt,b.startedAt);assert.equal(b.ravenRulesVersion,2);
+ assert.equal(b.health,50000);assert.equal(b.maxHealth,50000);assert.equal(b.deadline-b.startedAt,120000);assert.equal(b.approachEndsAt,b.startedAt);assert.equal(b.ravenRulesVersion,3);
  for(const offset of [0,250,1000,2999,3000,4500,6000,15000,17000])assert.equal(R.ravenCoreBody(b,b.startedAt+offset).coreOpen,true);
  const p=await shot(b,b.startedAt+50),preview=M.evaluateInputs(b,p,p.endAt);assert.equal(preview.hits.length,1);assert.ok(preview.battle.health<50000);
  f.setTime(p.endAt);const request=f.req('battleAttack',{battleId:b.id,combatVersion:2,damageVersion:4,inputProtocol:1,...p});
@@ -51,4 +51,13 @@ test('new raven starts at 50k for 120 seconds with immediate authoritative core 
  const legacy={...b,ravenRulesVersion:undefined,maxHealth:100000,health:100000,approachEndsAt:b.startedAt+3000,deadline:b.startedAt+180000};
  assert.equal(R.ravenCoreBody(legacy,legacy.startedAt+500).coreOpen,false);assert.equal(R.ravenCoreBody(legacy,legacy.startedAt+4500).coreOpen,false);assert.equal(R.ravenCoreBody(legacy,legacy.startedAt+8000).coreOpen,true);assert.equal(legacy.deadline-legacy.startedAt,180000);
  const expired=await fixture(),eb=(await expired.api.handle(expired.req('homeEncounter'))).result.challenge;expired.setTime(eb.deadline);const loss=(await expired.api.handle(expired.req('battleSettle',{battleId:eb.id}))).result;assert.equal(loss.outcome,'loss');assert.equal(expired.farm().coins,5000);
+});
+
+test('peripheral body damage is server verified once, core wins over body, and visual clones never add hit zones',async()=>{
+ const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge,M=await import('../../js/farm/verified-combat.js');
+ const body=await shot(b,b.startedAt+8000,{offsetX:80}),expected=M.evaluateInputs(b,body,body.endAt);assert.equal(expected.hits.length,1);assert.equal(expected.hits[0].hitZone,'body');
+ assert.equal(M.monsterBodies({...b,health:20000},body.endAt).length,2);
+ f.setTime(body.endAt);const req=f.req('battleAttack',{battleId:b.id,combatVersion:2,damageVersion:4,inputProtocol:1,...body});const first=(await f.api.handle(req)).result;assert.equal(first.health,expected.battle.health);assert.equal(first.hits[0].damage,expected.hits[0].damage);assert.deepEqual((await f.api.handle(req)).result,first);
+ const outside=await fixture(),ob=(await outside.api.handle(outside.req('homeEncounter'))).result.challenge,p=await shot(ob,ob.startedAt+8000,{offsetX:160});assert.equal(M.evaluateInputs(ob,p,p.endAt).hits.length,0);
+ const core=await shot(ob,ob.startedAt+8000),hit=M.evaluateInputs(ob,core,core.endAt);assert.equal(hit.hits.length,1);assert.equal(hit.hits[0].hitZone,'core');assert.equal(hit.battle.attacks.ranged,1);
 });

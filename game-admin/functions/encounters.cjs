@@ -1,6 +1,6 @@
 /** Trusted entry-only encounter policy. Defaults preserve the shipped encounter distribution. */
 const D=require('./domain.cjs');
-const NAMES={raven:'蝕月鴉王',wolf:'大野狼',tiger:'老虎',dragon:'烈火龍',gorilla:'金剛',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',mole:'地鼠',hornet:'虎頭蜂'};
+const NAMES={raven:'蝕月烏鴉',wolf:'大野狼',tiger:'老虎',dragon:'烈火龍',gorilla:'金剛',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',mole:'地鼠',hornet:'虎頭蜂'};
 const BOSS_ORDER=['gorilla','dragon','eagle','hornet'],MILESTONE_ORDER=['cobra','giant','mole'];
 const KILL_TYPES=['wolf','tiger','eagle'];
 const scope=(enabled,minLevel,rate)=>({enabled,minLevel,rate});

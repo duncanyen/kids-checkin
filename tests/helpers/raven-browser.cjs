@@ -3,8 +3,8 @@ exports.run=async({page,calls,db,errors})=>{
  const out='/tmp/nexus-raven';fs.mkdirSync(out,{recursive:true});
  await page.waitForFunction(()=>!!window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter);
 
- const state=await page.evaluate(()=>{const e=window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter;return{health:e.health,kind:e.battle.kind,protocol:e.battle.inputProtocol,melee:e.archery.meleeLabel.text,bow:e.archery.label.text,selected:e.archery.selected,duration:e.battle.deadline-e.battle.startedAt,immediate:e.battle.approachEndsAt===e.battle.startedAt};});
- assert.equal(state.health,50000);assert.equal(state.duration,120000);assert.equal(state.immediate,true);assert.equal(state.protocol,1);assert.equal(state.melee,'近戰無效');assert.equal(state.selected,true);assert.equal(state.bow,'弓箭 ✓');
+ const state=await page.evaluate(()=>{const e=window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter;return{health:e.health,kind:e.battle.kind,protocol:e.battle.inputProtocol,melee:e.archery.meleeLabel.text,bow:e.archery.label.text,selected:e.archery.selected,name:e.spec.name,shadow:!!e.shadow,clones:!!e.clones,version:e.battle.ravenRulesVersion,duration:e.battle.deadline-e.battle.startedAt,immediate:e.battle.approachEndsAt===e.battle.startedAt};});
+ assert.equal(state.name,'蝕月烏鴉');assert.equal(state.shadow,false);assert.equal(state.clones,false);assert.equal(state.version,3);assert.equal(state.health,50000);assert.equal(state.duration,120000);assert.equal(state.immediate,true);assert.equal(state.protocol,1);assert.equal(state.melee,'近戰無效');assert.equal(state.selected,true);assert.equal(state.bow,'弓箭 ✓');
  await page.screenshot({path:out+'/raven-390.png'});
 
  const shot=await page.evaluate(async()=>{
@@ -15,6 +15,7 @@ exports.run=async({page,calls,db,errors})=>{
  try{await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter.health<50000,null,{timeout:4000});}catch(error){console.log('SHOT',shot,'CALLS',calls.filter(c=>c.action==='battleAttack'),await page.evaluate(async()=>{const s=window.__farmGame.scene.getScene('MyFarmScene'),a=s.ravenEncounter.archery,c=(await import('/js/farm/backend-client.js')).verifiedInputFor(s.ravenEncounter.battle);return{drag:a.drag,next:a.nextShot,health:c.current.health,pending:c.pendingCount,state:c.current.inputState,sceneTime:s.time.now};}));throw error;}
  await page.evaluate(async()=>{const e=window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter;window.__ravenInput=(await import('/js/farm/backend-client.js')).verifiedInputFor(e.battle);});await page.waitForFunction(()=>window.__ravenInput.confirmed.health<50000);
  await page.screenshot({path:out+'/raven-hit-390.png'});
+ const clear=await page.evaluate(()=>{const e=window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter;return e.phaseLabel.getBounds().top>=e.sprite.getBounds().bottom&&e.healthHUD.root.getBounds().top>=e.sprite.getBounds().bottom;});assert.equal(clear,true,'status label must not cover the raven artwork');
 
  // UI selection cannot arm a melee attack on the flying boss.
  await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter.archery.meleeButton.emit('pointerdown'));

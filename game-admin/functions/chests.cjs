@@ -1,6 +1,6 @@
 /** Chest configuration and fulfilment. No client outcomes, prices or random values are accepted. */
 const crypto=require('node:crypto'),D=require('./domain.cjs');
-const MONSTERS=Object.freeze({raven:'蝕月鴉王',wolf:'大野狼',tiger:'老虎',gorilla:'金剛',mole:'地鼠',dragon:'烈火龍',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',hornet:'虎頭蜂'});
+const MONSTERS=Object.freeze({raven:'蝕月烏鴉',wolf:'大野狼',tiger:'老虎',gorilla:'金剛',mole:'地鼠',dragon:'烈火龍',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',hornet:'虎頭蜂'});
 const MAX_COINS=1000000000;
 const DEFAULTS=Object.freeze(Object.fromEntries(Object.keys(MONSTERS).map(kind=>{
  if(kind==='raven')return[kind,{dropRate:100,coins:{enabled:true,min:1000,max:3000},items:[{itemId:'moonstones',quantity:1}]}];
