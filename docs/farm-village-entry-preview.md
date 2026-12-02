@@ -34,3 +34,7 @@
 Chromium長任務觀測保存在summary，含畫面擷取等測試活動，不宣稱所有裝置零長任務或零卡頓。實體手機與網路環境的流暢度仍待使用者驗收；本次沒有為追求速度略過權限或戰鬥確認。
 
 截圖及原始摘要：/tmp/nexus-village-presentation；提供副本於/workspace/exports/village-entry-review-20261202。確認後才另行更新正式發布候選與固定檔案雜湊。
+
+## 後續main發布核准與結果
+
+使用者隨後明確要求「請提交github main」。以現行main 6a6e53c為父，僅移植本次八個玩家JS檔；解決頂部import及client marker相依差異，排除未部署鴉王與predatorArchery等待發布內容。候選在獨立8033伺服器驗證25項Node測試、新展示/慢圖/首幀/圖片失敗與原進場/取消/重啟流程通過。正式提交c58528f4c9fee0d0ee8107cf1fea378bd179bd93已推main；ls-remote核對一致。無後端部署或資料寫入。公開Pages GET回HTTP403，不能從此環境確認Pages建置與既有PWA快取；Git推送不等同公開檔案已驗證。
