@@ -81,3 +81,28 @@ test('reward grants and Phase 3 refinement debit share the same material balance
  const f=await require('./helpers/refinement-fixture.cjs').fixture(),before=await f.farm(),stone=S.createStoneRewardService({db:f.db,now:()=>f.clock.stamp,enabled:()=>true,trustedReady:()=>true}),cfg=S.defaults('refine-integration');cfg.checkin.days[1]=S.rule('checkin-day');await stone.publishConfiguration('operator',{config:cfg,expectedRevision:0},crypto.randomUUID());
  const daily=require('../functions/daily-challenges.cjs').createDailyChallenges({db:f.db,now:()=>f.clock.stamp,player:f.player,playerSession:f.player,throttle:async()=>{},stoneRewards:stone}),state=await daily.handle(f.request('status')),c=state.challenges.checkin;await daily.handle(f.request('claim',{type:'checkin',dateKey:state.dateKey,cycleId:c.cycleId,day:c.day}));assert.equal((await f.farm()).refinementStones,before.refinementStones+1);await f.execute(await f.quote());assert.equal((await f.farm()).refinementStones,before.refinementStones);assert.equal((await f.state()).refineLevel,1);assert.equal((await f.farm()).refinement_stone,undefined);
 });
+
+test('pre-raven immutable material versions retain exact content hash and continue daily/chest rewards',async()=>{
+ const f=await fixture(),legacy=S.defaults('pre-raven');delete legacy.chests.raven;
+ assert.deepEqual(S.validate(legacy),legacy);const hash=D.fingerprint(legacy);
+ await f.publish(legacy,1);
+ const version=f.db.data.get(S.versionPath('pre-raven'));assert.equal(version.contentHash,hash);
+ const stored=structuredClone([...f.db.data]);
+ const active=await f.db.runTransaction(t=>S.active(f.db,t,f.clock.stamp));
+ assert.deepEqual(active.config,legacy);assert.equal(active.contentHash,hash);
+ const snap=await f.db.runTransaction(t=>f.stone.captureChest(t,'raven',f.clock.stamp,f.actor));
+ assert.equal(snap.version,'pre-raven');assert.equal(snap.rule.enabled,false);assert.equal(snap.rule.chanceBp,0);
+ assert.deepEqual([...f.db.data],stored,'configuration reads must not rewrite immutable versions or player assets');
+ const day=await f.claim();assert.equal(day.refinementStoneReward.version,'pre-raven');
+ const chest=(await f.win()).result.chest;const opened=(await f.api.handle(f.request('openChest',{chestId:chest.id}))).result;
+ assert.equal(opened.refinementStoneReward.version,'pre-raven');assert.equal(opened.refinementStoneReward.quantity,1);
+ assert.equal(f.db.data.get(S.versionPath('pre-raven')).contentHash,hash);
+ f.db.data.get(S.versionPath('pre-raven')).mission.min=999;
+ await assert.rejects(f.db.runTransaction(t=>S.active(f.db,t,f.clock.stamp)),{code:'failed-precondition'});
+});
+test('legacy compatibility only permits absent raven; unknown/missing legacy/malformed explicit raven still reject',()=>{
+ const legacy=S.defaults();delete legacy.chests.raven;
+ for(const id of Object.keys(legacy.chests)){const bad=structuredClone(legacy);delete bad.chests[id];assert.throws(()=>S.validate(bad),{code:'invalid-argument'});}
+ for(const change of [c=>c.chests.unknown=S.rule('box-open'),c=>c.chests.raven=null,c=>c.chests.raven={...S.rule('box-open'),chanceBp:10001},c=>c.chests=[]]){const bad=structuredClone(legacy);change(bad);assert.throws(()=>S.validate(bad),{code:'invalid-argument'});}
+ const current=S.defaults();assert.deepEqual(S.validate(current),current);assert.equal(current.chests.raven.enabled,false);
+});

@@ -15,3 +15,16 @@ test('material settings cannot add unavailable activities or original chest drop
 module.exports={setup};
 test('publishing through operations invalidates existing player quote without deducting assets',async()=>{const f=await require('./helpers/refinement-fixture.cjs').fixture(),q=await f.quote(),stats=require('../functions/refinement-statistics.cjs').createRefinementStatistics({db:f.db,now:()=>f.clock.stamp}),ops=Ops.createRefinementOperations({db:f.db,now:()=>f.clock.stamp,statistics:stats}),call=(action,payload={})=>ops.handle({uid:'operator',user:{customClaims:{role:'admin',refinementPermissions:['read','edit','publish','risk']}},action,payload,requestId:crypto.randomUUID()});const b=(await call('refinementOverview')).bundle;b.refining.levels[0].coins=1234;const d=await call('refinementSaveDraft',{bundle:b,reason:'交易中途設定變更'}),v=await call('refinementValidateDraft',{draftId:d.id,expectedRevision:d.revision});await call('refinementPublishDraft',{draftId:d.id,expectedRevision:d.revision,validationHash:v.validationHash,confirm:true,pityPolicy:'preserve-target-failures'});const before=await f.farm();await assert.rejects(f.execute(q),e=>e.reason==='QUOTE_STALE');assert.deepEqual(await f.farm(),before);});
 test('refinement-scoped read-only operator cannot bypass new permissions through legacy asset/settings writers',async()=>{const f=await setup();f.rights.value=['read'];for(const action of ['adjustPlayerCoins','adjustPlayerItem','saveSettings','saveGift','saveCombatBalance','saveAnnouncement'])await assert.rejects(f.call(action,{}),{code:'permission-denied'});assert.ok(await f.call('dashboard'));});
+
+test('overview and historical draft review accept published nine-monster material versions without changing hashes or assets',async()=>{
+ const f=await setup(),bundle=f.bundle();delete bundle.stones.chests.raven;
+ const assets=()=>[...f.db.data].filter(([path])=>!path.startsWith('ops_limits/'));
+ const draft=await f.save(bundle),published=await f.publish(draft),before=structuredClone(assets());
+ const overview=await f.call('refinementOverview');assert.equal(overview.bundle.stones.version,published.version);
+ assert.equal(Object.keys(overview.bundle.stones.chests).length,9);assert.equal(Object.hasOwn(overview.bundle.stones.chests,'raven'),false);
+ assert.deepEqual(assets(),before);
+ const hash=f.db.data.get(Stone.versionPath(published.version)).contentHash;assert.equal(D.fingerprint(overview.bundle.stones),hash);
+ const next=await f.save(overview.bundle),preview=await f.preview(next);assert.equal(preview.publishable,true);
+ assert.equal(f.db.data.get(Stone.versionPath(published.version)).contentHash,hash);
+ const restored=await f.call('refinementRestoreDraft',{releaseId:published.releaseId,reason:'驗證舊版設定可回復草稿'});assert.equal((await f.preview(restored)).publishable,true);
+});

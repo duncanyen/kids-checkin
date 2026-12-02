@@ -16,7 +16,10 @@ function validate(raw){
  if(!raw||raw.schemaVersion!==1||typeof raw.version!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(raw.version))D.fail('invalid-argument','材料設定版本無效');
  const base=defaults(),days=raw.checkin?.days;
  if(typeof raw.checkin?.enabled!=='boolean'||raw.checkin.cycle!==base.checkin.cycle||raw.checkin.claimLimit!==1||!days||Object.keys(days).sort().join(',')!=='1,2,3,4,5,6,7')D.fail('invalid-argument','簽到材料設定不完整');
- if(!raw.chests||Object.keys(raw.chests).sort().join(',')!==Object.keys(base.chests).sort().join(','))D.fail('invalid-argument','怪物材料來源不完整');
+ // Pre-raven immutable versions contain nine monsters. Preserve their exact shape/hash;
+ // captureChest already treats an absent raven rule as disabled (no backfill).
+ const chestIds=raw.chests&&Object.keys(raw.chests),knownIds=Object.keys(base.chests);
+ if(!chestIds||Array.isArray(raw.chests)||knownIds.some(id=>id!=='raven'&&!Object.hasOwn(raw.chests,id))||chestIds.some(id=>!Object.hasOwn(base.chests,id)))D.fail('invalid-argument','怪物材料來源不完整');
  const gift=validateRule(raw.gift,'existing-gift-claim');if(gift.chanceBp!==10000)D.fail('invalid-argument','明確禮包物品必須保證交付，不可改成抽選');
  for(const id of ['weekly','encyclopedia'])if(raw.extensions?.[id]?.enabled!==false||raw.extensions[id].implemented!==false)D.fail('invalid-argument','尚未實作的活動／圖鑑來源不可啟用');
  return{schemaVersion:1,version:raw.version,effectiveAt:D.integer(raw.effectiveAt,0,8640000000000000),checkin:{enabled:raw.checkin.enabled,cycle:base.checkin.cycle,claimLimit:1,days:Object.fromEntries(Object.entries(days).map(([id,v])=>[id,validateRule(v,'checkin-day')]))},mission:validateRule(raw.mission,'taipei-day'),chests:Object.fromEntries(Object.entries(raw.chests).map(([id,v])=>[id,validateRule(v,'box-open')])),gift,extensions:base.extensions};
