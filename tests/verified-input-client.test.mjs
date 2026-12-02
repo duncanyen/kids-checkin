@@ -15,3 +15,9 @@ test('after an in-flight acknowledgement, expired unsent input is removed withou
  const c=createVerifiedInputClient(server,{now:()=>now,request:async(p,id)=>{calls.push({p,id});const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);server=out.battle;if(calls.length===1)await new Promise(r=>release=r);return response(out);}});
  try{c.tap(tapPoint(server,now));const work=c.flush();await new Promise(r=>setImmediate(r));now+=300;assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);now+=6000;c.advance();release();await work;assert.equal(c.pendingCount,0);assert.equal(server.inputState.nextSeq,1);assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);await c.flush();assert.equal(calls[1].p.firstInputSeq,1);assert.equal(calls[1].p.events.length,1);assert.equal(calls[1].p.events[0].at,now);assert.equal(c.current.inputState.nextSeq,2);}finally{c.destroy();}
 });
+
+test('Firebase deadline-exceeded is recoverable with the same sent batch after a long delay',async()=>{
+ let now=110000,server=battle(),first=true;const receipts=new Map(),ids=[],errors=[];
+ const c=createVerifiedInputClient(server,{now:()=>now,onError:e=>errors.push(e),request:async(p,id)=>{ids.push(id);if(receipts.has(id))return receipts.get(id);const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);server=out.battle;receipts.set(id,response(out));if(first){first=false;throw Object.assign(Error('lost response'),{code:'functions/deadline-exceeded'});}return response(out);}});
+ try{assert.equal(c.tap(tapPoint(server,now)),true);await assert.rejects(c.flush());now+=6000;c.advance();await c.flush();assert.equal(ids[0],ids[1]);assert.equal(server.attacks.melee,1);assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);await c.flush();assert.equal(c.current.inputState.nextSeq,2);assert.ok(!errors.some(e=>e.message==='INPUT_CLIENT_BLOCKED'));}finally{c.destroy();}
+});
