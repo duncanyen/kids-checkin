@@ -20,7 +20,8 @@ exports.run=async({page,calls,db,errors})=>{
  await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter.archery.meleeButton.emit('pointerdown'));
  assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').ravenEncounter.archery.selected),true);
  await page.setViewportSize({width:320,height:568});await page.waitForTimeout(300);await page.screenshot({path:out+'/raven-320.png'});
- const positions=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('MyFarmScene'),a=s.ravenEncounter.archery,c=s.cameras.main;return{left:a.meleeButton.x,right:a.button.x,bowY:a.bow.y,center:(a.meleeButton.x+a.button.x)/2,zoom:c.zoom};});assert.ok(positions.left<positions.center&&positions.right>positions.center);
+ const positions=await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('MyFarmScene'),a=s.ravenEncounter.archery;return{meleeX:a.meleeButton.x,bowX:a.button.x,meleeY:a.meleeButton.y,bowY:a.button.y,pullX:a.bow.x,size:a.button.displayWidth,zoom:s.cameras.main.zoom};});assert.equal(positions.meleeX,positions.bowX);assert.ok(positions.meleeY<positions.bowY);assert.ok(positions.bowX+positions.size/2<positions.pullX);assert.ok(positions.size*positions.zoom>=47.9);
+
  assert.deepEqual(errors,[]);assert.equal(calls.filter(c=>c.action==='homeEncounter'&&!c.verifyOnly).length,1);
- fs.writeFileSync(out+'/summary.json',JSON.stringify({passed:true,realPhaser:true,memoryDB:true,health100000:true,realMouseShot:true,serverConfirmedCoreHit:true,meleeDisabled:true,bowPreserved:true,errors},null,2));console.log('PASS actual raven entry, atlas animation, authoritative input protocol, left disabled melee/right bow, 390/320px and no page errors');
+ fs.writeFileSync(out+'/summary.json',JSON.stringify({passed:true,realPhaser:true,memoryDB:true,health100000:true,realMouseShot:true,serverConfirmedCoreHit:true,meleeDisabled:true,bowPreserved:true,errors},null,2));console.log('PASS actual raven entry, atlas animation, authoritative input protocol, lower-left vertical melee/bow selectors, 390/320px and no page errors');
 };

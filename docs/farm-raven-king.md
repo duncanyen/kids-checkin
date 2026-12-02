@@ -41,3 +41,5 @@
 四項離線發布工具測試通過（tests/raven-release-tool.test.py）：每支函式差異範圍、新模組唯一性、未知來源/替換檔篡改拒絕、固定31檔雜湊、以main為父建立選定檔案提交。沒有在隔離測試中使用雲端憑證、部署或推送正式main。
 
 操作：在Cloud Shell的新私人目錄下載固定版本的 release-raven-king.py，先 --prepare --output "$NEXUS_RAVEN/result"，再用同一目錄 --execute-approved。若中斷，保留目錄，只執行 --postcheck。正式是否完成仍須以回傳 RAVEN_RELEASE_VERIFIED 與公開檔案雜湊為準。
+
+2026-12-02 後續介面調整：依使用者指示，兩個選取按鈕改在左下角垂直排列，劍上弓下，保留下方中央實際拉弓。按鈕最少48 CSS px，與中央拉弓/拉弦區分離。僅調整玩家前端，原後端候選不變；未回傳正式發布結果，main仍為6a6e53c。

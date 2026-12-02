@@ -19,8 +19,15 @@ export class ArcheryControls {
         this.help=s.add.text(0,0,'',{fontSize:'13px',color:'#fff2cc',backgroundColor:'#593b27',padding:5,align:'center'}).setOrigin(.5).setDepth(39);
         this.layout=()=>{
             this.cancel();
-            const view=farmView(s),{bow,help}=archeryControlLayout(view),button={x:view.left+view.width-40,y:view.top+view.height*.52},melee={x:view.left+40,y:button.y};this.meleeButton.setPosition(melee.x,melee.y);this.meleeLabel.setPosition(melee.x,melee.y+39);
-            const verified=this.encounter.battle?.inputProtocol===1?arenaProjection(s).to(ARENA.bow):bow;this.bow.setPosition(verified.x,verified.y);this.button.setPosition(button.x,button.y);this.label.setPosition(button.x,button.y+39);this.help.setPosition(help.x,help.y);
+            const view=farmView(s),{bow,help}=archeryControlLayout(view);
+            // Keep both selectors at the lower left, clear of the central bow/pull path.
+            const unit=1/view.zoom,size=Math.max(62,48*unit),x=view.left+12*unit+size/2;
+            const bottom=view.top+view.height,button={x,y:bottom-112*unit-size/2};
+            const melee={x,y:button.y-size-28*unit},labelGap=size/2+8*unit;
+            this.meleeButton.setDisplaySize(size,size).setPosition(melee.x,melee.y);
+            this.button.setDisplaySize(size,size);
+            this.meleeLabel.setPosition(melee.x,melee.y+labelGap);
+            const verified=this.encounter.battle?.inputProtocol===1?arenaProjection(s).to(ARENA.bow):bow;this.bow.setPosition(verified.x,verified.y);this.button.setPosition(button.x,button.y);this.label.setPosition(button.x,button.y+labelGap);this.help.setPosition(help.x,help.y);
         };
         s.events.on('farm-viewport-resize',this.layout);this.layout();
         const select=ranged=>{if(!ranged&&this.encounter.spec.flying||ranged&&!this.getBow())return;if(this.selected===ranged)return;this.selected=ranged;this.cancel();if(this.encounter.battle)recordBattleModeSwitch(this.encounter.battle.id,ranged?'ranged':'melee',this.encounter.battle);this.refresh();};
