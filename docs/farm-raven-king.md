@@ -67,3 +67,5 @@
 雞舍3級／優先5%／三分鐘防重抽／寶箱1000–3000與月光石均不變；精煉主開關／白名單／統計／移轉／原材料相容修正不動。預備發布後端只修改兩區FarmTransaction的farm-combat.cjs、game/combat-rules.js、game/raven-core.js及兩區Admin的game/combat-rules.js；玩家僅raven-core.js、raven.js、combat-rules.js、client-release.js四檔。須先部署並核對後端才推main。
 
 隔離驗證：先執行prepare-game-admin同步共用模型，389項後端測試全通過。新服務測試在出場50ms送弓箭、伺服器確認扣血及重送不重扣、兩分鐘結算、所有出場階段核心開放、舊戰鬥遮蔽週期保留；新規則不接受偽造近戰或命中數。真實Phaser／MemoryDB及滑鼠拉弓390/320px通過，確認50000、120秒、立即開始、伺服器扣血及左下控制位置。第一輪與後端全套併行時實際移動核心的單箭未命中，單獨回歸實際命中通過；不更改遊戲命中寬度來迎合測試。尚未正式部署。
+
+固定調整來源de606b66209bc1f787c8e73197633f6d658c663a、玩家父版本1613f407073dd3ecfc3334de6b5a18d153813af5。scripts/release-raven-tuning.py沿用來源限定發布保護；FarmTransaction三檔、Admin一檔，完整zip其餘內容（含材料相容修正）逐檔保留。四支來源／設定／IAM及非目標服務／Hosting／main後檢通過後才推四檔玩家提交。原鴉王／精煉石修正attempt均不碰，新操作獨立單次marker；中斷只postcheck。7項離線發布guard測試通過：精確兩類函式範圍、來源／替換篡改拒絕、跨時間ZIP一致、完整保存計畫bindings／竄改拒絕、main變動先停止、以現行main為父且僅四檔變更、村落修正與archery／精煉UI保持。正式狀態以RAVEN_TUNING_RELEASE_VERIFIED及公開檔案核對為準。
