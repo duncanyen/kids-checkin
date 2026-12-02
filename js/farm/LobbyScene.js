@@ -1,6 +1,8 @@
+import {farmPresentationAssets} from './farm-presentation.js';
+import {equippedWeapon} from './combat-rules.js';
 import { farmLoading } from './loading-ui.js';
 import { mountHalloween } from './halloween.js';
-import { preloadSceneAssets, finishSceneAssets, ensureAssets, ALL_ASSETS } from './assets.js';
+import { preloadSceneAssets, finishSceneAssets, ensureAssets, bossAssets,navigateFarmScene } from './assets.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { configureFarmViewport } from './viewport.js';
 import { readFarm } from '../live-reads.js';
@@ -34,7 +36,7 @@ export default class LobbyScene extends Phaser.Scene {
         mountHalloween(this, { lobby: true });
         this.add.image(224, 50, 'ui_wood').setDisplaySize(300, 65);
         this.titleText = this.add.text(224, 50, '村落', { ...villageText, fontSize: '20px', fontStyle: 'bold', wordWrap: { width: 230 }, align: 'center' }).setOrigin(0.5);
-        this.button(42, 50, '‹ 返回', () => this.scene.start('MyFarmScene'), 58);
+        this.button(42, 50, '‹ 返回', () => {void navigateFarmScene(this,'MyFarmScene');}, 58);
         this.nav = this.add.container();
         this.content = this.add.container();
         this.pager = this.add.container();
@@ -233,14 +235,17 @@ export default class LobbyScene extends Phaser.Scene {
                         readFarm(doc(db, 'groups', groupId, 'users', member.accountId)),
                         import('./backend-client.js'),
                         import('./visit-entry.js'),
-                        ensureAssets(this, ALL_ASSETS),
                     ]);
                     if (!active()) return;
                     if (!snapshot.exists() || !snapshot.data().farm) throw new Error('這位成員尚未建立雞舍。');
                     farmLoading.progress(70, '正在準備村落…');
+                    // Finish target scenery before starting its server battle clock.
+                    await ensureAssets(this,farmPresentationAssets(snapshot.data().farm,{liveBreeds:true}));
+                    if(!active())return;
                     const result = backend.FARM_BACKEND_ENABLED ? await preparation.prepareVisitEntry({ targetGroupId: groupId, targetAccountId: member.accountId, ownFarm: this.registry.get('myFarmData') }, { command: backend.farmCommand, active }) : null;
                     if (!active()) return;
-                    const preparedEntry = result ? { ...result, sourceGroupId: CURRENT_GROUP_ID, sourceAccountId: CURRENT_ACCOUNT_ID, group: verifiedGroup, farm: snapshot.data().farm } : null;
+                    const kind=result?.authorized?.kind;if(kind){await ensureAssets(this,[...bossAssets(kind),equippedWeapon(this.registry.get('myFarmData')).icon]);if(!active())return;}
+                    const preparedEntry = result ? { ...result, handoffId:crypto.randomUUID(), sourceGroupId: CURRENT_GROUP_ID, sourceAccountId: CURRENT_ACCOUNT_ID, group: verifiedGroup, farm: snapshot.data().farm } : null;
                     farmLoading.progress(95, '即將進入村落…');
                     clearTimeout(this.entryLoadingTimer);this.entryLoadingTimer=null;
                     this.entryLoadingHandoff = true;

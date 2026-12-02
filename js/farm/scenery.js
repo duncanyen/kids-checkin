@@ -8,8 +8,8 @@ import { predatorDestination, reflowPredatorPatrol } from './predators.js';
 export function addFarmBackground(scene, field = false) {
     const image = scene.add.image(0, 0, field ? 'farm_map' : 'farm_background').setOrigin(0, 0).setDepth(-10);
     let previous, requested='default', displayed='default', token=0, alive=true;
-    if(field)scene.displayedFarmSceneId='default';
     const themeFarm=()=>scene.sys.settings.key==='VisitScene'?scene.targetFarmData:scene.registry.get('myFarmData');
+    if(field){const id=activeSceneId(themeFarm()),theme=FARM_SCENES[id];if([theme.portrait,theme.landscape].every(key=>scene.textures.exists(key)))requested=displayed=id;scene.displayedFarmSceneId=displayed;}
     const syncTheme=()=>{
         if(!field)return;
         const id=activeSceneId(themeFarm());if(id===requested)return;
@@ -35,12 +35,13 @@ export function addFarmBackground(scene, field = false) {
         previous = map;
     };
     resize();syncTheme();
-    scene.events.on('update',syncTheme);
+    scene.events.on('farm-theme-change',syncTheme);
+    scene.registry.events.on('changedata-myFarmData',syncTheme);
     scene.events.on('farm-viewport-resize', resize);
     // Explicit retry after an optional art-load failure, without a new subscription.
     const retryTheme=()=>{requested=null;syncTheme();};
     scene.events.on('farm-scene-retry',retryTheme);
-    onSceneExit(scene, () => {alive=false;token++;scene.events.off('update',syncTheme);scene.events.off('farm-viewport-resize', resize);scene.events.off('farm-scene-retry',retryTheme);});
+    onSceneExit(scene, () => {alive=false;token++;scene.events.off('farm-theme-change',syncTheme);scene.registry.events.off('changedata-myFarmData',syncTheme);scene.events.off('farm-viewport-resize', resize);scene.events.off('farm-scene-retry',retryTheme);});
     return image;
 }
 
