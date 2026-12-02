@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const {MemoryDB}=require('../game-admin/tests/memory-db.cjs'),{createService}=require('../game-admin/functions/service.cjs'),I=require('../functions/identity-domain.cjs');
 const base=process.env.FARM_BASE_URL||'http://127.0.0.1:8032';
+const presentationTests=process.env.PRESENTATION_TESTS==='1';
 const ravenTests=process.env.RAVEN_TESTS==='1';
 const pwaSafetyTests=process.env.PWA_SAFETY_TESTS==='1';let pwaLoseReply=false,pwaUnknownQueries=0;
 const stoneRewardTests=process.env.STONE_REWARD_TESTS==='1';
@@ -41,7 +42,7 @@ const resumeMode=process.env.RESUME_PENDING_BATTLE;
 const battleExitTests=process.env.BATTLE_EXIT_TESTS==='1';
 const visitReturnTests=process.env.VISIT_RETURN_TESTS==='1';
 const visitReturnTheme=process.env.VISIT_RETURN_THEME==='default'?'default':'fuji';
-const visitPreloadTests=refinementCombatTests||combatFeedbackTests||visitHudTests||navigationTests||hornetTests||katanaTests||encounterConfigTests||process.env.VISIT_PRELOAD_TESTS==='1'||visitReturnTests||predatorRewardTests;
+const visitPreloadTests=presentationTests||refinementCombatTests||combatFeedbackTests||visitHudTests||navigationTests||hornetTests||katanaTests||encounterConfigTests||process.env.VISIT_PRELOAD_TESTS==='1'||visitReturnTests||predatorRewardTests;
 const dragonStartupTests=process.env.DRAGON_STARTUP_TESTS==='1';
 const legacyAnnouncements=process.env.LEGACY_ANNOUNCEMENT_BACKEND==='1';
 const costTests=process.env.FARM_READ_COST_TESTS==='1';
@@ -85,7 +86,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  db.data.set('groups/A',{name:'隔離測試村落',members:['alice','bob'],farmVillageVisibility:'public'});
  db.data.set('ops_identity_state/global',{ready:true,farmReady:true});
  for(const id of ['alice','bob']){db.data.set('users/'+id,{accountId:id,name:id,role:'member'});db.data.set('groups/A/users/'+id,{farm:structuredClone(farm)});db.data.set('ops_identity_credentials/'+id,{authUid:I.profileUid(id),accountId:id,sessionVersion:1,disabled:false});}
- if(ravenTests||stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||feedPreviewTests||retainedCatalogueTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
+ if(presentationTests||ravenTests||stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||feedPreviewTests||retainedCatalogueTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
  if(ravenTests)db.data.get('ops_game_config/encounters').monsters.raven.enabled=true;
  if(criticalFeedbackTests||criticalZeroTests){const C=await import('../js/farm/combat-rules.js');db.data.set('ops_game_config/combat',{revision:1,monsters:{gorilla:{hp:5000}},weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack:id==='ironhammer'?194:attack,criticalRate:criticalFeedbackTests?100:0,chainCriticalRate:criticalFeedbackTests?5:0}]))});}
  if(hornetTests){const E=require('../game-admin/functions/encounters.cjs'),m=structuredClone(E.DEFAULTS);for(const v of Object.values(m))v.enabled=false;m.hornet.enabled=true;m.hornet.home.rate=m.hornet.visit.rate=100;db.data.set('ops_game_config/encounters',{monsters:m,revision:1});}
@@ -94,6 +95,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  const token={nexusProfileId:'alice',nexusAccountId:'alice',nexusSessionVersion:1,photoGroupId:'A',photoAccountId:'alice'},auth={uid:I.profileUid('alice'),token};
  if(stealResultTests||entryEncounterTests||coopCleanTests||visitPreloadTests||battleExitTests){db.data.set('groups/B',{name:'另一座公開村落',members:['bob'],farmVillageVisibility:'public'});db.data.set('groups/B/users/bob',{farm:{...structuredClone(farm),hens:2,hensState:[{id:'flower',name:'花花',breed:'silkie',laidAt:stamp},{id:'rice',name:'米粒',breed:'silkie',laidAt:stamp}],readyEggs:{hen:0,silkie:3,bresse:0,onagadori:0}}});}
  if(coopCleanTests||visitPreloadTests){db.data.get('users/bob').name='村長 Bob';db.data.set('groups/C',{name:'另一個公開村落',members:['carol'],farmVillageVisibility:'public'});db.data.set('users/carol',{accountId:'carol',name:'Carol 村長',role:'member'});db.data.set('groups/C/users/carol',{farm:structuredClone(farm)});}
+ if(presentationTests){Object.assign(db.data.get('groups/A/users/alice').farm,{ownedSceneIds:['fuji'],activeSceneId:'fuji'});Object.assign(db.data.get('groups/C/users/carol').farm,{ownedSceneIds:['hallstatt'],activeSceneId:'hallstatt'});}
  if(visitReturnTests){Object.assign(db.data.get('groups/A/users/alice').farm,{ownedSceneIds:['fuji'],activeSceneId:visitReturnTheme,cleanliness:70});Object.assign(db.data.get('groups/C/users/carol').farm,{ownedSceneIds:['fuji'],activeSceneId:'fuji',cleanliness:70});}
  if(crossSelfCleanTests){db.data.get('groups/A/users/alice').farm.moral=40;db.data.get('groups/B').members=['alice'];db.data.set('groups/B/users/alice',{farm:{...structuredClone(farm),cleanliness:70}});}
  if(ownCleanTests)Object.assign(db.data.get('groups/A/users/alice').farm,{cleanliness:70,moral:40});
@@ -521,8 +523,9 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
     else if(sceneKey==='VisitScene'){
      await page.getByRole('button',{name:'離開',exact:true}).click();
     }
-    await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene')?.farms?.length>0);await clickScene('LobbyScene','public');await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene').mode==='public');await clickScene('LobbyScene',group);await page.waitForFunction(g=>window.__farmGame.scene.getScene('LobbyScene').displayGroup?.id===g&&window.__farmGame.scene.getScene('LobbyScene').farms?.length>0,group);await clickScene('LobbyScene','farm');if(waitForEntry)await page.waitForFunction(g=>{const s=window.__farmGame.scene.getScene('VisitScene');return s?.targetGroupId===g&&s.entryChecked&&!s.visitEncounterPending;},group);
+    await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene')?.farms?.length>0);await clickScene('LobbyScene','public');await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene').mode==='public');await clickScene('LobbyScene',group);await page.waitForFunction(g=>window.__farmGame.scene.getScene('LobbyScene').displayGroup?.id===g&&window.__farmGame.scene.getScene('LobbyScene').farms?.length>0,group);await clickScene('LobbyScene','farm');if(waitForEntry)await page.waitForFunction(g=>{const s=window.__farmGame.scene.getScene('VisitScene');return s?.sys.isActive()&&s.targetGroupId===g&&s.entryChecked&&!s.visitEncounterPending;},group);
    };
+   if(presentationTests){releaseSettlement();await require('./helpers/village-presentation-browser.cjs').run({page,calls,db,errors,enter,clickScene});return;}
    if(predatorRewardTests){
     releaseSettlement();
     const sequence=predatorRewardKind==='tiger'?[0]:[.99,0];serverRoll=()=>sequence.shift()??.99;
@@ -611,6 +614,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
     await enter('B',false);await page.waitForFunction(()=>window.__farmGame.scene.isActive('LobbyScene')&&window.__farmGame.scene.getScene('LobbyScene').entering);
     assert.equal(await page.evaluate(()=>window.__farmGame.scene.isActive('VisitScene')),false,'確認未完成時仍在列表載入');
     await page.waitForFunction(()=>document.querySelector('[data-loading-status]').textContent==='正在準備村落…');
+    await page.locator('[data-farm-loading]').waitFor({state:'visible'});
     assert.equal(await page.locator('[data-farm-loading]').isVisible(),true);
     assert.equal(await page.locator('[data-farm-loading] canvas').isVisible(),true);
     const visits=()=>calls.filter(c=>c.action==='visitEncounter'||c.action==='claimEncounter');
@@ -622,11 +626,13 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
     assert.equal(await page.locator('[data-farm-loading]').isVisible(),false);await page.screenshot({path:'/tmp/gugu-visit-preload-ready.png',animations:'disabled'});
     serverRoll=0;await enter('C');await page.waitForFunction(()=>!!window.__farmGame.scene.getScene('VisitScene').gorillaEncounter);assert.equal(visits().length,2,'怪物已在列表取得，進場不再判定');assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('VisitScene').stealFeedback.visible),false);
     db.data.set(pendingKey,{id:'fixture-cleared',kind:null,targetGroupId:'C',targetAccountId:'carol',visitPermit:true,result:{outcome:'clear'}});serverRoll=.99;failVisitOnce=true;
+    // This fixture bypasses settlement in MemoryDB; discard its matching visual boss too.
+    await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('VisitScene');s.gorillaEncounter?.destroy();s.gorillaEncounter=null;s.gorilla=null;});
     await enter('B',false);await page.waitForFunction(()=>!window.__farmGame.scene.getScene('LobbyScene').entering);assert.equal(await page.evaluate(()=>window.__farmGame.scene.isActive('LobbyScene')),true,'失敗留在列表');
     await clickScene('LobbyScene','farm');await page.waitForFunction(()=>window.__farmGame.scene.getScene('VisitScene').entryChecked&&window.__farmGame.scene.isActive('VisitScene'));
     visitGate=new Promise(resolve=>releaseVisit=resolve);const beforeCancel=visits().length;await enter('C',false);await page.waitForFunction(count=>window.__entryCallCount>count,beforeCancel);await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene').entering);await page.evaluate(()=>window.__farmGame.scene.getScene('LobbyScene').showVillage('A'));await page.waitForFunction(()=>window.__farmGame.scene.getScene('LobbyScene').displayGroup?.id==='A');assert.equal(await page.locator('[data-farm-loading]').isVisible(),false);releaseVisit();visitGate=null;
     await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>window.__farmGame.scene.isActive('LobbyScene')&&!window.__farmGame.scene.isActive('VisitScene')),true,'舊回覆不可切進已取消的雞舍');
-    await enter('B');const beforeRestart=visits().length;await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('VisitScene');window.__oldEntryToken=s.visitToken;s.scene.restart();});await page.waitForFunction(()=>{const s=window.__farmGame.scene.getScene('VisitScene');return s.visitToken!==window.__oldEntryToken&&s.entryChecked&&!s.visitEncounterPending;});assert.equal(visits().length,beforeRestart+1,'預先確認只交接一次，重啟場景仍重新驗證');assert.deepEqual(errors,[]);assert.ok((await page.evaluate(()=>window.__farmFunctionRegions||[])).length>0);assert.ok((await page.evaluate(()=>window.__farmFunctionRegions)).every(region=>region==='asia-east1'),'real farm client selects Taiwan');
+    await enter('B');const beforeRestart=visits().length;await page.evaluate(()=>{const s=window.__farmGame.scene.getScene('VisitScene');window.__oldEntryToken=s.visitToken;s.scene.restart();});await page.waitForFunction(()=>{const s=window.__farmGame.scene.getScene('VisitScene');return s.sys.isActive()&&s.visitToken!==window.__oldEntryToken&&s.entryChecked&&!s.visitEncounterPending;});assert.equal(visits().length,beforeRestart+1,'預先確認只交接一次，重啟場景仍重新驗證');assert.deepEqual(errors,[]);assert.ok((await page.evaluate(()=>window.__farmFunctionRegions||[])).length>0);assert.ok((await page.evaluate(()=>window.__farmFunctionRegions)).every(region=>region==='asia-east1'),'real farm client selects Taiwan');
     console.log('PASS visit preparation: original lobby click, slow verification stays in loading list, one call under rapid clicks, ready data/no second confirmation on arrival, monster before entry, safe error retry and discarded canceled selection');return;
    }
    const open=async()=>{await clickScene('VisitScene','coop');await page.waitForSelector('[data-result-kind=coop-clean]');await page.waitForFunction(()=>[...document.querySelectorAll('[data-result-kind=coop-clean] img')].every(i=>i.complete&&i.naturalWidth));};

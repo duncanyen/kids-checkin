@@ -1,3 +1,4 @@
+import {farmPresentationAssets} from './farm-presentation.js';
 import { canLeaveCatalogue, enterFarmScene } from './catalogue-lifecycle.js';
 import { registerPoultryAnimations } from './poultry-art.js';
 import { registerPredatorAnimations } from './predators.js';
@@ -53,14 +54,14 @@ export class FarmAssetScene extends Phaser.Scene {
     }
     ensure(keys, progress) {
         if (this.closed) return Promise.reject(Error('Game destroyed'));
-        if (keys.every(key=>this.textures.exists(key))) { registerAvailableAnimations(this); return Promise.resolve(); }
+        if (keys.every(key=>this.textures.exists(key))) return Promise.resolve();
         // 固定載入器依序處理工作，後續需求重查紋理快取，重疊請求不重複下載。
         return new Promise((resolve,reject)=>{this.jobs.push({keys:[...new Set(keys)],progress,resolve,reject});this.pump();});
     }
     pump() {
         if (this.closed || this.runningJob || !this.sys.isActive() || !this.jobs.length) return;
         const job=this.jobs[0];
-        if(job.keys.every(key=>this.textures.exists(key))){this.jobs.shift();registerAvailableAnimations(this);job.progress?.(1);job.resolve();this.pump();return;}
+        if(job.keys.every(key=>this.textures.exists(key))){this.jobs.shift();job.progress?.(1);job.resolve();this.pump();return;}
         this.runningJob=true;
         const failed=new Set();
         const progress=value=>job.progress?.(value), error=file=>failed.add(file.key);
@@ -87,15 +88,15 @@ export function ensureAssets(scene, keys, progress) {
     return scene.game.scene.getScene('FarmAssetScene').ensure(keys,progress);
 }
 // 自訂 Loader File 等待共用素材；仍由 Phaser 控制 preload→create，直接切場景或重試也走同一閘門。
-export function preloadSceneAssets(scene) {
-    const keys=bundles[scene.sys.settings.key] || CORE_ASSETS;
+export function preloadSceneAssets(scene, prepareKeys) {
+    const keys=Array.isArray(prepareKeys)?prepareKeys:bundles[scene.sys.settings.key] || CORE_ASSETS;
     const token=scene.farmAssetToken=Symbol();scene.farmAssetError=false;
-    if (keys.every(key=>scene.textures.exists(key))) return;
+    if (typeof prepareKeys!=='function' && keys.every(key=>scene.textures.exists(key))) return;
     const timer=setTimeout(()=>{if(scene.farmAssetToken===token)farmLoading.begin('準備功能素材');},200);
     scene.events.once('shutdown',()=>clearTimeout(timer));
     class BundleFile extends Phaser.Loader.File {
         load() {
-            ensureAssets(scene,keys,n=>farmLoading.progress(n*95,'載入功能素材')).then(()=>{
+            Promise.resolve().then(()=>typeof prepareKeys==='function'?prepareKeys():keys).then(readyKeys=>{if(scene.farmAssetToken!==token)throw Error('Farm presentation cancelled');return ensureAssets(scene,readyKeys,n=>farmLoading.progress(n*95,'載入功能素材'));}).then(()=>{
                 clearTimeout(timer);if(this.loader.inflight?.contains(this))this.loader.nextFile(this,true);
             },()=>{
                 clearTimeout(timer);if(scene.farmAssetToken===token)scene.farmAssetError=true;
@@ -111,13 +112,13 @@ export function finishSceneAssets(scene) {
             if(scene.sys.isActive())scene.scene.restart(scene.sys.settings.data);
         });return false;
     }
-    if(scene.game.registry.get('farmInitialReady'))farmLoading.complete(true);
+    if(scene.game.registry.get('farmInitialReady')&&!['MyFarmScene','VisitScene'].includes(scene.sys.settings.key))farmLoading.complete(true);
     return true;
 }
 
 /** Keep the current screen visible while genuinely missing art is prepared. */
 export async function navigateFarmScene(scene,target){
-    const keys=bundles[target]||CORE_ASSETS;
+    const keys=target==='MyFarmScene'?farmPresentationAssets(scene.registry.get('myFarmData')):bundles[target]||CORE_ASSETS;
     if(!scene.sys.isActive()||scene.farmNavigationToken||!canLeaveCatalogue(scene))return false;
     if(keys.every(key=>scene.textures.exists(key))){return enterFarmScene(scene,target);}
     const token=scene.farmNavigationToken=Symbol('navigation'),input=scene.input,before=input.enabled;

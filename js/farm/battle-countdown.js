@@ -21,8 +21,8 @@ export class BattleCountdown{
   const state=battleCountdownState(this,wall),phase=this.finished?'confirming':state.phase,changed=this.phase!==phase;
   if(changed)this.root.dataset.phase=phase;
   const confirming=this.finished||state.seconds===0;
-  this.root.hidden=!confirming&&!state.visible;
-  const label=this.failed?'結果尚未確認':confirming?(wall>=this.deadline&&wall-this.deadline<1000?'時間到':'確認戰鬥結果…'):'',digits=confirming?'':String(state.seconds);
+  this.root.hidden=!this.failed&&(confirming||!state.visible);
+  const label=this.failed?'結果尚未確認':'',digits=confirming?'':String(state.seconds);
   if(this.label.textContent!==label)this.label.textContent=label;
   if(this.digits.textContent!==digits)this.digits.textContent=digits;
   this.unit.hidden=confirming;

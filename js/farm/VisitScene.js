@@ -1,3 +1,5 @@
+import {farmPresentationAssets} from './farm-presentation.js';
+import {readFarm} from '../live-reads.js';
 import {predatorArchery} from './predator-archery.js';
 import {BattleHealthHUD,battleContext,battleHit} from './combat-feedback.js';
 import {maximumHealth} from './combat-damage.js';
@@ -53,7 +55,7 @@ function loadStealResultUI() {
 
 // 與既有 farmCommand 的 sessionStorage key 相同，只檢查是否有待確認清潔，不送出請求。
 const hasPendingClean = payload => !!sessionStorage.getItem('nexus.farm.pending:'+JSON.stringify([CURRENT_ACCOUNT_ID,CURRENT_GROUP_ID,'helpClean',payload]));
-const usedVisitEntries = new WeakSet();
+const usedVisitEntries = new WeakSet(),usedVisitEntryIds=new Set();
 let coopCleanUI;
 function loadCoopCleanUI() {
     return coopCleanUI ||= import('./coop-clean-ui.js').catch(error => { coopCleanUI = null; throw error; });
@@ -62,19 +64,34 @@ function loadCoopCleanUI() {
 export default class VisitScene extends Phaser.Scene {
     constructor() { super({ key: 'VisitScene' }); }
 
-    preload() { preloadSceneAssets(this); }
+    preload() {
+        if(this.preparedEntry?.farm){this.presentationFarm=this.preparedEntry.farm;preloadSceneAssets(this,farmPresentationAssets(this.presentationFarm,{liveBreeds:true}));return;}
+        preloadSceneAssets(this,async()=>{
+            try{
+                const [group,snapshot]=await Promise.all([this.assertVisitAccess(),readFarm(doc(db,'groups',this.targetGroupId,'users',this.targetAccountId))]);
+                if(!snapshot.exists()||!snapshot.data()?.farm)throw Error('這位成員尚未建立雞舍。');
+                this.presentationGroup=group;this.presentationFarm=snapshot.data().farm;
+            }catch(error){
+                // Keep the original denied/removed-target route back to the lobby.
+                this.presentationAccessError=error;return [];
+            }
+            return farmPresentationAssets(this.presentationFarm,{liveBreeds:true});
+        });
+    }
 
     init(data) {
         this.targetGroupId = data.targetGroupId || CURRENT_GROUP_ID;
         this.targetGroupName = data.targetGroupName || '';
         this.targetAccountId = data.targetAccountId; 
         this.targetName = data.targetName;
+        this.presentationFarm=null;this.presentationGroup=null;this.presentationAccessError=null;this.displayedFarmSceneId=null;
         const prepared = data.preparedEntry;
-        this.preparedEntry = prepared && !usedVisitEntries.has(prepared) && prepared.targetGroupId === this.targetGroupId && prepared?.targetAccountId === this.targetAccountId && prepared?.sourceGroupId === CURRENT_GROUP_ID && prepared?.sourceAccountId === CURRENT_ACCOUNT_ID ? prepared : null;
-        if (this.preparedEntry) usedVisitEntries.add(this.preparedEntry);
+        this.preparedEntry = prepared && !usedVisitEntries.has(prepared) && (!prepared.handoffId||!usedVisitEntryIds.has(prepared.handoffId)) && prepared.targetGroupId === this.targetGroupId && prepared?.targetAccountId === this.targetAccountId && prepared?.sourceGroupId === CURRENT_GROUP_ID && prepared?.sourceAccountId === CURRENT_ACCOUNT_ID ? prepared : null;
+        if (this.preparedEntry){usedVisitEntries.add(this.preparedEntry);if(prepared.handoffId){usedVisitEntryIds.add(prepared.handoffId);if(usedVisitEntryIds.size>128)usedVisitEntryIds.delete(usedVisitEntryIds.values().next().value);}}
     }
 
     create() {
+        if(this.presentationAccessError){this.scene.start('LobbyScene',{notice:this.presentationAccessError.message});return;}
         if (!finishSceneAssets(this)) return;
         configureFarmViewport(this);
         this.visitToken = Symbol('visit');
@@ -94,12 +111,12 @@ export default class VisitScene extends Phaser.Scene {
         this.dragon = null;
         this.gorillaEncounter = null;
         this.gorilla = null;
-        this.targetFarmData = null;
+        this.targetFarmData = this.presentationFarm || this.preparedEntry?.farm || null;
         this.myFarmData = null; 
         this.isStealing = false;
         this.coopCleanDialog = null; this.coopCleanOpening = null; this.cleaningRequest = null;
         this.lastStealBlockedUntil = 0;
-        this.henVisualKey = null;
+        this.henVisualKey = null;this.renderedTargetCleanliness=null;
         this.stealFeedback = this.add.text(195, 362, '', { fontSize: '16px', color: '#fff4cc', backgroundColor: '#000a', padding: { x: 10, y: 7 }, align: 'center' }).setOrigin(.5).setDepth(40).setVisible(false);
         // 結果 UI 為非必要模組，背景預熱，不阻塞拜訪與怪物載入。
         this.time.delayedCall(100, () => {
@@ -125,6 +142,8 @@ export default class VisitScene extends Phaser.Scene {
             this.showNoticeText('幫忙抓菜園裡的蟲子\n有機率獲得一些寶貝哦!', '#FFF', 14, sign.x + 95, sign.y - 20);
         });
 
+        // The verified presentation snapshot can paint before the first render.
+        if(this.targetFarmData){this.coopEgg.setVisible((this.targetFarmData.eggsReady||0)>0);this.syncTargetHens();this.renderTargetCleanliness();}
         mountVisitHud(this, { pendingBattle: hasPendingBackendBattle });
 
         mountHalloween(this);
@@ -177,7 +196,8 @@ export default class VisitScene extends Phaser.Scene {
         this.registry.events.on('changedata-myFarmData', this.onMyFarmDataChanged, this);
 
         try {
-            const group = prepared?.group || await this.assertVisitAccess();
+            // Even cached authorization must yield until Phaser finishes create().
+            const group = await (prepared?.group || this.presentationGroup || this.assertVisitAccess());
             if ((!prepared && !this.scene.isActive()) || this.visitToken !== token) return;
             this.targetGroupName = group.name || this.targetGroupName;
             if (this.targetGroupId !== CURRENT_GROUP_ID) {
@@ -195,8 +215,8 @@ export default class VisitScene extends Phaser.Scene {
             if (this.scene.isActive() && this.visitToken === token) this.scene.start('LobbyScene', { notice: error.message });
             return;
         }
-        if (prepared) {
-            this.targetFarmData = structuredClone(prepared.farm);
+        if (prepared || this.presentationFarm) {
+            this.targetFarmData = structuredClone(prepared?.farm || this.presentationFarm);
             this.coopEgg.setVisible((this.targetFarmData.eggsReady || 0) > 0);
             this.syncTargetHens(); this.renderTargetCleanliness();
             queueMicrotask(() => { if(this.visitToken===token)void this.startVisitEncounter(); });
@@ -206,6 +226,7 @@ export default class VisitScene extends Phaser.Scene {
             if (!this.scene.isActive() || this.visitToken !== token) return;
             if (docSnap.exists() && docSnap.data().farm) {
                 this.targetFarmData = docSnap.data().farm;
+                this.events.emit('farm-theme-change');
                 this.checkAndUpdateTargetEggLaying(targetRef, this.targetFarmData);
                 this.coopEgg.setVisible((this.targetFarmData.eggsReady || 0) > 0);
                 this.syncTargetHens(); 
@@ -264,7 +285,7 @@ export default class VisitScene extends Phaser.Scene {
                     return false;
                 }
                 const encounter = FARM_BACKEND_ENABLED ? authorized?.kind : verify ? null : rollVisitEncounter(this.targetFarmData.coopLevel);
-                if (encounter) { await ensureAssets(this, bossAssets(encounter)); if (!active()) return false; }
+                if (encounter) { await ensureAssets(this, [...bossAssets(encounter),equippedWeapon(this.myFarmData).icon]); if (!active()) return false; }
                 if (encounter === 'giant') this.giantEncounter = new GiantEncounter(this, authorized.challenge);
                 else if (encounter === 'cobra') this.cobraEncounter = new CobraEncounter(this, authorized.challenge);
                 else if (encounter === 'mole') this.moleEncounter = new MoleEncounter(this, authorized.challenge);
@@ -394,8 +415,9 @@ export default class VisitScene extends Phaser.Scene {
     }
 
     renderTargetCleanliness() {
-        this.rubbishGroup.clear(true, true);
         const cleanVal = this.targetFarmData ? (this.targetFarmData.cleanliness || 0) : 0;
+        if(this.renderedTargetCleanliness===cleanVal)return;
+        this.renderedTargetCleanliness=cleanVal;this.rubbishGroup.clear(true, true);
         if (cleanVal > 50) {
             const count = Math.min(12, Math.floor((cleanVal - 50) / 4) + 2);
             for (let i = 0; i < count; i++) {

@@ -1,3 +1,4 @@
+import {farmPresentationAssets} from './farm-presentation.js';
 import {RavenEncounter} from './raven.js';
 import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js?v=20261202-entry-recovery';
 import { isUncertainSteal } from './steal-request.js';
@@ -10,7 +11,7 @@ import { openCoopActions } from './poultry-housing-ui.js';
 import { maybeStartMole } from './mole.js';
 import { maybeStartCobra } from './cobra-trigger.js';
 import { mountHalloween } from './halloween.js';
-import { ensureAssets, bossAssets } from './assets.js';
+import { ensureAssets, bossAssets,preloadSceneAssets,finishSceneAssets } from './assets.js';
 import { farmLoading } from './loading-ui.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { HornetEncounter } from './hornet.js';
@@ -47,7 +48,10 @@ const hasPendingOwnClean = () => !!sessionStorage.getItem('nexus.farm.pending:'+
 export default class MyFarmScene extends Phaser.Scene {
     constructor() { super({ key: 'MyFarmScene' }); }
 
+    preload(){preloadSceneAssets(this,farmPresentationAssets(this.registry.get('myFarmData')));}
+
     create() {
+        if(!finishSceneAssets(this))return;
         configureFarmViewport(this);
         // 固定收蛋素材背景預熱，不等待圖片就開始遊戲；場景結束由 Phaser 取消延遲工作。
         this.time.delayedCall(1500, () => {
@@ -176,7 +180,7 @@ export default class MyFarmScene extends Phaser.Scene {
         const apply = farm => {
             if (!farm || closed) return;
             const token = ++revision;
-            const keys = [...new Set(poultryState(farm).hens.map(h=>h.breed))];
+            const keys = [...new Set([...farmPresentationAssets(farm),...poultryState(farm).hens.map(h=>h.breed)])];
             if(keys.some(key=>!this.textures.exists(key))){
                 this.henAssetsPending = true;
                 ensureAssets(this, keys, n=>{
