@@ -1,6 +1,6 @@
 /** 後端怪物會話與結算。客戶端只送攻擊命令，不接受 damage／outcome／reward。 */
 const D=require('./domain.cjs'),Encounters=require('./encounters.cjs');
-const CONFIG={hornet:{health:2400,durationMs:50000,flightMs:10000,item:'honey',penalty:100},wolf:{health:300,durationMs:60000,flightMs:0,item:'wolfFangs'},tiger:{health:400,durationMs:50000,flightMs:0,item:'tigerPelts',penalty:5},dragon:{health:1600,durationMs:60000,flightMs:10000,item:'dragonScales',penalty:100,clearEggs:true},gorilla:{health:4000,durationMs:40000,flightMs:10000,item:'gorillaFangs',penalty:100,clearEggs:true},eagle:{health:800,durationMs:60000,flightMs:10000,item:'eagleFeathers',penalty:100},cobra:{health:6400,durationMs:50000,flightMs:8000,item:'cobraFangs',penalty:200},giant:{health:12000,durationMs:70000,flightMs:7000,item:'ancientStones',penalty:300},mole:{health:4000,durationMs:60000,flightMs:0,item:'sweetPotatoes',penalty:100}};
+const CONFIG={raven:{health:100000,durationMs:180000,flightMs:3000,item:null,penalty:0},hornet:{health:2400,durationMs:50000,flightMs:10000,item:'honey',penalty:100},wolf:{health:300,durationMs:60000,flightMs:0,item:'wolfFangs'},tiger:{health:400,durationMs:50000,flightMs:0,item:'tigerPelts',penalty:5},dragon:{health:1600,durationMs:60000,flightMs:10000,item:'dragonScales',penalty:100,clearEggs:true},gorilla:{health:4000,durationMs:40000,flightMs:10000,item:'gorillaFangs',penalty:100,clearEggs:true},eagle:{health:800,durationMs:60000,flightMs:10000,item:'eagleFeathers',penalty:100},cobra:{health:6400,durationMs:50000,flightMs:8000,item:'cobraFangs',penalty:200},giant:{health:12000,durationMs:70000,flightMs:7000,item:'ancientStones',penalty:300},mole:{health:4000,durationMs:60000,flightMs:0,item:'sweetPotatoes',penalty:100}};
 const apply=(farm,patch)=>({...farm,...Object.fromEntries(Object.entries(patch).map(([key,value])=>[key.slice(5),value]))});
 async function combatCommand({action,p,actor,farm,target,stamp,session,random,models,id,damageSeed=id,combatSettings=()=>require('./combat-balance.cjs').merge(),encounterSettings=async()=>({monsters:Encounters.DEFAULTS,revision:0}),weaponAbilities=async()=>null}){
  const [P,inventory,C,,G,giant,cobra,mole,progress]=models,damageModel=models[14];
@@ -12,7 +12,8 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
   const balance=await combatSettings(),snapshot=require('./weapon-abilities.cjs').applyAbilities(damageModel.makeCombatSnapshot(farm,kind,damageSeed,balance),await weaponAbilities(balance));
   if(snapshot.damageVersion===5&&session?.refinementDamageProtocol!==5)D.fail('failed-precondition','已裝備精煉武器，請更新遊戲以支援戰鬥能力快照');
   next={id,kind,groupId:actor.groupId,targetGroupId:target.groupId,targetAccountId:target.accountId,targetName:target.name||target.accountId,...(p.battlePageId?{ownerPageId:p.battlePageId}:{}),startedAt:stamp,approachEndsAt:stamp+config.flightMs,deadline:stamp+config.durationMs,...snapshot,health:snapshot.maxHealth,attacks:{melee:0,ranged:0},milestone:milestone??null};
-  if(inputModel)next=inputModel.inputSnapshot(next,(target?.farm?.hensState?.length||target?.farm?.hens||0)>0);
+  if(kind==='raven'){if(session?.ravenProtocol!==1)D.fail('failed-precondition','請更新遊戲後再挑戰蝕月鴉王');const model=await import('./game/verified-combat.js');next=model.inputSnapshot({...next,ravenProtocol:1,inputClientProtocol:1,maxHealth:100000,health:100000,baseDamage:{...next.baseDamage,melee:0}},(target?.farm?.hensState?.length||0)>0);}
+  else if(inputModel)next=inputModel.inputSnapshot(next,(target?.farm?.hensState?.length||target?.farm?.hens||0)>0);
   if(milestone!==undefined){next.previousMilestone=farm[kind+'LastMilestone']||0;patch['farm.'+kind+'LastMilestone']=milestone;patch['farm.'+kind+'Challenge']={id,milestone,startedAt:stamp,approachEndsAt:next.approachEndsAt,deadline:next.deadline};}
   return{challenge:{...next},kind};
  };
@@ -27,7 +28,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
   }else{
    if(won){
     if(['wolf','tiger','eagle'].includes(kind))Object.assign(patch,progress.killProgressPatch(farm,kind,next.id));
-    if(!['wolf','tiger'].includes(kind)||inventory.getUsedSpace(farm)<(farm.warehouseLimit||10))patch['farm.'+config.item]=(farm[config.item]||0)+1;
+    if(config.item&&(!['wolf','tiger'].includes(kind)||inventory.getUsedSpace(farm)<(farm.warehouseLimit||10)))patch['farm.'+config.item]=(farm[config.item]||0)+1;
    }else{
     settlement.coinsLost=Math.min(config.penalty||0,farm.coins);if(config.penalty)patch['farm.coins']=farm.coins-settlement.coinsLost;
     if(config.clearEggs&&targetFarm){targetFarm=apply(targetFarm,P.clearPoultryEggs(targetFarm,stamp));targetChanged=true;}
@@ -67,9 +68,13 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
   const clearedHome=action==='homeEncounter'&&next&&!next.harvested&&next.targetGroupId===actor.groupId&&next.targetAccountId===actor.accountId&&(next.result?.outcome==='win'||next.harvestPermit);
   if(clearedHome&&p.collectWhenClear===true)return{patch,result:null,session:next};
   const settings=await encounterSettings(),place=action==='homeEncounter'||target.groupId===actor.groupId&&target.accountId===actor.accountId?'home':'visit';
-  const due=Encounters.rollMilestone(settings,farm,place,random,requested);
+  const ravenEligible=action==='homeEncounter'&&!requested&&!clearedHome&&place==='home'&&session?.ravenProtocol===1&&(farm.coopLevel||1)>=3&&stamp>=(farm.ravenNextRollAt||0);
+  if(ravenEligible)patch['farm.ravenNextRollAt']=stamp+180000;
+  const raven=ravenEligible?Encounters.rollRaven(settings,place,farm.coopLevel||1,random):null;
+  const due=raven?null:Encounters.rollMilestone(settings,farm,place,random,requested);
   if(requested&&!due)return{patch,result:null,session:next};
-  if(due){kind=due.kind;milestone=due.milestone;}
+  if(raven)kind=raven;
+  else if(due){kind=due.kind;milestone=due.milestone;}
   else if(clearedHome)return{patch,result:null,session:next};
   else kind=Encounters.rollRandom(settings,place,action==='homeEncounter'?farm.coopLevel:targetFarm?.coopLevel||1,random);
   if(!kind){if(action==='visitEncounter')next={id,...(p.battlePageId?{ownerPageId:p.battlePageId}:{}),kind:null,targetGroupId:target.groupId,targetAccountId:target.accountId,visitPermit:true,result:{outcome:'clear'}};if(action==='homeEncounter')next={id,...(p.battlePageId?{ownerPageId:p.battlePageId}:{}),kind:null,groupId:actor.groupId,targetGroupId:actor.groupId,targetAccountId:actor.accountId,harvestPermit:true,harvested:false,result:{outcome:'clear'}};return{patch,result:null,session:next};}
@@ -80,6 +85,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
  if(action==='battleSettle'){if(next.inputProtocol===1&&next.inputState.upToAt<Math.min(stamp,next.deadline-1)){try{const endAt=Math.min(stamp,next.deadline-1);next=inputModel.evaluateInputs(next,{firstInputSeq:next.inputState.nextSeq,events:[],endAt},endAt).battle;}catch(e){D.fail('failed-precondition',e.reason||'戰鬥物理狀態不一致');}}return{patch,result:resolve(),session:next,event,targetFarm:targetChanged?targetFarm:null};}
  if(stamp>=next.deadline)D.fail('deadline-exceeded','戰鬥時間已到，請結算');
  if(!damageModel.battleAttackAvailable(next,stamp))D.fail('failed-precondition','戰鬥尚未開始或已失效；此次攻擊未計入');
+ if(next.kind==='raven'&&next.inputProtocol!==1)D.fail('failed-precondition','鴉王僅接受權威弓箭輸入');
  if(next.inputProtocol===1){
   const fields=['action','requestId','groupId','battlePageId','battleId','combatVersion','damageVersion','inputProtocol','firstInputSeq','events','endAt'];
   if(Object.keys(p).some(k=>!fields.includes(k))||p.inputProtocol!==1||p.combatVersion!==2||p.damageVersion!==next.damageVersion)D.fail('invalid-argument','新版戰鬥只接受輸入事件，不接受命中次數或傷害');
@@ -103,7 +109,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
   return{patch,result:{id:next.id,health:next.health,attacks:next.attacks,chainState:next.chainState,actionCount:next.actionCount,damage:outcome.damage,deadline:next.deadline},session:next};
  }
  const mode=D.enumValue(p.mode,['melee','ranged']),count=D.integer(p.count,1,1000),weapon=mode==='ranged'?C.equippedBow(farm):C.equippedWeapon(farm);
- if(!weapon||mode==='ranged'&&!['dragon','eagle','cobra','giant','hornet'].includes(next.kind)||mode==='melee'&&['dragon','eagle','hornet'].includes(next.kind))D.fail('failed-precondition','此武器無法攻擊怪物');
+ if(!weapon||mode==='ranged'&&!['dragon','eagle','cobra','giant','hornet','wolf','tiger','gorilla','mole'].includes(next.kind)||mode==='melee'&&['dragon','eagle','hornet'].includes(next.kind))D.fail('failed-precondition','此武器無法攻擊怪物');
  let damage=next.combatVersion===2?(next.baseDamage?.[mode]||0):C.weaponDamage(C.LEGACY_WEAPONS_CONFIG[damageModel.weaponKey(weapon)],next.kind);if(!damage)D.fail('failed-precondition','此武器無法造成傷害');
  // 每個會話累計速率與小幅 burst；重送由外層收據去重，不能跨裝備／跨裝置重設額度。
  const attacks={...next.attacks},cap=Math.floor((stamp-next.startedAt)/1000*(mode==='ranged'?10:20))+4;

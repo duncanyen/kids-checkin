@@ -1,3 +1,4 @@
+import {RavenEncounter} from './raven.js';
 import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js?v=20261202-entry-recovery';
 import { isUncertainSteal } from './steal-request.js';
 import {FARM_BACKEND_ENABLED,farmSafety,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,hasPendingBackendBattle,farmNow,routeBackendChallenge} from './backend-client.js';
@@ -120,7 +121,7 @@ export default class MyFarmScene extends Phaser.Scene {
             this.isHarvesting = false;
             this.harvestStatus = null;
             this.resumingPendingBattle = false;
-            this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy();
+            this.ravenEncounter?.destroy(); this.ravenEncounter=null; this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy();
             this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy(); this.moleEncounter?.destroy(); this.giantEncounter?.destroy();
             if (this.unsubscribe) this.unsubscribe();
             if (this.farmInterval) clearInterval(this.farmInterval);
@@ -276,7 +277,8 @@ export default class MyFarmScene extends Phaser.Scene {
                 if (['giant','cobra','mole'].includes(kind)) {
                     this.preparingEncounter = false;
                     await restorePendingBattle(this, authorized.challenge);
-                } else if (kind === 'hornet') this.hornetEncounter = new HornetEncounter(this);
+                } else if (kind === 'raven') this.ravenEncounter = new RavenEncounter(this);
+                else if (kind === 'hornet') this.hornetEncounter = new HornetEncounter(this);
                 else if (kind === 'eagle') this.eagleEncounter = new EagleEncounter(this);
                 else if (kind === 'gorilla') this.gorillaEncounter = new GorillaEncounter(this);
                 else this.dragonEncounter = new DragonEncounter(this);
@@ -619,7 +621,7 @@ export default class MyFarmScene extends Phaser.Scene {
     async harvestEgg() {
         if (!this.isSaveReady() || farmActionsBlocked(this, hasPendingBackendBattle())) return;
         if (this.isHarvesting || this.eggResultDialog || this.resumingPendingBattle || this.preparingEncounter || this.preparingMole || this.preparingCobra || this.preparingGiant) return;
-        const activeBoss = [this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
+        const activeBoss = [this.ravenEncounter,this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
         if (activeBoss) {
             this.showFloatingText(`請先擊退${activeBoss.spec.name}並完成結算！`, '#FFD54F', 16);
             return;
@@ -684,7 +686,7 @@ export default class MyFarmScene extends Phaser.Scene {
 
             }));
             if (!active()) return;
-            this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy(); this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy();
+            this.ravenEncounter?.destroy(); this.ravenEncounter=null; this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy(); this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy();
             this.eagleEncounter = null; this.hornetEncounter = null; this.dragonEncounter = null; this.gorillaEncounter = null; this.cobraEncounter = null; this.cobra = null;
             this.eagle = null; this.hornet = null; this.dragon = null; this.gorilla = null;
             if (this.layingVisit?.task && result.collected[this.layingVisit.task.breed] > 0 && Date.now() >= this.layingVisit.task.dueAt) this.layingVisit.cancel();

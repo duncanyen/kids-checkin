@@ -7,7 +7,7 @@ import { ensureAssets } from './assets.js';
 
 export function otherMonsterActive(scene) {
     return scene.preparingGiant || scene.preparingCobra || scene.preparingEncounter || (scene.sys.settings.key === 'VisitScene' && !scene.hasRolledEncounter) ||
-        ['hornetEncounter','giantEncounter','cobraEncounter','eagleEncounter','dragonEncounter','gorillaEncounter'].some(key => scene[key] && !scene[key].destroyed && !scene[key].settled) ||
+        ['ravenEncounter','hornetEncounter','giantEncounter','cobraEncounter','eagleEncounter','dragonEncounter','gorillaEncounter'].some(key => scene[key] && !scene[key].destroyed && !scene[key].settled) ||
         ['wolf','tiger'].some(key => scene[key]?.active && !scene[key].getData('resolved'));
 }
 export const moleBlocksGarden = scene => scene.preparingGiant || !!(scene.giantEncounter && !scene.giantEncounter.destroyed && !scene.giantEncounter.settled) || scene.preparingMole || !!(scene.moleEncounter && !scene.moleEncounter.destroyed && !scene.moleEncounter.settled);
@@ -94,6 +94,7 @@ export class MoleEncounter extends BossEncounter {
         });
     }
     hit(pointer, sprite = this.sprite) {
+        if(this.archery?.selected)return;
         if (this.destroyed || this.result || !this.moles.includes(sprite)) return;
         if (this.expired()) { this.resolve('loss');return; }
         const damage=battleHit(this.scene,this.battle,'melee',this.weapon,pointer);if(!damage)return;

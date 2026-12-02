@@ -18,13 +18,13 @@ test('buy 2 produces distinct IDs, original receipt replays after reload; sell e
  const f=fixture();await f.migrate();const request=f.request('buyWeapon',{item:'mace',quantity:2});await f.service.handle(request);await f.service.handle(request);
  const rows=(await f.list({weaponId:'mace'})).rows;assert.equal(rows.length,2);assert.notEqual(rows[0].instanceId,rows[1].instanceId);const payload=rowPayload(rows[0],{quantity:1,instanceIds:[rows[0].instanceId]});await f.call('sellItem',payload);assert.equal((await f.list({weaponId:'mace'})).rows[0].instanceId,rows[1].instanceId);assert.equal(f.farm().coins,997000);await f.migration.verify(f.actor);
 });
-test('exact-instance equip, unequip, bound free club, special katana ownership and unchanged unpublished status',async()=>{
+test('exact-instance equip, unequip, bound free club, special katana ownership and current katana shop price',async()=>{
  const f=fixture();f.farm().katana=1;await f.migrate();const list=await f.list({weaponId:'ironhammer'}),other=list.rows.find(r=>!r.equipped);
  await f.call('equipWeapon',rowPayload(other,{instanceId:other.instanceId,currentlyEquipped:false}));assert.equal((await f.call('getWeapon',{instanceId:other.instanceId})).result.equipped,true);
  const current=(await f.list({weaponId:'ironhammer'})).rows.find(r=>r.equipped);await f.call('equipWeapon',rowPayload(current,{instanceId:current.instanceId,currentlyEquipped:true}));assert.equal(f.farm().equippedWeapon,'club');
  const club=(await f.list({weaponId:'club'})).rows[0];assert.equal(club.equipped,true);assert.equal(club.bound,true);
  await assert.rejects(f.call('discardItem',rowPayload(club,{instanceId:club.instanceId})),{code:'invalid-argument'});
- assert.equal((await f.list({weaponId:'katana'})).rows.length,1);await assert.rejects(f.call('buyWeapon',{item:'katana',quantity:1}),{code:'failed-precondition'});
+ assert.equal((await f.list({weaponId:'katana'})).rows.length,1);const before=f.farm().coins;await f.call('buyWeapon',{item:'katana',quantity:1});assert.equal(f.farm().coins,before-30000);assert.equal((await f.list({weaponId:'katana'})).rows.length,2);
 });
 test('same account across groups and another player cannot read, sell or equip an instance',async()=>{
  const f=fixture();await f.migrate();const id=(await f.list({weaponId:'ironhammer'})).rows[1].instanceId;

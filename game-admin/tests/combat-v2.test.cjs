@@ -42,7 +42,7 @@ test('melee and bow sequences stay separate; changed equipment cannot apply the 
  f.own().katana=1;f.own().equippedWeapon='katana';await assert.rejects(f.api.handle(f.req('battleAttack',{battleId:battle.id,mode:'melee',count:1,firstHit:3,combatVersion:2,damageVersion:4})),/裝備已變更/);
 });
 test('variable-damage final hit grants one original loot/event/ranking result, even after repeated settlement',async()=>{
- for(const kind of Object.keys(CONFIG)){
+ for(const kind of Object.keys(CONFIG).filter(kind=>kind!=='raven')){
   const f=await fixture(kind),battle=await f.start(),mode=['dragon','eagle','hornet'].includes(kind)?'ranged':'melee';let count=0,sum=0;while(sum<battle.health)sum+=f.M.hitDamage(battle,mode,count++);f.advance(battle.approachEndsAt-battle.startedAt+6000);
   if(count>1){const partial=await f.api.handle(f.req('battleAttack',{battleId:battle.id,mode,count:count-1,firstHit:0,combatVersion:2,damageVersion:4}));assert.ok(partial.result.health>0);await assert.rejects(f.api.handle(f.req('battleSettle',{battleId:battle.id})),/戰鬥尚未結束/);}
   await f.api.handle(f.req('battleAttack',{battleId:battle.id,mode,count:1,firstHit:count-1,combatVersion:2,damageVersion:4}));

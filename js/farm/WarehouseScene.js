@@ -71,6 +71,7 @@ export default class WarehouseScene extends Phaser.Scene {
             { key: 'earthworms', name: '蚯蚓', icon: 'earthworm' },
             { key: 'wolfFangs', name: '狼牙', icon: 'fang' },
             { key: 'tigerPelts', name: '虎皮', icon: 'tiger_pelt' },
+            { key: 'moonstones', name: '月光石', icon: 'moonstone' },
             { key: 'dragonScales', name: '龍麟', icon: 'dragon_scale' },
             { key: 'cobraFangs', name: '眼鏡蛇王毒牙', icon: 'cobra_fang' },
             { key:'honey',name:'蜂蜜',icon:'honey' },
@@ -269,7 +270,7 @@ export default class WarehouseScene extends Phaser.Scene {
             return;
         }
 
-        if (Object.values(BREEDS).some(b => b.eggKey === key) || key === 'coins' || key === 'inventoryEggs' || key === 'ancientStones' || key === 'wolfFangs' || key === 'tigerPelts' || key === 'dragonScales' || key === 'cobraFangs' || key === 'honey' || key === 'eagleFeathers' || key === 'gorillaFangs' || key === 'medicines') {
+        if (Object.values(BREEDS).some(b => b.eggKey === key) || key === 'moonstones' || key === 'coins' || key === 'inventoryEggs' || key === 'ancientStones' || key === 'wolfFangs' || key === 'tigerPelts' || key === 'dragonScales' || key === 'cobraFangs' || key === 'honey' || key === 'eagleFeathers' || key === 'gorillaFangs' || key === 'medicines') {
             this.actionPanel.setVisible(false);
             if (key === 'medicines') {
                 this.showMsg('病雞可直接點選治療；雞舍內病雞請返回農場點選雞舍治療。', '#FFD54F');

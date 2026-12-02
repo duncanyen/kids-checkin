@@ -53,6 +53,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     if(owner.data()?.farm?.weaponMigrationState==='staging')D.fail('failed-precondition','武器移轉中，請稍後進場');
     if(action==='abandonBattlePage')assertBattlePage(current,p.battlePageId);
     const next=changeBattlePage({farm:owner.data()?.farm,session:current,pageId:p.battlePageId,stamp,close:action==='abandonBattlePage'});
+    next.session.ravenProtocol=p.ravenProtocol===1&&p.inputProtocol===1?1:0;
     next.session.combatProtocol=[2,4].includes(p.combatProtocol)?p.combatProtocol:0;
     next.session.damageProtocol=p.damageProtocol===4||p.combatProtocol===4?4:0;
     next.session.refinementDamageProtocol=p.refinementDamageProtocol===5?5:0;
@@ -138,7 +139,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     const target=session&&!session.result?await readTarget(session.targetGroupId,session.targetAccountId,true):action==='homeEncounter'&&p.collectWhenClear===true?await readTarget(actor.groupId,actor.accountId):await readTarget(p.targetGroupId||actor.groupId,p.targetAccountId||actor.accountId);
     if(farm.weaponSchemaVersion===2&&(!session||session.result)){const h=await weapons.owner(t,actor,farm);if(h.combatInputProtocol===1&&session?.inputProtocol!==1)D.fail('failed-precondition','請重新進入新版遊戲以開始戰鬥');const melee=await weapons.get(t,actor,farm,h.equippedMeleeInstanceId,h),bow=h.equippedBowInstanceId?await weapons.get(t,actor,farm,h.equippedBowInstanceId,h):null;if(melee.weaponId!==h.equippedWeapon||(bow?.weaponId||null)!==h.equippedBow)D.fail('failed-precondition','裝備個體與種類不一致');}
     const response=await require('./farm-combat.cjs').combatCommand({action,p,actor,farm,target,stamp,session,random:()=>rolls[combatRollIndex++%rolls.length],models,id:receiptRef.id,damageSeed,combatSettings:()=>require('./combat-balance.cjs').config(db,t),weaponAbilities:balance=>require('./weapon-abilities.cjs').equippedAbilities({db,t,actor,farm,balance}),encounterSettings:()=>require('./encounters.cjs').config(db,t)});
-    patch=response.patch;result=response.result;event=response.event;nextSession=response.session;if(nextSession&&session?.combatProtocol!==undefined)nextSession={...nextSession,combatProtocol:session.combatProtocol,damageProtocol:session.damageProtocol??0,refinementDamageProtocol:session.refinementDamageProtocol??0,...(session.inputProtocol===1?{inputProtocol:1,inputClientProtocol:session.inputClientProtocol||0}:{})};
+    patch=response.patch;result=response.result;event=response.event;nextSession=response.session;if(nextSession&&session?.combatProtocol!==undefined)nextSession={...nextSession,ravenProtocol:session.ravenProtocol||0,combatProtocol:session.combatProtocol,damageProtocol:session.damageProtocol??0,refinementDamageProtocol:session.refinementDamageProtocol??0,...(session.inputProtocol===1?{inputProtocol:1,inputClientProtocol:session.inputClientProtocol||0}:{})};
     // Only a newly verified victory contributes, in the same atomic settlement.
     // readTarget already loaded the actor village; do not add another read.
     if(event?.type==='DEFEAT_MONSTER')Object.assign(patch,ranking.monsterRankingPatch(farm,{now:stamp,publicVillage:target.actorGroup?.farmVillageVisibility==='public',monster:event.monster}));
@@ -208,7 +209,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
    }else if(action==='sellItem'){
     const item=D.id(p.item),weapon=Object.hasOwn(combat.WEAPONS_CONFIG,item)?combat.WEAPONS_CONFIG[item]:null,egg=Object.values(P.BREEDS).find(b=>b.eggKey===item);
     // 價格依現有 ShopScene／constants／boss rules，不接受客戶端 unitPrice。
-    const otherPrices={honey:300,ancientStones:600,sweetPotatoes:300,cobraFangs:600,eagleFeathers:300,worms:1,earthworms:3,wolfFangs:20,tigerPelts:50,dragonScales:200,gorillaFangs:300};
+    const otherPrices={moonstones:1000,honey:300,ancientStones:600,sweetPotatoes:300,cobraFangs:600,eagleFeathers:300,worms:1,earthworms:3,wolfFangs:20,tigerPelts:50,dragonScales:200,gorillaFangs:300};
     const price=weapon?.sellPrice??egg?.eggPrice??(Object.hasOwn(otherPrices,item)?otherPrices[item]:null);
     if(!price)D.fail('invalid-argument','此商品尚未接上後端出售');
     if(weapon&&farm.weaponSchemaVersion!==2&&(farm.equippedWeapon===item||farm.equippedBow===item))D.fail('failed-precondition','請先卸下武器');

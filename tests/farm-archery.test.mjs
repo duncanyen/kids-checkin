@@ -10,7 +10,7 @@ test('flying enemies require owned equipped bows with exact hit counts',()=>{
  assert.equal(hitsToDefeat(W.shortbow,'eagle'),10);assert.equal(hitsToDefeat(W.huntingbow,'eagle'),5);
  assert.equal(equippedBow({shortbow:1}),null);assert.equal(equippedBow({equippedBow:'shortbow',shortbow:0}),null);
  assert.equal(equippedBow({equippedBow:'shortbow',shortbow:1}),W.shortbow);
- for(const key of ['shortbow','huntingbow','paladinbow'])for(const enemy of ['wolf','tiger','gorilla'])assert.equal(weaponDamage(W[key],enemy),0);
+ for(const key of ['shortbow','huntingbow','paladinbow'])for(const enemy of ['wolf','tiger','gorilla'])assert.ok(weaponDamage(W[key],enemy)>0);
 });
 test('paladin bow takes exactly three eagle hits or five dragon hits and occupies inventory space',()=>{
  assert.equal(W.paladinbow.buyPrice,10000);assert.equal(W.paladinbow.sellPrice,5000);

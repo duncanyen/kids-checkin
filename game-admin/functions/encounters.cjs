@@ -1,10 +1,11 @@
 /** Trusted entry-only encounter policy. Defaults preserve the shipped encounter distribution. */
 const D=require('./domain.cjs');
-const NAMES={wolf:'大野狼',tiger:'老虎',dragon:'烈火龍',gorilla:'金剛',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',mole:'地鼠',hornet:'虎頭蜂'};
+const NAMES={raven:'蝕月鴉王',wolf:'大野狼',tiger:'老虎',dragon:'烈火龍',gorilla:'金剛',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',mole:'地鼠',hornet:'虎頭蜂'};
 const BOSS_ORDER=['gorilla','dragon','eagle','hornet'],MILESTONE_ORDER=['cobra','giant','mole'];
 const KILL_TYPES=['wolf','tiger','eagle'];
 const scope=(enabled,minLevel,rate)=>({enabled,minLevel,rate});
 const DEFAULTS={
+ raven:{enabled:true,home:scope(true,3,5),visit:scope(false,3,0)},
  wolf:{enabled:true,home:scope(false,1,0),visit:scope(true,1,10)},
  tiger:{enabled:true,home:scope(false,1,0),visit:scope(true,1,100/30)},
  dragon:{enabled:true,home:scope(true,2,5),visit:scope(true,2,100/30)},
@@ -61,10 +62,11 @@ function rollMilestone(settings,farm,place,random,requested){
  for(const kind of requested?[requested]:MILESTONE_ORDER){const value=settings.monsters[kind],next=milestone(kind,value,farm,place);if(next!==null&&hit(value[place].rate,random))return{kind,milestone:next};}
  return null;
 }
+function rollRaven(settings,place,level,random){const v=settings.monsters.raven??DEFAULTS.raven;return place==='home'&&available(v,place,level)&&hit(v.home.rate,random)?'raven':null;}
 function rollRandom(settings,place,level,random){
  const eligible=BOSS_ORDER.filter(id=>available(settings.monsters[id],place,level)&&settings.monsters[id][place].rate>0);
  if(eligible.length){let roll=random()*100;for(const id of eligible){roll-=settings.monsters[id][place].rate;if(roll<0)return id;}}
  if(place==='visit')for(const id of ['tiger','wolf']){const v=settings.monsters[id];if(available(v,place,level)&&hit(v[place].rate,random))return id;}
  return null;
 }
-module.exports={NAMES,DEFAULTS,BOSS_ORDER,MILESTONE_ORDER,KILL_TYPES,validate,validateAll,mergeSaved,config,hit,milestone,rollMilestone,rollRandom};
+module.exports={NAMES,DEFAULTS,BOSS_ORDER,MILESTONE_ORDER,KILL_TYPES,validate,validateAll,mergeSaved,config,hit,milestone,rollMilestone,rollRaven,rollRandom};
