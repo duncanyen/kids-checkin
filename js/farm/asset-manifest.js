@@ -1,7 +1,7 @@
 import { CATALOG_ICONS } from './catalog-art.js';
 // Public file descriptions; safe to inspect without Phaser or Firebase.
 export const ASSET_MANIFEST = {
-    raven:{type:'atlas',image:'raven/v1/raven-sheet.png',json:'raven/v1/raven-sheet.json'},
+    raven:{type:'atlas',image:'raven/v2/raven-sheet.png',json:'raven/v2/raven-sheet.json'},
     moonstone:{type:'image',image:'raven/v1/moonstone.png'},
     combat_melee_button:{type:'image',image:'raven/v1/melee-button.png'},
     combat_bow_button:{type:'image',image:'raven/v1/bow-button.png'},

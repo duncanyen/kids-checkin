@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "eaff97370f4ba7e43906",
+  "revision": "68d6857a505333d94fd6",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -198,6 +198,8 @@
     "assets/farm/raven/v1/moonstone.png": "fb4bdc88a604b008d5e2",
     "assets/farm/raven/v1/raven-sheet.json": "2b8819ee710455b6cbdb",
     "assets/farm/raven/v1/raven-sheet.png": "7d1d438ae0289a4dc42f",
+    "assets/farm/raven/v2/raven-sheet.json": "61e8998156dd88602f33",
+    "assets/farm/raven/v2/raven-sheet.png": "61034ab61f5e9e4fe741",
     "assets/farm/reference-ui/gift.png": "7c7ac580e890c679f388",
     "assets/farm/reference-ui/repairs/cleanliness-panel.png": "0bd0914fca25d8f22c76",
     "assets/farm/reference-ui/repairs/eggs-panel.png": "3ef995b84a0440724bb1",
