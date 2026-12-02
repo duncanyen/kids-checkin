@@ -10,7 +10,7 @@ export function registerRavenAnimations(scene){
 }
 export class RavenEncounter extends BossEncounter{
  constructor(scene){
-  super(scene,{key:'raven',flying:true,name:'蝕月鴉王',size:220,frameSize:256,config:{health:RAVEN_RULES.health,flightMs:3000,durationMs:RAVEN_RULES.durationMs},travel:'land',attack:'fly',attackPhase:'circle',reward:'鴉王寶箱',settle:id=>settleBackendBattle(id),lossText:'蝕月鴉王飛離了村落。',destination:()=>({x:205,y:200})});
+  super(scene,{key:'raven',flying:true,name:'蝕月鴉王',size:220,frameSize:256,config:{health:RAVEN_RULES.health,flightMs:0,durationMs:RAVEN_RULES.durationMs},travel:'land',attack:'fly',attackPhase:'circle',reward:'鴉王寶箱',settle:id=>settleBackendBattle(id),lossText:'蝕月鴉王飛離了村落。',destination:()=>({x:205,y:200})});
   this.shadow=scene.add.sprite(195,400,'raven','4').setDisplaySize(190,90).setAlpha(.35).setDepth(20);
   this.clones=[-1,1].map(()=>scene.add.sprite(0,0,'raven','25').setDisplaySize(175,175).setAlpha(.32).setDepth(24).setVisible(false));
   this.core=scene.add.graphics().setDepth(29);this.phaseLabel=scene.add.text(195,140,'',{fontSize:'13px',color:'#fff1b6',backgroundColor:'#36263f',padding:{x:9,y:5}}).setOrigin(.5).setDepth(35);

@@ -1,2 +1,2 @@
 // Bump alongside every compatible application release, independently from the art cache.
-export const FARM_CLIENT_RELEASE='20261202-raven-village-v3';
+export const FARM_CLIENT_RELEASE='20261202-raven-50k-120s-v4';
