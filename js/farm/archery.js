@@ -8,20 +8,30 @@ import { farmView } from './viewport.js';
 
 export class ArcheryControls {
     constructor(encounter) {
-        this.encounter=encounter;this.scene=encounter.scene;this.arrows=[];this.selected=false;this.drag=null;this.nextShot=0;
+        this.encounter=encounter;this.scene=encounter.scene;this.arrows=[];this.selected=!!encounter.spec.flying;this.drag=null;this.nextShot=0;
         const s=this.scene;
         this.path=s.add.graphics().setDepth(37);
         this.bow=s.add.image(0,0,'shortbow').setDisplaySize(88,88).setDepth(38).setVisible(false).setInteractive({cursor:'grab'});
-        this.button=s.add.image(0,0,'ui_wood').setDisplaySize(116,52).setDepth(38).setInteractive({cursor:'pointer'});
+        this.button=s.add.image(0,0,'combat_bow_button').setDisplaySize(62,62).setDepth(38).setInteractive({cursor:'pointer'});
+        this.meleeButton=s.add.image(0,0,'combat_melee_button').setDisplaySize(62,62).setDepth(38).setInteractive({cursor:'pointer'});
+        this.meleeLabel=s.add.text(0,0,'',{fontSize:'12px',align:'center',color:'#fff2cc',fontStyle:'bold',stroke:'#3b271d',strokeThickness:3}).setOrigin(.5).setDepth(39);
         this.label=s.add.text(0,0,'',{fontSize:'13px',align:'center',color:'#fff2cc',fontStyle:'bold'}).setOrigin(.5).setDepth(39);
         this.help=s.add.text(0,0,'',{fontSize:'13px',color:'#fff2cc',backgroundColor:'#593b27',padding:5,align:'center'}).setOrigin(.5).setDepth(39);
         this.layout=()=>{
             this.cancel();
-            const {bow,button,help}=archeryControlLayout(farmView(s));
-            const verified=this.encounter.battle?.inputProtocol===1?arenaProjection(s).to(ARENA.bow):bow;this.bow.setPosition(verified.x,verified.y);this.button.setPosition(button.x,button.y);this.label.setPosition(button.x,button.y);this.help.setPosition(help.x,help.y);
+            const view=farmView(s),{bow,help}=archeryControlLayout(view);
+            // Keep both selectors at the lower left, clear of the central bow/pull path.
+            const unit=1/view.zoom,size=Math.max(62,48*unit),x=view.left+12*unit+size/2;
+            const bottom=view.top+view.height,button={x,y:bottom-112*unit-size/2};
+            const melee={x,y:button.y-size-28*unit},labelGap=size/2+8*unit;
+            this.meleeButton.setDisplaySize(size,size).setPosition(melee.x,melee.y);
+            this.button.setDisplaySize(size,size);
+            this.meleeLabel.setPosition(melee.x,melee.y+labelGap);
+            const verified=this.encounter.battle?.inputProtocol===1?arenaProjection(s).to(ARENA.bow):bow;this.bow.setPosition(verified.x,verified.y);this.button.setPosition(button.x,button.y);this.label.setPosition(button.x,button.y+labelGap);this.help.setPosition(help.x,help.y);
         };
         s.events.on('farm-viewport-resize',this.layout);this.layout();
-        this.button.on('pointerdown',()=>{this.selected=!this.selected;this.cancel();if(this.encounter.battle)recordBattleModeSwitch(this.encounter.battle.id,this.selected?'ranged':'melee',this.encounter.battle);this.refresh();});
+        const select=ranged=>{if(!ranged&&this.encounter.spec.flying||ranged&&!this.getBow())return;if(this.selected===ranged)return;this.selected=ranged;this.cancel();if(this.encounter.battle)recordBattleModeSwitch(this.encounter.battle.id,ranged?'ranged':'melee',this.encounter.battle);this.refresh();};
+        this.button.on('pointerdown',()=>select(true));this.meleeButton.on('pointerdown',()=>select(false));
         this.bow.on('pointerdown',pointer=>{
             // Cooldown limits arrow release, not the start of the next draw. Ignoring
             // pointerdown here loses the whole held gesture even after cooldown ends.
@@ -63,7 +73,7 @@ export class ArcheryControls {
             const a=this.arrows[i];a.time+=Math.max(0,delta)/1000;
             const p=arrowPoint(a.origin,a.velocity,a.time);
             a.image.setPosition(p.x,p.y).setRotation(Math.atan2(p.y-a.last.y,p.x-a.last.x));
-            const hit=this.ready()&&arrowHits(a.last,p,this.encounter.sprite.getBounds());
+            const hit=this.ready()&&(this.encounter.moles||[this.encounter.sprite]).some(sprite=>sprite.active&&arrowHits(a.last,p,sprite.getBounds()));
             a.last=p;
             if(hit||a.time>2.5){a.image.destroy();this.arrows.splice(i,1);if(hit)this.encounter.arrowHit(a.weapon);if(this.encounter.result)break;}
         }
@@ -71,9 +81,9 @@ export class ArcheryControls {
     refresh(){
         const bow=this.getBow(),available=!!bow;
         if(!available&&this.selected){this.selected=false;this.cancel();}
-        this.button.setVisible(available);this.label.setVisible(available);this.bow.setVisible(available&&this.selected);
+        this.button.setVisible(true).setAlpha(available?(this.selected?1:.65):.4);this.label.setVisible(true);this.meleeButton.setAlpha(this.encounter.spec.flying?.85:this.selected?.65:1);if(this.encounter.spec.flying)this.meleeButton.setTint(0xaaaaaa);else this.meleeButton.clearTint();this.meleeLabel.setText(this.encounter.spec.flying?'近戰無效':this.selected?'近戰':'近戰 ✓');this.bow.setVisible(available&&this.selected);
         this.help.setText(!this.ready()&&!this.encounter.result?'怪物進場中，抵達後可攻擊':available?(this.selected?'按住弓往後拉，放開射箭\n虛線為預估彈道，請預判飛行方向':'切換弓箭後，拖曳瞄準射擊'):(this.encounter.spec.archery?`點擊${this.encounter.spec.name}可用近戰武器攻擊。`:'飛行怪物需弓箭！請先到倉庫配備。'));
-        this.label.setText(this.selected?`切換近戰\n${equippedWeapon(this.scene.myFarmData||this.scene.farmData).name}`:`切換弓箭\n${bow?.name||''}`);
+        this.label.setText(!available?'未裝備弓':this.selected?'弓箭 ✓':'弓箭');
         if(bow)this.bow.setTexture(bow.icon);
         this.encounter.rangedWeapon=this.selected?bow:null;
     }
@@ -81,6 +91,6 @@ export class ArcheryControls {
         if(this.destroyed)return;this.destroyed=true;
         const s=this.scene;s.input.off('pointermove',this.move);s.input.off('pointerup',this.up);s.input.off('pointerupoutside',this.out);s.input.off('gameout',this.out);s.events.off('update',this.update);s.events.off('farm-viewport-resize',this.layout);
         this.arrows.forEach(a=>a.image.destroy());this.arrows=[];
-        [this.path,this.bow,this.button,this.label,this.help].forEach(o=>o.destroy());
+        [this.path,this.bow,this.button,this.label,this.help,this.meleeButton,this.meleeLabel].forEach(o=>o.destroy());
     }
 }

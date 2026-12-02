@@ -1,6 +1,10 @@
 import { CATALOG_ICONS } from './catalog-art.js';
 // Public file descriptions; safe to inspect without Phaser or Firebase.
 export const ASSET_MANIFEST = {
+    raven:{type:'atlas',image:'raven/v1/raven-sheet.png',json:'raven/v1/raven-sheet.json'},
+    moonstone:{type:'image',image:'raven/v1/moonstone.png'},
+    combat_melee_button:{type:'image',image:'raven/v1/melee-button.png'},
+    combat_bow_button:{type:'image',image:'raven/v1/bow-button.png'},
     club:{type:'image',image:'club.png'},
     refinement_stone:{type:'image',image:'refinement/v1/refinement_stone.png'},
     hornet:{type:'atlas',image:'hornet-sheet.png',json:'hornet-sheet.json'},
@@ -35,11 +39,11 @@ export const ASSET_MANIFEST = {
     ...CATALOG_ICONS
 };
 // Both map orientations remain ready for immediate mobile/tablet resizing.
-export const CORE_ASSETS = ['club','hen','farm_map','farm_panorama','ui_parchment','signboard','egg','coin','worm','earthworm'];
+export const CORE_ASSETS = ['combat_melee_button','combat_bow_button','club','hen','farm_map','farm_panorama','ui_parchment','signboard','egg','coin','worm','earthworm'];
 // Seasonal art is demand-loaded only while its explicitly dated event is active.
 export const ALL_ASSETS = Object.keys(ASSET_MANIFEST).filter(key => !key.startsWith('catalog_') && key !== 'halloween_2026' && key !== 'refinement_stone' && !/^scene_.+_(portrait|landscape)$/.test(key));
 // Catalogue views use static icons, never full chicken/dog/combat atlases.
-export const CATALOG_ASSETS = ['farm_background','ui_wood','ui_wood_selected','ui_parchment','ui_page',...Object.keys(CATALOG_ICONS),...Object.keys(ASSET_MANIFEST).filter(key=>/^scene_.+_thumb$/.test(key))];
+export const CATALOG_ASSETS = ['moonstone','farm_background','ui_wood','ui_wood_selected','ui_parchment','ui_page',...Object.keys(CATALOG_ICONS),...Object.keys(ASSET_MANIFEST).filter(key=>/^scene_.+_thumb$/.test(key))];
 export const SCENE_ASSETS=Object.freeze({
     LobbyScene:['farm_background','coop','ui_wood','ui_wood_selected','ui_parchment','ui_page'],
     ShopScene:CATALOG_ASSETS,WarehouseScene:[...CATALOG_ASSETS,'hen'],VisitScene:ALL_ASSETS

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "de69e4e5b58212c1e6b6",
+  "revision": "eaff97370f4ba7e43906",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -193,6 +193,11 @@
     "assets/farm/onagadori-sheet.json": "61f8d937d90036e4f280",
     "assets/farm/onagadori-sheet.png": "cb2ef5aede4ed92b8c5f",
     "assets/farm/paladinbow.png": "ea22a696879901522045",
+    "assets/farm/raven/v1/bow-button.png": "08133aa7d0df04be8178",
+    "assets/farm/raven/v1/melee-button.png": "0bce84ffc47770c5e114",
+    "assets/farm/raven/v1/moonstone.png": "fb4bdc88a604b008d5e2",
+    "assets/farm/raven/v1/raven-sheet.json": "2b8819ee710455b6cbdb",
+    "assets/farm/raven/v1/raven-sheet.png": "7d1d438ae0289a4dc42f",
     "assets/farm/reference-ui/gift.png": "7c7ac580e890c679f388",
     "assets/farm/reference-ui/repairs/cleanliness-panel.png": "0bd0914fca25d8f22c76",
     "assets/farm/reference-ui/repairs/eggs-panel.png": "3ef995b84a0440724bb1",

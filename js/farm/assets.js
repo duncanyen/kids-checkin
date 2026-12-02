@@ -2,6 +2,7 @@ import {farmPresentationAssets} from './farm-presentation.js';
 import { canLeaveCatalogue, enterFarmScene } from './catalogue-lifecycle.js';
 import { registerPoultryAnimations } from './poultry-art.js';
 import { registerPredatorAnimations } from './predators.js';
+import { registerRavenAnimations } from './raven.js';
 import { registerDragonAnimations } from './dragon.js';
 import { registerGorillaAnimations } from './gorilla.js';
 import { registerHornetAnimations } from './hornet.js';
@@ -13,7 +14,7 @@ import { onSceneExit } from './scene-cleanup.js';
 import { ASSET_MANIFEST as manifest, CORE_ASSETS, ALL_ASSETS, SCENE_ASSETS } from './asset-manifest.js';
 export { CORE_ASSETS, ALL_ASSETS } from './asset-manifest.js';
 const bundles=SCENE_ASSETS;
-export function bossAssets(kind) { return kind === 'gorilla' ? ['gorilla'] : [kind,...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','arrow','ui_wood']; }
+export function bossAssets(kind) { return [kind,...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','arrow','ui_wood']; }
 export function queueAssets(scene, keys) {
     const missing = [...new Set(keys)].filter(key => !scene.textures.exists(key));
     for (const key of missing) {
@@ -38,7 +39,7 @@ export function registerAvailableAnimations(scene) {
     for (const key of ['hen','silkie','bresse','onagadori','wolf','tiger','dragon','gorilla','cobra','mole','giant','hornet'])
         if (scene.textures.exists(key)) scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     registerPoultryAnimations(scene); registerPredatorAnimations(scene);
-    registerDragonAnimations(scene); registerGorillaAnimations(scene); registerEagleAnimations(scene);
+    registerRavenAnimations(scene); registerDragonAnimations(scene); registerGorillaAnimations(scene); registerEagleAnimations(scene);
     registerCobraAnimations(scene); registerGiantAnimations(scene); registerHornetAnimations(scene);
 }
 export class FarmAssetScene extends Phaser.Scene {

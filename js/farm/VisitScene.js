@@ -1,5 +1,6 @@
 import {farmPresentationAssets} from './farm-presentation.js';
 import {readFarm} from '../live-reads.js';
+import {predatorArchery} from './predator-archery.js';
 import {BattleHealthHUD,battleContext,battleHit} from './combat-feedback.js';
 import {maximumHealth} from './combat-damage.js';
 import { mountVisitHud } from './visit-hud.js';
@@ -566,6 +567,7 @@ export default class VisitScene extends Phaser.Scene {
         const warnText=this.add.text(195,184,'',{fontSize:'13px',color:'#fff0cf'}).setOrigin(.5).setDepth(35);
         this.tiger.warning=warnText;
         this.tigerHUD=new BattleHealthHUD(this,{battle,kind:'tiger',durationMs:TIGER_DEADLINE_MS,sprite:this.tiger,status:warnText,onSync:value=>{this.tigerHitCount=health-value;}});
+        this.tigerArchery=predatorArchery(this,'tiger',battle,this.tigerHUD);
 
         this.tigerTween = this.tweens.add({
             targets: this.tiger, ...predatorDestination(this, 'tiger'), duration: PREDATOR_APPROACH_MS, ease: 'Linear',
@@ -578,7 +580,7 @@ export default class VisitScene extends Phaser.Scene {
             if (!this.isTigerDefeated) this.tigerEscapes();
         });
         this.tiger.on('pointerdown', (pointer) => {
-            if (this.isTigerDefeated || !this.tiger.active || this.tiger.getData('resolved')) return;
+            if (this.tigerArchery?.selected || this.isTigerDefeated || !this.tiger.active || this.tiger.getData('resolved')) return;
             if(FARM_BACKEND_ENABLED&&farmNow()>=battle.deadline){this.tigerEscapes();return;}
             const dealt=battleHit(this,battle,'melee',weapon,pointer);if(!dealt)return;
             this.tigerHitCount += dealt;this.tigerHUD.damage(dealt,this.tiger);this.tigerHUD.setHealth(Math.max(0,health-this.tigerHitCount));
@@ -656,6 +658,7 @@ export default class VisitScene extends Phaser.Scene {
         const warnText=this.add.text(195,184,'',{fontSize:'13px',color:'#fff0cf'}).setOrigin(.5).setDepth(35);
         this.wolf.warning=warnText;
         this.wolfHUD=new BattleHealthHUD(this,{battle,kind:'wolf',durationMs:WOLF_DEADLINE_MS,sprite:this.wolf,status:warnText,onSync:value=>{this.wolfHitCount=health-value;}});
+        this.wolfArchery=predatorArchery(this,'wolf',battle,this.wolfHUD);
 
         this.wolfTween = this.tweens.add({
             targets: this.wolf, ...predatorDestination(this, 'wolf'), duration: PREDATOR_APPROACH_MS, ease: 'Linear',
@@ -668,7 +671,7 @@ export default class VisitScene extends Phaser.Scene {
             if (!this.isWolfDefeated) this.wolfEscapes();
         });
         this.wolf.on('pointerdown', (pointer) => {
-            if (this.isWolfDefeated || !this.wolf.active || this.wolf.getData('resolved')) return;
+            if (this.wolfArchery?.selected || this.isWolfDefeated || !this.wolf.active || this.wolf.getData('resolved')) return;
             if(FARM_BACKEND_ENABLED&&farmNow()>=battle.deadline){this.wolfEscapes();return;}
             const dealt=battleHit(this,battle,'melee',weapon,pointer);if(!dealt)return;
             this.wolfHitCount += dealt;this.wolfHUD.damage(dealt,this.wolf);this.wolfHUD.setHealth(Math.max(0,health-this.wolfHitCount));

@@ -85,7 +85,7 @@ function dragonSpec(scene) { return {
 export class BossEncounter {
     constructor(scene, spec) {
         this.scene = scene;
-        this.spec = spec;
+        spec={...spec,archery:true};this.spec = spec;
         this.config = spec.config;
         this.targetAccountId = scene.targetAccountId || CURRENT_ACCOUNT_ID;
         this.targetGroupId = scene.targetGroupId || CURRENT_GROUP_ID;

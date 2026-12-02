@@ -1,4 +1,5 @@
 /** Version 1 deterministic input/physics protocol. Pure; no SDK, clocks, DOM or random(). */
+import {ravenCoreBody} from './raven-core.js';
 import {arrowPoint,launchVelocity,GRAVITY} from './archery-core.js';
 import {aerialPatrolPoint} from './aerial-patrol.js';
 import {hornetPosition} from './hornet-core.js';
@@ -17,6 +18,7 @@ function predatorArea(){const g=ARENA.garden,bottom=g.top-24,top=Math.min(bottom
 function holes(seed,cycle){let cells=[];for(let i=0;i<=cycle;i++){let n=0;cells=nextMoleCells(cells,(min,max)=>min+hash(seed+'|'+i+'|'+n++)%(max-min+1));}return cells;}
 function pausedTime(intervals,from,to){const rows=intervals.filter(r=>r.end>from&&r.start<to).map(r=>({start:Math.max(from,r.start),end:Math.min(to,r.end)})).sort((a,b)=>a.start-b.start);let total=0,end=from;for(const r of rows){total+=Math.max(0,r.end-Math.max(end,r.start));end=Math.max(end,r.end);}return total;}
 export function monsterBodies(b,at,state=b.inputState){
+ if(b.kind==='raven')return[ravenCoreBody(b,at)];
  const start=b.startedAt,elapsed=Math.max(0,at-start),arrival=b.approachEndsAt-start,t=Math.max(0,(at-b.approachEndsAt)/1000),kind=b.kind,a=ARENA,c=a.coop,g=a.garden,p=predatorArea();let x=c.x,y=c.bottom+10,flip=false,pose='idle';
  if(kind==='mole'){const cells=moleCells(g),indices=holes(b.damageSeed,Math.floor(elapsed/1400));return indices.map((n,index)=>{const cell=cells[n];return{index,cellId:n,x:cell.x,y:cell.y+cell.height*.45,width:cell.width*.95,height:cell.height*1.35,originY:1,hitbox:hitboxes.mole,flip:false,pose:elapsed%1400<800?'walk':b.deadline-at<10000?'angry':'idle'};});}
  if(kind==='wolf'||kind==='tiger'){
@@ -33,7 +35,7 @@ export function monsterBodies(b,at,state=b.inputState){
 }
 export function bodyOnScreen(body){const left=body.x-body.width/2,top=body.y-body.height*body.originY;return left<ARENA.width&&left+body.width>0&&top<ARENA.height&&top+body.height>0;}
 export function tapContains(body,p){const left=body.x-body.width/2,top=body.y-body.height*body.originY;const [x,y,w,h]=body.hitbox;return p.x>=left+body.width*x&&p.x<=left+body.width*(x+w)&&p.y>=top+body.height*y&&p.y<=top+body.height*(y+h);}
-export function arrowCollision(from,to,oldBody,body){if(body.cellId!==undefined&&oldBody.cellId!==body.cellId)oldBody=body;const rx=body.width*.36,ry=body.height*.36,cx=body.x,cy=body.y+body.height*(.5-body.originY),oldCy=oldBody.y+oldBody.height*(.5-oldBody.originY),ax=(from.x-oldBody.x)/rx,ay=(from.y-oldCy)/ry,dx=(to.x-body.x)/rx-ax,dy=(to.y-cy)/ry-ay,t=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1);return(ax+dx*t)**2+(ay+dy*t)**2<=1;}
+export function arrowCollision(from,to,oldBody,body){if(body.cellId!==undefined&&oldBody.cellId!==body.cellId)oldBody=body;if(body.coreOpen===false)return false;const rx=body.width*(body.coreOpen===undefined?.36:.5),ry=body.height*(body.coreOpen===undefined?.36:.5),cx=body.x,cy=body.y+body.height*(.5-body.originY),oldCy=oldBody.y+oldBody.height*(.5-oldBody.originY),ax=(from.x-oldBody.x)/rx,ay=(from.y-oldCy)/ry,dx=(to.x-body.x)/rx-ax,dy=(to.y-cy)/ry-ay,t=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1);return(ax+dx*t)**2+(ay+dy*t)**2<=1;}
 export function inputSnapshot(b,hasHens=false){return{...b,inputProtocol:1,inputRules:{version:1,limits:{...INPUT_LIMITS},arenaVersion:1,hasHens:!!hasHens,henTarget:{x:ARENA.coop.x,y:predatorArea().y}},inputState:{nextSeq:0,upToAt:b.startedAt,simAt:b.startedAt,lastInputAt:b.startedAt,nextBowAt:b.startedAt,meleeAt:b.startedAt,meleeTokens:4,arrows:[],pauses:[]}};}
 export function evaluateInputs(b,p,serverNow){
  if(b.inputProtocol!==1||b.inputRules?.version!==1||b.inputRules.arenaVersion!==1)fail('INPUT_PROTOCOL');
