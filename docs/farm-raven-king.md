@@ -33,3 +33,11 @@
 本機無gcloud與正式憑證。提供Cloud Shell單次來源限定工具：保存兩區gameOpsFarmTransaction/gameOpsAdmin四支來源、設定、IAM及非目標Functions/Hosting基準；只替換經固定雜湊核對的相關檔案。FarmTransaction新增共用raven-core，Admin僅更新商品/怪物/寶箱模型。後端來源及環境/IAM全部通過後，才推以當前main為父的限定玩家前端提交。
 
 若操作中斷，只做postcheck，不自動重送或回復。來源不符、main已改、設定已改均停止；不把未知正式版本當作已驗證。保留所有既有精煉及統計runtime參數。回復需要取本次保存的來源基準另行審查，不把資料回寫成發布前快照。
+
+## 固定發布工具
+
+候選實作：5aea2b7fd325dfab1b8b2664355bdf2ebbece512。玩家發布父版本：6a6e53c718ba141778e43574542d6e0c898e7235，僅31個玩家檔案。scripts/release-raven-king.py 的 --prepare 不部署；--execute-approved 使用本輪已授權的 NEXUS_RAVEN_RELEASE_APPROVAL=APPROVE_RAVEN_FOUR_FUNCTIONS_THEN_PLAYER_FILES；--postcheck 只讀，不能重送部署。
+
+四項離線發布工具測試通過（tests/raven-release-tool.test.py）：每支函式差異範圍、新模組唯一性、未知來源/替換檔篡改拒絕、固定31檔雜湊、以main為父建立選定檔案提交。沒有在隔離測試中使用雲端憑證、部署或推送正式main。
+
+操作：在Cloud Shell的新私人目錄下載固定版本的 release-raven-king.py，先 --prepare --output "$NEXUS_RAVEN/result"，再用同一目錄 --execute-approved。若中斷，保留目錄，只執行 --postcheck。正式是否完成仍須以回傳 RAVEN_RELEASE_VERIFIED 與公開檔案雜湊為準。
