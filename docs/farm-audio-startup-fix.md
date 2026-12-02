@@ -18,3 +18,5 @@
 ## 發布範圍
 
 僅js/farm/main.js與js/farm/client-release.js，以最新main為父建立獨立發布，不整支合併、不部署後端或修改資料/開關。client版本20261202-audio-startup-fix-v1。正式公開檔案與Pages狀態以發布後讀回結果為準。
+
+發布結果：f23a4968f6c74e932d890e784361967a9e89f499已推main，以e72f9a0為父，僅上述2檔，ls-remote確認一致。實作155ef7b。兩個公開Pages GET皆遭工作區CONNECT 403，未確認Pages建置完成/正式公開檔案hash/實機Safari，不因讀回限制重送發布。後端與玩家資料未變。使用者需關閉舊遊戲頁後重新開啟，驗證新前端；不要求清除本機未完成交易紀錄。
