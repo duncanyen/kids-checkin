@@ -30,3 +30,5 @@
 ## 發布
 
 只發布js/farm/MyFarmScene.js、entry-encounter.js、operations-client.js、client-release.js四檔，以現行main為父，不整支合併發布分支。保留先前noAudio修正與獒犬修正，不部署Functions／Rules／Hosting，不修改怪物、報酬、玩家資產或功能准入。
+
+本次新增entry helper export，MyFarmScene對該相依使用固定版本query（v=20261202-entry-recovery），避免快取中的舊helper缺少新export而讓整個module graph無法初始化。版本v2；版本化相依後實際認證失效進場恢復再驗通過，不加載兩套Phaser或重置交易。

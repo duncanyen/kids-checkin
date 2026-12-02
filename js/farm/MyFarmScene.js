@@ -1,4 +1,4 @@
-import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js';
+import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js?v=20261202-entry-recovery';
 import { isUncertainSteal } from './steal-request.js';
 import {FARM_BACKEND_ENABLED,farmSafety,farmCommand,farmCommandOrLegacy,visitPayload,recordBattleHit,settleBackendBattle,hasPendingBackendBattle,farmNow,routeBackendChallenge} from './backend-client.js';
 import { maybeStartGiant } from './giant-trigger.js';
