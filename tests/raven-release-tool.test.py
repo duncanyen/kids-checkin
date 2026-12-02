@@ -31,7 +31,7 @@ class ReleaseGuards(unittest.TestCase):
  def test_fixed_artifact_manifest_and_additive_scope(self):
   self.assertEqual(R.HELPER_SHA,hashlib.sha256((ROOT/'scripts/release-weekly-rankings-20261130.py').read_bytes()).hexdigest())
   self.assertEqual(len(R.TARGETS),4)
-  for name,digest in R.PLAYER_FILES.items():self.assertEqual(hashlib.sha256(subprocess.check_output(['git','show',R.COMMIT+':'+name],cwd=ROOT)).hexdigest(),digest)
+  for name,digest in R.PLAYER_FILES.items():self.assertEqual(hashlib.sha256(subprocess.check_output(['git','show',R.PLAYER_COMMIT+':'+name],cwd=ROOT)).hexdigest(),digest)
  def test_player_commit_uses_current_main_parent_only_selected_files(self):
   with tempfile.TemporaryDirectory()as temp:
    repo=Path(temp)/'repo';subprocess.run(['git','clone','--shared','--quiet',str(ROOT),str(repo)],check=True);out=Path(temp)/'evidence';out.mkdir()

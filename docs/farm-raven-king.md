@@ -43,3 +43,7 @@
 操作：在Cloud Shell的新私人目錄下載固定版本的 release-raven-king.py，先 --prepare --output "$NEXUS_RAVEN/result"，再用同一目錄 --execute-approved。若中斷，保留目錄，只執行 --postcheck。正式是否完成仍須以回傳 RAVEN_RELEASE_VERIFIED 與公開檔案雜湊為準。
 
 2026-12-02 後續介面調整：依使用者指示，兩個選取按鈕改在左下角垂直排列，劍上弓下，保留下方中央實際拉弓。按鈕最少48 CSS px，與中央拉弓/拉弦區分離。僅調整玩家前端，原後端候選不變；未回傳正式發布結果，main仍為6a6e53c。
+
+左下角版玩家候選：31c1a18be127a458096fe5f6e58be227ec303160。發布工具分開固定後端COMMIT 5aea2b7與PLAYER_COMMIT 31c1a18，沿用同一單次後端attempt標記，不能藉佈局更新重送後端。31個玩家檔案範圍不變、僅archery/client-release兩個雜湊更新；舊準備目錄保留，不能用新工具覆蓋已執行中的舊計畫。
+
+左下角版驗證：390px/320px真實Phaser與實際鼠標拉弓、後端確認核心扣血通過；12個弓箭連續鼠標/觸控情境通過；4項固定來源/範圍/提交父版本工具測試通過。正式main未更新。
