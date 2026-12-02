@@ -22,3 +22,13 @@ node tests/farm-archery-repeat-browser.cjs：真實Phaser／滑鼠及觸控、�
 固定後端來源2ba8c1acaae23244f57a635a7770a273937f4cb5；玩家候選615441d83b1281d5a7a759ff4f04d573c23e8110；main父版本ec19d244f0a64a0ad4d4113f16046d3497c54786。補充Firebase functions/deadline-exceeded同樣沿固定batch ID重試；隔離測試確認長延遲後可恢復，不因暫時逾時永久鎖弓。共402項模型／後端／圖集回歸通過。
 
 scripts/release-eclipse-raven-repair.py保存目前四份設定fields/updateTime，整體hash前後保持；不要求出場／寶箱回最初預設。依原來源zip限定替換Farm五檔/Admin兩檔，核對四支及既有env/IAM/non-target後再推十二檔玩家前端，玩家候選包括最後的deadline修正。獨立exclusive單次marker，中斷只postcheck。9項離線工具測試通過，核對精確檔案範圍、固定來源hash、跨時間ZIP一致、私人基準變更拒絕、現行main父版本及原村落／弓箭按鈕／精煉UI保留，自訂設定保留且只GET，設定變動在任何reserve/upload前停止。正式完成需回傳ECLIPSE_RAVEN_REPAIR_RELEASE_VERIFIED；本地沒有雲端部署。
+
+## API 401後限定續行
+
+使用者於/home/duncan_yen/nexus-eclipse-raven-repair.pUjXwN遇API_HTTP_401；原工具唯讀後檢已證實台灣FarmTransaction/Admin完成，新加坡兩支來源未驗證，main尚未發布，其他Functions/Hosting及設定保留。原準備的publicationCommit為8d8e22f741e630a179f3cfc5d6a0ed6f44aaf58c，planHash 4e88eaf07bb41f0018ebb3ca2e2187ae22bf9e7ed9e9f009925f6933e7e07f5e。不能從未驗證直接推斷可重送。
+
+新增continue-eclipse-raven-singapore.py，固定原release.py SHA f3a88a3d6ec71a5b45f55bcc28311349d6993df08b93546b73c85906b312fe37；以原bindings核對私有ZIP/manifest/plan/工具/player commit。要求原全域marker同目錄同plan、原24h期限未變、台灣兩支已驗證且有attempt、新加坡兩支無attempt/operation且完整來源／metadata／IAM等於原before、原四份設定hash／non-target／Hosting／main一致、無既有push attempt。新exclusive continuation marker防止第二終端重送；原任何marker不刪。
+
+只送出原新加坡FarmTransaction與Admin兩次source PATCH，逐次核對已完成來源與未送出基準；upload後metadata再核對。四支後端全部驗證後，使用原publish_player推原commit，不產生替代前端提交或整支merge；只做Pages唯讀輪詢，最後原postcheck。每次API request前把helper token cache清空，讓gcloud提供目前token；不輸出token、不重播失敗POST/PATCH、不改原工具及封包。遇401／中斷只原postcheck。
+
+10項mock隔離回歸通過：僅新加坡兩支、臺灣不重送、四支通過後才推原commit、後端驗證失敗不推、來源／設定／Hosting／global marker／期限／已有target或push attempt拒絕，以及新token每次邊界取得且401不重送、中斷marker防重送。沒有讀寫正式環境或操作玩家資料。本步沿用原四支修正後十二檔前端發布授權。
