@@ -9,3 +9,11 @@
 驗證結果：從repo root執行node --test game-admin/tests/*.test.cjs，388/388通過。npm test從functions目錄執行時既有CLI測試以cwd相對路徑找錯scripts/weapon-instance-migration.cjs，未修改無關測試；改由repo root執行同套件全數通過。發布工具另3項隔離guard測試通過：四支身分／既有開關保留、逐檔只改材料validator且鴉王來源不變、跨時間ZIP重建相同、未知舊來源與竄改替換檔拒絕。
 
 固定修正來源2155f69c9b7bf4d5eb8188c7f8bac214a1783925。scripts/deploy-stone-config-compat.py準備後再次核對bindings；--execute-approved只允許四支Functions的buildConfig.source PATCH，不發布main或Hosting，不呼叫設定發布／移轉。NEXUS_STONE_COMPAT_BACKEND_APPROVAL=APPROVE_FOUR_EXISTING_FUNCTIONS_STONE_VALIDATOR_ONLY為本次限定來源操作標記。需Cloud Shell實際後檢STONE_COMPAT_BACKEND_DEPLOYMENT_VERIFIED與使用者營運頁重載驗收才能判定正式修復。
+
+## Ctrl+C後限定新加坡未送出目標續行
+
+使用者在台灣FarmTransaction等待遠端作業時按Ctrl+C；同目錄/home/duncan_yen/nexus-stone-config-fix.2lbliK/result唯讀後檢顯示台灣Admin/FarmTransaction均已驗證，新加坡兩支來源未驗證，其他Functions/Hosting/main不變。不能將來源未驗證直接當作可重送證據。新增continue-stone-config-singapore.py，固定原deploy.py SHA f46398ea4688e66d494bc6321b6ae9c86bba0c337c5812c65f2f81ca4d9d893d，沿原bindings完整ZIP/manifest/metadata及計畫雜湊，核對全域首次marker指向同目錄及plan，原24小時效期維持。
+
+只接受台灣兩支完成且有原attempt紀錄、新加坡兩支無attempt/operation紀錄、當前metadata/IAM及整份來源與原before基準吻合，非目標服務/Hosting/main不變。--review唯讀；--execute-unsubmitted先做同樣核對，在原目錄exclusive保留singapore-continuation-attempt.json，再只逐一送出原新加坡兩個buildConfig.source PATCH。每筆送出前檢查已完成目標／未送出來源／外部範圍，upload後metadata/IAM再核對；完成後用原四支postcheck。原全域marker不刪除，原deploy.py不修改，不換來源，不自動重試或回復。限定續行承接原四支修正授權，不增加其他服務／開關／設定／資料操作。
+
+6項mock隔離測試通過：唯讀無upload、只PATCH新加坡兩支且再次執行拒絕、新加坡既有attempt/operation拒絕、來源漂移／台灣未驗證拒絕、首次marker／時效／Hosting變動拒絕、原工具SHA核對，以及PATCH中斷後無法重送。不使用正式憑證；真實未送出狀態仍由Cloud Shell檢查。
