@@ -18,6 +18,9 @@ import { CURRENT_GROUP_ID, CURRENT_ACCOUNT_ID } from './constants.js';
 // ==========================================
 const config = {
     type: Phaser.AUTO,
+    // No farm audio assets/playback are currently used. Avoid opening an unused
+    // Web Audio device: Safari may reject startup/resume with InvalidStateError.
+    audio: { noAudio: true },
     backgroundColor: '#79994d',
     scale: {
         mode: Phaser.Scale.RESIZE,

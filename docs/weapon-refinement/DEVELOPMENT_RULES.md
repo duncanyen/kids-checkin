@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新音訊載入修正與發布授權（2026-12-02 台灣）：使用者回報Failed to start the audio device/InvalidStateError code11，明確要求修正並上線。允許關閉目前未使用的Phaser音效初始化、client版本、隔離失敗注入與完整遊戲回歸、文件及原分支提交推送；僅以最新main為父發布main.js/client-release.js兩檔。不吞其他載入錯誤、不改其他前端/引擎/音訊素材/Functions/Rules/正式資料/准入。見docs/farm-audio-startup-fix.md。
+
 最新獒犬體型與路徑修正（2026-12-02 台灣）：使用者在已核准正式上線的英國獒犬功能中要求放大體型並沿用大白熊犬行走路徑。接續此正式功能的前端修正：共用雞舍前wander/goHome、保留慢走及到家後20秒坐下/睡眠、尺寸校準、隔離回歸；僅以現行main為父發布guard-dog-art.js/mastiff-routine.js/client-release.js三檔。不部署後端、不改攔截/租金/禁偷/玩家資料或准入。見docs/farm-english-mastiff.md最新修正節。
 
 最新英國獒犬正式發布授權（2026-12-02 台灣）：使用者核准新犬50%攔截／3h禁偷／80日租300週租／60秒慢步環繞雞舍菜園／回家休息20秒，要求正式上線。允許新美術打包、共用犬種模型與巡邏/休息呈現、商店倉庫/catalog/cache、隔離測試與限定來源發布工具。後端限兩區GuardDog/FarmTransaction/Admin六支既有函式只改game/guard-dog-core.js、保存設定/IAM/來源並後檢後再推前端main；不整支合併、不改其他函式/Rules/Hosting/玩家資料/移轉/准入。工作區無正式憑證，正式操作由Cloud Shell核對，沒有完成前不宣稱已上線。見docs/farm-english-mastiff.md。

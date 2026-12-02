@@ -68,6 +68,7 @@ export const addDoc=async(ref,data)=>{const id=crypto.randomUUID();await setDoc(
  const clock=async now=>page.evaluate(now=>{window.__dogNow=now;sessionStorage.setItem('guard-clock',String(now));},now);
  const identity=async(accountId,name)=>{await page.evaluate(({accountId,name})=>sessionStorage.setItem('familyCheckInUser',JSON.stringify({accountId,name})),{accountId,name});await page.reload();await ready();};
  const rent=async(days,breedId='pyrenees')=>{await scene('ShopScene');await page.evaluate(breedId=>{const s=__farmGame.scene.getScene('ShopScene');s.selectShopCategory('dogs');s.catalog.buy.find(row=>row[0]===`guard:${breedId}`)[3]();},breedId);if(await page.getByLabel('租用天數').isEnabled())await page.getByLabel('租用天數').fill(String(days));};
+ if(process.env.FARM_AUDIO_DEVICE_FAILURE)await page.addInitScript(()=>{window.__farmAudioDeviceStarts=0;window.AudioContext=window.webkitAudioContext=function(){window.__farmAudioDeviceStarts++;throw new DOMException('Failed to start the audio device','InvalidStateError');};});
  await page.goto(base+'/farmgame.html');await ready();
  const resetGuardFixture=async()=>{docs['groups/A/users/owner'].farm.guardDogs=[];await page.evaluate(async()=>{const {notify}=await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js');await notify();});};
  if(process.env.MASTIFF_ONLY){await require('./helpers/mastiff-browser.cjs').run({page,scene,rent,docs,errors});return;}
