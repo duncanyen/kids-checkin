@@ -59,3 +59,11 @@
 使用者於/home/duncan_yen/nexus-raven-release.2pWLsH完成prepare後，execute回傳PRIVATE_BASELINE_CHANGED。離線以相同來源、不同wall clock重建可重現：來源manifest完全相同，但新增game/raven-core.js的ZipInfo預設時間不同造成ZIP SHA不一致。bindings位於Cloud初始化、單次attempt保留、upload及PATCH之前，此錯誤未送出部署。修正為新增項目固定1980-01-01 ZIP時間與檔案屬性；原來源zip entries metadata照舊保留，仍逐位元核對保存ZIP／重建ZIP、來源manifest及metadata，未放寬任何基準。prepare報告就緒前也重跑完整bindings。
 
 七項離線工具回歸通過，包含跨日跨秒兩種函式重建ZIP完全相同、保存四支計畫跨時間bindings成功，以及保存ZIP遭修改仍拒絕。僅發布工具／測試／文件變更，固定後端及玩家候選、main父版本與單次attempt標記不變。舊證據目錄保留，新工具重新建立新私人計畫；原工具SHA綁定計畫不可覆寫或直接換工具續行。仍沿用原四支後端後玩家前端授權，正式完成須回傳RAVEN_RELEASE_VERIFIED。
+
+## 50,000血量／120秒／出場即射擊
+
+2026-12-02使用者要求將鴉王血量改5萬、戰鬥二分鐘、一出場即可攻擊。新戰鬥後端固定health/maxHealth=50000、deadline=startedAt+120000、approachEndsAt=startedAt；snapshot新增ravenRulesVersion=2。共用ravenPose在此版本核心全程可命中（保留降落／弧線／半血分身動畫），仍只接受弓箭對月之核心的權威輸入，羽翼／分身／近戰不扣血。未標示version2的舊戰鬥保留原核心開放週期；已存血量／deadline不改。
+
+雞舍3級／優先5%／三分鐘防重抽／寶箱1000–3000與月光石均不變；精煉主開關／白名單／統計／移轉／原材料相容修正不動。預備發布後端只修改兩區FarmTransaction的farm-combat.cjs、game/combat-rules.js、game/raven-core.js及兩區Admin的game/combat-rules.js；玩家僅raven-core.js、raven.js、combat-rules.js、client-release.js四檔。須先部署並核對後端才推main。
+
+隔離驗證：先執行prepare-game-admin同步共用模型，389項後端測試全通過。新服務測試在出場50ms送弓箭、伺服器確認扣血及重送不重扣、兩分鐘結算、所有出場階段核心開放、舊戰鬥遮蔽週期保留；新規則不接受偽造近戰或命中數。真實Phaser／MemoryDB及滑鼠拉弓390/320px通過，確認50000、120秒、立即開始、伺服器扣血及左下控制位置。第一輪與後端全套併行時實際移動核心的單箭未命中，單獨回歸實際命中通過；不更改遊戲命中寬度來迎合測試。尚未正式部署。
