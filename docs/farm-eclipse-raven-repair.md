@@ -11,10 +11,14 @@
 
 ## 驗證
 
-node scripts/prepare-game-admin.cjs後執行node --test tests/raven-art.test.cjs game-admin/tests/*.test.cjs tests/verified-input-client.test.mjs tests/farm-archery.test.mjs：401/401通過。含server實際非核心扣血／重送去重、核心優先只一擊、空白miss、舊規則保留、超時結算、名稱與素材映射。圖集16格每格外緣alpha=0、每格有完整角色像素，無相鄰格污染。
+node scripts/prepare-game-admin.cjs後執行node --test tests/raven-art.test.cjs game-admin/tests/*.test.cjs tests/verified-input-client.test.mjs tests/farm-archery.test.mjs：402/402通過。含server實際非核心扣血／重送去重、核心優先只一擊、空白miss、舊規則保留、超時結算、名稱與素材映射。圖集16格每格外緣alpha=0、每格有完整角色像素，無相鄰格污染。
 
 node tests/farm-archery-repeat-browser.cjs：真實Phaser／滑鼠及觸控、三種弓、legacy/verified共12情境通過，每組持續14箭及resize/cancel恢復。RAVEN_TESTS=1 FARM_BASE_URL=http://127.0.0.1:8032 node tests/farm-private-backend-browser.cjs：真實Phaser／MemoryDB伺服器／實際拉弓確認扣血、390/320px、無shadow/clones、新名稱／版本3、血條及說明不遮角色、無pageerror通過。截圖/tmp/nexus-raven/raven-hit-390.png及raven-320.png。未連正式玩家資料，未部署、推main、更新Hosting或移轉。
 
 ## 發布範圍
 
 僅兩區FarmTransaction替換farm-combat.cjs、chests.cjs、encounters.cjs、game/raven-core.js、game/verified-combat.js；兩區Admin替換chests.cjs、encounters.cjs。保留完整原封包其他檔案及所有env/secrets/IAM、材料相容修正。後端來源／設定與非目標服務後檢通過後，才推12個玩家檔案（含2個新圖集）；既有main其他內容保留，管理站Hosting不變。正式需使用者Cloud Shell執行固定工具，不能宣稱本機完成正式發布。
+
+固定後端來源2ba8c1acaae23244f57a635a7770a273937f4cb5；玩家候選615441d83b1281d5a7a759ff4f04d573c23e8110；main父版本ec19d244f0a64a0ad4d4113f16046d3497c54786。補充Firebase functions/deadline-exceeded同樣沿固定batch ID重試；隔離測試確認長延遲後可恢復，不因暫時逾時永久鎖弓。共402項模型／後端／圖集回歸通過。
+
+scripts/release-eclipse-raven-repair.py保存目前四份設定fields/updateTime，整體hash前後保持；不要求出場／寶箱回最初預設。依原來源zip限定替換Farm五檔/Admin兩檔，核對四支及既有env/IAM/non-target後再推十二檔玩家前端，玩家候選包括最後的deadline修正。獨立exclusive單次marker，中斷只postcheck。9項離線工具測試通過，核對精確檔案範圍、固定來源hash、跨時間ZIP一致、私人基準變更拒絕、現行main父版本及原村落／弓箭按鈕／精煉UI保留，自訂設定保留且只GET，設定變動在任何reserve/upload前停止。正式完成需回傳ECLIPSE_RAVEN_REPAIR_RELEASE_VERIFIED；本地沒有雲端部署。
