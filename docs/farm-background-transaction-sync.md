@@ -40,3 +40,5 @@ ENTRY_RECOVERY_TESTS=auth FARM_BASE_URL=http://127.0.0.1:8032 node tests/farm-pr
 ## 發布範圍
 
 僅玩家前端 safety-runtime.js、safety-ui.js、MyFarmScene.js、client-release.js 四檔，以最新 main 為父建立獨立提交，不合併整個發布分支。client release：20261202-background-sync-v1。後端、Rules、管理站與功能准入不變。
+
+發布紀錄：實作／測試提交 417da8a 已推原發布分支；獨立前端提交 6a6e53c718ba141778e43574542d6e0c898e7235 已推 main，ls-remote 核對一致。公開 Pages 的 client-release.js GET 回 HTTP 403，本環境無法確認 Pages 建置完成或玩家既有 PWA 快取；不能將 Git 推送等同公開檔案驗證。請從原遊戲入口重新載入驗收。未執行正式交易。
