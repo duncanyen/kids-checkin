@@ -69,3 +69,9 @@
 隔離驗證：先執行prepare-game-admin同步共用模型，389項後端測試全通過。新服務測試在出場50ms送弓箭、伺服器確認扣血及重送不重扣、兩分鐘結算、所有出場階段核心開放、舊戰鬥遮蔽週期保留；新規則不接受偽造近戰或命中數。真實Phaser／MemoryDB及滑鼠拉弓390/320px通過，確認50000、120秒、立即開始、伺服器扣血及左下控制位置。第一輪與後端全套併行時實際移動核心的單箭未命中，單獨回歸實際命中通過；不更改遊戲命中寬度來迎合測試。尚未正式部署。
 
 固定調整來源de606b66209bc1f787c8e73197633f6d658c663a、玩家父版本1613f407073dd3ecfc3334de6b5a18d153813af5。scripts/release-raven-tuning.py沿用來源限定發布保護；FarmTransaction三檔、Admin一檔，完整zip其餘內容（含材料相容修正）逐檔保留。四支來源／設定／IAM及非目標服務／Hosting／main後檢通過後才推四檔玩家提交。原鴉王／精煉石修正attempt均不碰，新操作獨立單次marker；中斷只postcheck。7項離線發布guard測試通過：精確兩類函式範圍、來源／替換篡改拒絕、跨時間ZIP一致、完整保存計畫bindings／竄改拒絕、main變動先停止、以現行main為父且僅四檔變更、村落修正與archery／精煉UI保持。正式狀態以RAVEN_TUNING_RELEASE_VERIFIED及公開檔案核對為準。
+
+### 調整工具保留正式自訂出場／寶箱設定
+
+使用者以b8858d7工具在/home/duncan_yen/nexus-raven-tuning.8xMY2n --prepare遇EXISTING_RAVEN_ENCOUNTER_OVERRIDE_REQUIRES_REVIEW。此檢查源於首次新增鴉王的發布工具，只允許最初3級／5%等預設；此次調整只替換戰鬥／HP模型，並不改encounters.cjs或chests.cjs，不應要求既有設定回預設。刪除tuning工具的三項首次發布預設比對，原始首次鴉王工具不改。
+
+保留四份正式設定完整fields/updateTime快照及releaseSettingsHash，準備／執行前／後檢均要求完全一致，正式原始欄位不經decode改寫。仍固定同一來源de606b6、同四個前端檔、main父版本1613f40與同單次attempt marker。舊目錄保留，新工具使用新私人目錄；不要求新增設定發布、不覆寫出場機率／寶箱。9項隔離工具測試通過，新增自訂metadata逐字保留且僅GET，以及正式設定變動在reserve/upload前停止。未部署或推main。

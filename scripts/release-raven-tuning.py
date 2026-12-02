@@ -62,17 +62,8 @@ def release_settings(w):
    if error.code==404:result[name]={'exists':False};continue
    raise Stop('CONFIG_READ_HTTP_'+str(error.code)) from None
   result[name]={'fields':data.get('fields',{}),'updateTime':data.get('updateTime')}
- def decode(v):
-  if 'mapValue'in v:return{k:decode(x) for k,x in v['mapValue'].get('fields',{}).items()}
-  if 'arrayValue'in v:return[decode(x) for x in v['arrayValue'].get('values',[])]
-  for key in ['booleanValue','stringValue','integerValue','doubleValue','nullValue']:
-   if key in v:return int(v[key]) if key=='integerValue' else v[key]
-  return v
- def override(name):return decode({'mapValue':{'fields':result.get(name,{}).get('fields',{})}}).get('monsters',{}).get('raven')
- encounter=override('ops_game_config/encounters');chest=override('ops_game_config/chests');combat=override('ops_game_config/combat')
- if encounter is not None and encounter!={'enabled':True,'home':{'enabled':True,'minLevel':3,'rate':5},'visit':{'enabled':False,'minLevel':3,'rate':0}}:raise Stop('EXISTING_RAVEN_ENCOUNTER_OVERRIDE_REQUIRES_REVIEW')
- if chest is not None and chest!={'dropRate':100,'coins':{'enabled':True,'min':1000,'max':3000},'items':[{'itemId':'moonstones','quantity':1}]}:raise Stop('EXISTING_RAVEN_CHEST_OVERRIDE_REQUIRES_REVIEW')
- if combat is not None and combat not in ({'hp':100000},{'hp':50000}):raise Stop('EXISTING_RAVEN_HP_OVERRIDE_REQUIRES_REVIEW')
+ # This update never changes encounter/chest documents. Bind their exact current
+ # fields and updateTime rather than requiring first-launch defaults.
  return result
 
 def protected(rows,w):return {k:w.digest(w.canonical(v)) for k,v in rows.items() if k not in {w.identity(*x) for x in TARGETS}}

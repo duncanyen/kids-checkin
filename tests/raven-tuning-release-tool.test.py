@@ -1,6 +1,6 @@
 """Offline guards only. No credentials, cloud calls, deploys or pushes."""
 from unittest.mock import patch
-import copy, hashlib, importlib.util, io, json, subprocess, tempfile, unittest, zipfile
+import copy, hashlib, importlib.util, io, json, subprocess, tempfile, time, unittest, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def module(name,path):
@@ -66,6 +66,22 @@ class ReleaseGuards(unittest.TestCase):
    with patch.object(R,'load',return_value=W),patch.object(R,'main_ref',return_value='moved-main'),patch.object(W,'Cloud',side_effect=AssertionError('no cloud calls allowed')),patch.object(R,'prepare_player',side_effect=AssertionError('no player preparation allowed')):
     with self.assertRaisesRegex(R.Stop,'PLAYER_MAIN_CHANGED'):R.prepare(out,ROOT)
    self.assertEqual(list(out.iterdir()),[])
+ def test_existing_custom_metadata_is_preserved_exactly_without_writes(self):
+  from types import SimpleNamespace
+  documents={name:{'fields':{'monsters':{'mapValue':{'fields':{'raven':{'mapValue':{'fields':{'enabled':{'booleanValue':True},'rate':{'integerValue':'25'},'hp':{'integerValue':'72000'}}}}}}}},'updateTime':'2026-12-02T00:00:00Z'} for name in ['ops_game_config/encounters','ops_game_config/chests','ops_game_config/combat','ops_refinement_release/current']}
+  requests=[]
+  def open_request(request,**kwargs):
+   requests.append(request);self.assertEqual(request.get_method(),'GET')
+   return io.BytesIO(json.dumps(documents[request.full_url.split('/documents/')[1]]).encode())
+  with patch.object(W,'run',return_value=b'isolated-token'),patch.object(R.urllib.request,'build_opener',return_value=SimpleNamespace(open=open_request)):
+   result=R.release_settings(W)
+  self.assertEqual(result,documents);self.assertEqual(len(requests),4)
+ def test_config_change_since_preparation_stops_before_upload_or_attempt(self):
+  from types import SimpleNamespace
+  p={'createdAt':time.time(),'releaseSettingsHash':W.digest({'original':'settings'})}
+  cloud=SimpleNamespace(inventory=lambda:{})
+  with tempfile.TemporaryDirectory()as temp,patch.object(R,'bindings',return_value=(p,W)),patch.object(W,'Cloud',return_value=cloud),patch.object(R,'release_settings',return_value={'changed':'settings'}),patch.object(W,'reserve',side_effect=AssertionError('must not reserve or deploy')),patch.dict('os.environ',{'NEXUS_RAVEN_TUNING_RELEASE_APPROVAL':'APPROVE_RAVEN_50K_FOUR_FUNCTIONS_THEN_FOUR_PLAYER_FILES'}):
+   with self.assertRaisesRegex(R.Stop,'CONFIG_OR_REFINEMENT_RELEASE_CHANGED_NO_DEPLOY'):R.execute(Path(temp))
  def test_player_commit_uses_current_main_parent_only_selected_files(self):
   with tempfile.TemporaryDirectory()as temp:
    repo=Path(temp)/'repo';subprocess.run(['git','clone','--shared','--quiet',str(ROOT),str(repo)],check=True);out=Path(temp)/'evidence';out.mkdir()
