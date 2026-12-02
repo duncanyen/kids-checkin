@@ -47,3 +47,7 @@
 左下角版玩家候選：31c1a18be127a458096fe5f6e58be227ec303160。發布工具分開固定後端COMMIT 5aea2b7與PLAYER_COMMIT 31c1a18，沿用同一單次後端attempt標記，不能藉佈局更新重送後端。31個玩家檔案範圍不變、僅archery/client-release兩個雜湊更新；舊準備目錄保留，不能用新工具覆蓋已執行中的舊計畫。
 
 左下角版驗證：390px/320px真實Phaser與實際鼠標拉弓、後端確認核心扣血通過；12個弓箭連續鼠標/觸控情境通過；4項固定來源/範圍/提交父版本工具測試通過。正式main未更新。
+
+## main更新後重新綁定發布
+
+使用者回傳舊df6d39a工具在--prepare因PLAYER_MAIN_CHANGED_REVIEW_BEFORE_PREPARATION停止。該保護位於任何Functions來源上傳/PATCH與main push之前，舊目錄保留；不能用postcheck修復不存在的完整計畫，也不能直接只換PLAYER_BASE覆蓋已上線修正。重新以c58528f為父整合目前玩家來源，保留村落進場/場景預載/結算提示三項修正與左下角劍弓排列。後端候選/四支範圍/既有單次attempt標記保持，驗證後提供新固定工具與新目錄prepare/execute指令。
