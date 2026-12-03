@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新現有武器核對（2026-12-03 台灣）：使用者提供 Nick 舊基準差異及 cindy 新增／裝備武士刀。準備限定 Nick 現有V2結構與引用收據、原第二批五農場新武器觀察的唯讀工具，保留舊過期設計／收據／資產，不推定完整交易對帳、不核准移轉或准入。詳 current-batch-weapon-assets-review.md。
+
 最新第二批ADC唯讀恢復（2026-12-03 台灣）：使用者完成兩套登入後Firestore gRPC credential refresh錯誤。允許專用唯讀ADC橋接工具、隔離重現／metadata驗證與原分支提交；保留ADC/gcloud同帳號核對、固定原source/spec/SDK證據，不修改登入／依賴／prepared或放寬過期門檻。工具不能執行migrate/resume或產生寫入批准，診斷結果不可作移轉核准。詳second-batch-adc-review-recovery.md。
 
 最新全怪物拉弓手勢修正（2026-12-03 台灣）：使用者要求確認並修正正式遊戲常見拉弓途中無法發箭。前次網路修正已在main，本輪確認viewport通知強制取消手勢、外部pointer取消與越界pull拒絕；允許純玩家控制最小修正、真實手勢／全怪物隔離回歸，將archery.js／archery-core.js／client-release.js三檔以現行main為父更新。不得整支發布分支合併、重部署後端、移除安全控制或變更戰鬥數值／獎勵／精煉／材料／白名單／玩家資料。見docs/farm-bow-gesture-recovery.md。
