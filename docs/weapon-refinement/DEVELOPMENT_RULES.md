@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新第二批重新建立計畫（2026-12-03 台灣）：使用者確認沿用新唯讀結果保留 cindy 武士刀，重綁來源與入口後再取得最新完整快照及異機備份，最後獨立核准。允許離線新五農場計畫、唯讀入口／原首批收據關聯、固定來源工具、隔離測試與原分支提交；不延長舊設計／快照，不執行正式移轉／上傳／回復／准入。writeExecutorPrepared仍false，最終寫入入口須另完成新證據綁定及隔離驗證。詳 second-batch-rebaseline-review.md。
+
 最新現有武器核對（2026-12-03 台灣）：使用者提供 Nick 舊基準差異及 cindy 新增／裝備武士刀。準備限定 Nick 現有V2結構與引用收據、原第二批五農場新武器觀察的唯讀工具，保留舊過期設計／收據／資產，不推定完整交易對帳、不核准移轉或准入。詳 current-batch-weapon-assets-review.md。
 
 最新第二批ADC唯讀恢復（2026-12-03 台灣）：使用者完成兩套登入後Firestore gRPC credential refresh錯誤。允許專用唯讀ADC橋接工具、隔離重現／metadata驗證與原分支提交；保留ADC/gcloud同帳號核對、固定原source/spec/SDK證據，不修改登入／依賴／prepared或放寬過期門檻。工具不能執行migrate/resume或產生寫入批准，診斷結果不可作移轉核准。詳second-batch-adc-review-recovery.md。
