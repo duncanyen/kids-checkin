@@ -9,9 +9,11 @@ const root=path.resolve(__dirname,'..');
 const phaser=fs.existsSync('/tmp/kids-phaser.js')?fs.readFileSync('/tmp/kids-phaser.js'):execFileSync('curl',['-fsSL','https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js'],{maxBuffer:4*1024*1024});
 const html=`<!doctype html><html><body style="margin:0"><script src="/phaser.js"></script><script type="module">
 import {ArcheryControls} from '/js/farm/archery.js';
+import {configureFarmViewport} from '/js/farm/viewport.js';
 class Scene extends Phaser.Scene {
  preload(){for(const key of ['shortbow','huntingbow','paladinbow','arrow'])this.load.image(key,'/assets/farm/'+key+'.png');this.load.image('ui_wood','/assets/farm/ui-wood.webp');}
  create(){
+  configureFarmViewport(this);
   window.clock=1000;Object.defineProperty(this.time,'now',{get:()=>window.clock,set:()=>{},configurable:true});
   this.registry.set('farmLoadState',{phase:'ready'});
   this.farmData={shortbow:1,huntingbow:1,paladinbow:1,equippedBow:'shortbow',equippedWeapon:'club'};
@@ -47,12 +49,12 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    export const farmNow=()=>Date.now();
    export const canAttackBackendBattle=()=>window.attackReady;
    export const recordBattleModeSwitch=()=>{};
-   export const verifiedInputFor=()=>({shoot:()=>{window.shots++;return true;}});
+   export const verifiedInputFor=()=>({shoot:(origin,pull)=>{if(!pull||pull.x<0||pull.x>390||pull.y<0||pull.y>844)throw Error('INVALID_ARENA_PULL');window.lastVerifiedPull=pull;window.shots++;return true;}});
   `}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/');
   await page.waitForFunction(()=>window.controls);
   const touch=await page.context().newCDPSession(page);
-  const point=()=>page.evaluate(()=>({x:controls.bow.x,y:controls.bow.y}));
+  const point=()=>page.evaluate(()=>{const s=window.scene,b=controls.bow,c=s.cameras.main,r=s.game.canvas.getBoundingClientRect(),p=c.matrix.transformPoint(b.x-c.scrollX,b.y-c.scrollY);return{x:r.left+p.x*r.width/s.game.scale.width,y:r.top+p.y*r.height/s.game.scale.height};});
   let origin;
   async function down(kind){origin=await point();if(kind==='mouse'){await page.mouse.move(origin.x,origin.y);await page.mouse.down();}else await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...origin,id:1}]});}
   async function move(kind){const p={x:origin.x,y:origin.y+85};if(kind==='mouse')await page.mouse.move(p.x,p.y,{steps:2});else await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...p,id:1}]});}
@@ -60,7 +62,8 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
   const count=()=>page.evaluate(()=>shots);
   const results=[];
   for(const verified of [false,true])for(const weapon of ['shortbow','huntingbow','paladinbow'])for(const kind of ['mouse','touch']){
-   await page.evaluate(({weapon,verified})=>{clock=1000;shots=0;start(weapon,verified);}, {weapon,verified});
+   await page.evaluate(({weapon,verified})=>{scene.scale.resize(390,844);clock=1000;shots=0;start(weapon,verified);}, {weapon,verified});
+   const geometry=await page.evaluate(()=>({width:controls.bow.displayWidth,height:controls.bow.displayHeight,hitWidth:controls.bow.input.hitArea.width,frameWidth:controls.bow.width}));assert.equal(geometry.width,88);assert.equal(geometry.height,88);assert.equal(geometry.hitWidth,geometry.frameWidth,'touch target covers the current bow texture');
    await down(kind);await move(kind);await up(kind);assert.equal(await count(),1,'first arrow');
    // Begin the next draw just 10ms after release, hold through the cooldown, then fire.
    await page.evaluate(()=>clock=1010);await down(kind);
@@ -77,15 +80,37 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    assert.equal(await count(),14,'12 more consecutive arrows without weapon switching');
    await page.evaluate(()=>clock=5000);await down(kind);await move(kind);
    await page.evaluate(()=>scene.events.emit('farm-viewport-resize'));
-   assert.equal(await page.evaluate(()=>controls.drag),null,'resize cancels the current draw');await up(kind);
-   await down(kind);await move(kind);await up(kind);assert.equal(await count(),15,'draw works after resize');
+   assert.ok(await page.evaluate(()=>!!controls.drag),'a viewport notification must not cancel a held draw');await up(kind);assert.equal(await count(),15,'held draw must still release after viewport notification');
+   await down(kind);await move(kind);await up(kind);assert.equal(await count(),15,'cooldown still prevents an immediate extra shot');
+   await page.evaluate(()=>clock=5300);await down(kind);await move(kind);
+   await page.evaluate(()=>scene.scale.resize(390,800));await page.waitForTimeout(30);
+   assert.ok(await page.evaluate(()=>!!controls.drag),'actual canvas resize preserves a held draw');
+   origin=await point();await move(kind);await up(kind);assert.equal(await count(),16,'arrow releases after actual canvas resize');
+   await page.evaluate(()=>clock=5600);await down(kind);await move(kind);
+   await page.evaluate(()=>{scene.input.emit('pointerupoutside',{id:999,event:{type:'touchend'}});scene.input.emit('gameout');});
+   assert.ok(await page.evaluate(()=>!!controls.drag),'unrelated pointer and held gameout cannot cancel the active draw');
+   await up(kind);assert.equal(await count(),17);
+   await page.evaluate(()=>clock=5900);await down(kind);await move(kind);await page.evaluate(()=>{scene.game.events.emit('blur');scene.game.events.emit('focus');});
+   assert.equal(await page.evaluate(()=>controls.drag),null,'losing focus safely cancels without auto-firing');await up(kind);assert.equal(await count(),17);
+   await page.evaluate(()=>clock=6200);await down(kind);await move(kind);await up(kind);assert.equal(await count(),18,'new gesture works after focus returns');
    if(kind==='touch'){
-    await page.evaluate(()=>clock=5300);await down(kind);await move(kind);await up(kind,true);
+    await page.evaluate(()=>clock=6500);await down(kind);await move(kind);await up(kind,true);assert.equal(await count(),18,'OS touchCancel must never shoot');
     // A canceled browser touch must not prevent subsequent real touch input.
-    await page.evaluate(()=>clock=5600);await down(kind);assert.ok(await page.evaluate(()=>!!controls.drag));await move(kind);await up(kind);
+    await page.evaluate(()=>clock=6800);await down(kind);assert.ok(await page.evaluate(()=>!!controls.drag));await move(kind);await up(kind);
    }
    await page.evaluate(()=>encounter.result='clear');await page.waitForFunction(()=>controls.destroyed);
    results.push({weapon,kind,verified,passed:true});
+  }
+  // A finger may leave the canvas into the surrounding document while drawing.
+  await page.setViewportSize({width:390,height:940});
+  for(const verified of [false,true])for(const kind of ['mouse','touch']){
+   await page.evaluate(verified=>{scene.scale.resize(390,844);clock=1000;shots=0;start('paladinbow',verified);},verified);await page.waitForTimeout(30);
+   await down(kind);const outside={x:origin.x,y:890};
+   if(kind==='mouse')await page.mouse.move(outside.x,outside.y,{steps:3});else await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...outside,id:1}]});
+   assert.ok(await page.evaluate(()=>!!controls.drag),'over-pull outside canvas remains armed until release');
+   await up(kind);assert.equal(await count(),1,'outside release fires exactly one arrow');
+   if(verified){const pull=await page.evaluate(()=>lastVerifiedPull);assert.ok(pull.x>=0&&pull.x<=390&&pull.y>=0&&pull.y<=844);}
+   results.push({weapon:'paladinbow',kind,verified,outsideRelease:true,passed:true});
   }
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({passed:true,realPhaser:true,realMouseAndTouch:true,scenarios:results.length,results,productionRequests:0}));

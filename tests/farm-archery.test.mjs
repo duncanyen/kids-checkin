@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WEAPONS_CONFIG as W,hitsToDefeat,equippedBow,weaponDamage} from '../js/farm/combat-rules.js';
 import {rollHomeBossEncounter,rollVisitBossEncounter} from '../js/farm/gorilla-rules.js';
-import {launchVelocity,arrowPoint,arrowHits,archeryControlLayout} from '../js/farm/archery-core.js';
+import {launchVelocity,arrowPoint,arrowHits,archeryControlLayout,boundedArenaPull} from '../js/farm/archery-core.js';
 import {getUsedSpace} from '../js/farm/inventory-core.js';
 test('flying enemies require owned equipped bows with exact hit counts',()=>{
  for(const key of ['club','mace','battleaxe'])for(const enemy of ['eagle','dragon'])assert.equal(weaponDamage(W[key],enemy),0);
@@ -50,4 +50,21 @@ test('archery controls leave a full-power pull area above the viewport bottom',(
   assert.ok(layout.button.x+58<layout.bow.x-44,'switch remains beside the bow');
   assert.ok(layout.help.y+25<bottom-100,'instructions remain above the bottom control area');
  }
+});
+
+test('out-of-arena pulls are constrained to valid coordinates and keep the existing power cap',()=>{
+ const arena={width:390,height:844};
+ assert.deepEqual(boundedArenaPull({x:195,y:950},arena),{x:195,y:844});
+ assert.deepEqual(boundedArenaPull({x:-80,y:950},arena),{x:0,y:844});
+ assert.deepEqual(boundedArenaPull({x:450,y:-10},arena),{x:390,y:0});
+ assert.equal(boundedArenaPull({x:NaN,y:500},arena),null);
+ const velocity=launchVelocity({x:195,y:641.44},boundedArenaPull({x:195,y:2000},arena));assert.equal(Math.hypot(velocity.x,velocity.y),1050);
+});
+
+test('a constrained over-pull passes unchanged authoritative coordinate checks; the original out-of-bounds input rejects',async()=>{
+ const {inputSnapshot,evaluateInputs,ARENA}=await import('../js/farm/verified-combat.js'),{makeCombatSnapshot}=await import('../js/farm/combat-damage.js');
+ const b=inputSnapshot({...makeCombatSnapshot({equippedWeapon:'club',equippedBow:'paladinbow',paladinbow:1},'eagle','bounded-test'),id:'bounded',kind:'eagle',health:800,attacks:{melee:0,ranged:0},startedAt:1000,approachEndsAt:2000,deadline:60000});
+ const payload=pull=>({firstInputSeq:0,events:[{seq:0,type:'shoot',at:1100,origin:{...ARENA.bow},pull}],endAt:1200});
+ assert.throws(()=>evaluateInputs(b,payload({x:195,y:950}),1200),/INPUT_SHOOT_ORIGIN/);
+ const valid=evaluateInputs(b,payload(boundedArenaPull({x:195,y:950},ARENA)),1200);assert.equal(valid.battle.inputState.nextSeq,1);assert.equal(valid.battle.inputState.arrows.length,1);
 });

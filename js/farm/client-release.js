@@ -1,2 +1,2 @@
 // Bump alongside every compatible application release, independently from the art cache.
-export const FARM_CLIENT_RELEASE='20261203-eclipse-raven-bodyhit-v5';
+export const FARM_CLIENT_RELEASE='20261203-bow-gesture-resize-v6';

@@ -27,3 +27,9 @@ export function arrowHits(start,end,bounds) {
     const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
     return (ax+dx*t)**2+(ay+dy*t)**2<=1;
 }
+
+// Keep an over-pull within the server's logical arena without changing shot power limits.
+export function boundedArenaPull(point,arena){
+    if(!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return null;
+    return {x:Math.max(0,Math.min(arena.width,point.x)),y:Math.max(0,Math.min(arena.height,point.y))};
+}
