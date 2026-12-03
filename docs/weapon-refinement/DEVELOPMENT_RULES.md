@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新新第二批單包上傳授權（2026-12-03 台灣）：使用者明確核准JxeBon完整快照包22392 bytes／SHA0a23f2c5／提案7361ada9，僅上傳固定proposedUri及同generation下載核對8檔。允許固定scope上傳工具、單次attempt／if-generation-match0、唯讀verify-only、原分支提交；不移轉／IAM／啟用或延長expiry。詳approved-rebased-snapshot-upload.md。
+
 最新新第二批完整快照（2026-12-03 台灣）：使用者回傳新plan526fba2c／batch9b4ed78b／入口8b295ab1唯讀通過。延續已授權最新完整快照與本機打包，固定三hash及工具來源，原首批收據關聯、新舊第二批未嘗試、ADC同操作者／runtime／准入／五農場來源重檢與15分鐘expiry。工具無上傳／移轉／批准／回復；異機上傳與正式寫入仍分別核准。真實Emulator快照／打包測試，詳rebased-second-batch-fresh-snapshots.md。
 
 最新第二批重新建立計畫（2026-12-03 台灣）：使用者確認沿用新唯讀結果保留 cindy 武士刀，重綁來源與入口後再取得最新完整快照及異機備份，最後獨立核准。允許離線新五農場計畫、唯讀入口／原首批收據關聯、固定來源工具、隔離測試與原分支提交；不延長舊設計／快照，不執行正式移轉／上傳／回復／准入。writeExecutorPrepared仍false，最終寫入入口須另完成新證據綁定及隔離驗證。詳 second-batch-rebaseline-review.md。
