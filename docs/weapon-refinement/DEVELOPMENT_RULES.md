@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新新計畫正式寫入入口（2026-12-03 台灣）：使用者明確要求先完成新plan526fba2c／batch9b4ed78b的正式入口、證據綁定與隔離測試，再安排最新前檢／快照／異機保存及獨立移轉核准。允許限定18檔source kit、全新permit／原首批收據關聯／同ADC橋接／單次attempt與獨立resume批准／只讀postcheck、11檔未來完整快照與新計畫／來源異機綁定、隔離驗證與原分支提交；本次不取正式新快照、不上傳／寫入／移轉／回復／部署／准入。詳rebased-second-batch-write-entry.md。
+
 最新新第二批單包上傳授權（2026-12-03 台灣）：使用者明確核准JxeBon完整快照包22392 bytes／SHA0a23f2c5／提案7361ada9，僅上傳固定proposedUri及同generation下載核對8檔。允許固定scope上傳工具、單次attempt／if-generation-match0、唯讀verify-only、原分支提交；不移轉／IAM／啟用或延長expiry。詳approved-rebased-snapshot-upload.md。
 
 最新新第二批完整快照（2026-12-03 台灣）：使用者回傳新plan526fba2c／batch9b4ed78b／入口8b295ab1唯讀通過。延續已授權最新完整快照與本機打包，固定三hash及工具來源，原首批收據關聯、新舊第二批未嘗試、ADC同操作者／runtime／准入／五農場來源重檢與15分鐘expiry。工具無上傳／移轉／批准／回復；異機上傳與正式寫入仍分別核准。真實Emulator快照／打包測試，詳rebased-second-batch-fresh-snapshots.md。

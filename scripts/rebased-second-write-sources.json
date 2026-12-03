@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "planHash": "526fba2ca38bb06b2dfdfa4d351d7f0eca7c9474982de8e971e2bf06f9fb7c6e",
+  "batchPlanHash": "9b4ed78b81980f1a61fda20aa45e6efb45eaee0f5a3a2bc93798d3ad370f4d6a",
+  "files": {
+    "game-admin/functions/domain.cjs": "dc0b86c3ee865e383449222824f9e4af7ba283cc4257801d32f3f59558c355f8",
+    "game-admin/functions/migrations/weapon-instances.cjs": "6443ceb4563b6d143565372bfdf594720afece3682ed8bc51aa99daba241b3fe",
+    "game-admin/functions/refinement-core.cjs": "b046b238e63e6c9c5d33d7e3069ab394cba37d7b5f4f438866ae880360196185",
+    "game-admin/functions/refinement-release.cjs": "c59d57c21da0fa7de728d27d5e75b47f2a977f9e9898e11322dae472b5683d32",
+    "game-admin/functions/weapon-repository.cjs": "43e6e37c3405c2d51f065eb669c82f7964f10fed589846729f7f02452ecf3518",
+    "scripts/lib/first-batch-live-review.cjs": "635399a812b20c659b90ab7f2055347fd9e6ff5be201cb70b1172ac230243c7a",
+    "scripts/lib/rebased-second-batch-admission.cjs": "60307cde8ade248f2230b009be1599d16d5b999825731c07b4c4029f83097938",
+    "scripts/lib/rebased-second-batch-evidence.cjs": "2812333751c9579d88383e1916dafa6838beab5edf99f5bb0934bbe92adc3d8c",
+    "scripts/lib/rebased-second-batch-executor.cjs": "97c07a3d36e8727852df917257451fed8b5b1d6e390505806a98b79834667575",
+    "scripts/lib/single-farm-migration-guard.cjs": "aefce9d676c0319e5880be0254be837ba84298fa7633aebc539f33b8002970c6",
+    "scripts/lib/weapon-migration-plan.cjs": "b2724e04ac488abdd4ec8b34578e47081c98b02edf0717878100deea7209c6b8",
+    "scripts/prepare-rebased-second-batch-write-kit.cjs": "c981c3572843a0e321b01d7eed0c530d546b8ddcd992672b6a8830b753c66082",
+    "scripts/prepare-rebased-second-batch.cjs": "fa6f96accd49cd2a36a25d29040eebb0ed2e94283a78129e8dfa82783a1bfdca",
+    "scripts/prepare-second-batch-snapshot-package.cjs": "0821ca70b1ba29e6005f75b454b9afbecfdc2aafd21e7451c38beb231ca91dc0",
+    "scripts/review-current-batch-weapon-assets.cjs": "c230e9fbe4c89d6609ab8dd2b04b0c9266c9c064d2138e390558f1f122837797",
+    "scripts/run-rebased-second-batch-entry.cjs": "16e25eb3ace11d959d9fa49b4fc9228a6623a9fe440e7f2087b60d43dde796d4",
+    "scripts/snapshot-final-rebased-second-batch.cjs": "2a1867489c02e4774eff38bbccf47e15fe893b376d4fa57c5c5952e6150fcb9e",
+    "scripts/snapshot-rebased-second-batch.cjs": "4bdc1b719f1b85a72d583a5080430a80761eb7db3404bb9dd7dffeca35071bc0"
+  }
+}

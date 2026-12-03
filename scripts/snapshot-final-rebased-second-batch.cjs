@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+/** Future fresh preflight plus expanded LOCAL package; never uploads or migrates. */
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),D=require('../game-admin/functions/domain.cjs'),E=require('./lib/rebased-second-batch-evidence.cjs'),S=require('./snapshot-rebased-second-batch.cjs');
+function pack({loaded,rawDir,out,collectorSha256}){
+ if(loaded.spec.freshInputs)throw Error('BASE_WRITE_KIT_REQUIRED');
+ const binding=E.json(path.join(rawDir,'preflight-binding.private.json')),summary=E.json(path.join(rawDir,'summary.json'));
+ if(binding.planHash!==loaded.design.planHash||binding.batchPlanHash!==loaded.design.batch.batchPlanHash||summary.preflightHash!==D.fingerprint(binding)||summary.localFullFarmSnapshots!==5||summary.productionWrites!==false||summary.migrationExecuted!==false||summary.previousBatchReceiptVerified!==true)throw Error('COMPLETE_RAW_PREFLIGHT_REQUIRED');
+ const bb=E.baseBinding(loaded.spec),finalBinding={...binding,baseOperationHash:bb.baseOperationHash,sourceManifestHash:bb.sourceManifestHash,finalCollectorSha256:collectorSha256},preflightHash=D.fingerprint(finalBinding),finalSummary={...summary,status:'REBASED_SECOND_BATCH_FINAL_PREFLIGHT_PASSED',preflightHash,offMachineNewPlanVerified:false,writeExecutorPrepared:true};
+ const dir=E.privateOutput(out),payload=path.join(dir,'payload');fs.mkdirSync(payload,{mode:0o700});const files=new Map();
+ files.set('preflight-binding.private.json',Buffer.from(JSON.stringify(finalBinding,null,2)+'\n'));files.set('summary.json',Buffer.from(JSON.stringify(finalSummary,null,2)+'\n'));
+ files.set('design.private.json',Buffer.from(JSON.stringify(loaded.design,null,2)+'\n'));files.set('write-kit-binding.private.json',Buffer.from(JSON.stringify(bb,null,2)+'\n'));files.set('write-source-manifest.private.json',Buffer.from(JSON.stringify(loaded.spec.sourceSha256,null,2)+'\n'));
+ for(let i=0;i<5;i++){const name=`farm-${String(i+1).padStart(3,'0')}.full.private.json`,bytes=E.read(path.join(rawDir,name)),r=JSON.parse(bytes),b=binding.scopes?.[i],row=loaded.design.plan.farms[i];if(!b||b.scopeHash!==row.scopeHash||b.farmPlanHash!==row.farmPlanHash||r.sha256!==b.snapshotSha256||E.sha(JSON.stringify(r.snapshot))!==b.snapshotSha256)throw Error('RAW_FULL_SNAPSHOT_CHANGED');files.set(name,bytes);}
+ for(const[n,b]of files)fs.writeFileSync(path.join(payload,n),b,{flag:'wx',mode:0o600});
+ const manifest={schema:1,planHash:loaded.design.planHash,batchPlanHash:loaded.design.batch.batchPlanHash,preflightHash,expiresAt:summary.expiresAt,entries:[...files].map(([n,b])=>({path:n,bytes:b.length,sha256:E.sha(b)}))};E.save(path.join(payload,'manifest.private.json'),manifest);
+ const file=path.join(dir,'second-batch-final-snapshots.private.tar.gz');cp.execFileSync('tar',['--sort=name','--mtime=@0','--owner=0','--group=0','--numeric-owner','-czf',file,'-C',payload,'.'],{timeout:45000,stdio:['ignore','ignore','pipe']});fs.chmodSync(file,0o600);const bytes=E.read(file),hash=E.sha(bytes),uri='gs://homebasedb-refinement-backup-476832900272/weapon-migration-snapshots/'+loaded.design.planHash+'/'+loaded.design.batch.batchPlanHash+'/'+preflightHash+'/'+hash+'.tar.gz';
+ const proposal={schema:1,status:'REBASED_SECOND_BATCH_FINAL_SNAPSHOT_UPLOAD_PROPOSAL_ONLY',planHash:loaded.design.planHash,batchPlanHash:loaded.design.batch.batchPlanHash,baseOperationHash:bb.baseOperationHash,sourceManifestHash:bb.sourceManifestHash,preflightHash,expiresAt:summary.expiresAt,preflightExpiredAtPreparation:Date.now()>=binding.expiresAt,fileCountIncludingManifest:11,archiveBytes:bytes.length,archiveSha256:hash,manifestSha256:E.sha(E.read(path.join(payload,'manifest.private.json'))),archivePath:file,proposedUri:uri,uploadCommandArguments:['gcloud','storage','cp',file,uri,'--if-generation-match=0','--billing-project=homebasedb'],cloudWrites:false,uploadExecuted:false,migrationAuthorized:false,migrationExecuted:false,featureActivation:false};proposal.uploadProposalHash=D.fingerprint(proposal);E.save(path.join(dir,'upload-proposal.json'),proposal);return{proposal,summary:finalSummary,binding:finalBinding};
+}
+async function main(args=process.argv.slice(2)){
+ if(args.length!==6||args[0]!=='--write-kit'||args[2]!=='--entry-review-dir'||args[4]!=='--output')throw Error('FUTURE_READ_ONLY_PREFLIGHT_ARGUMENTS_ONLY');process.umask(0o077);
+ const loaded=E.load(fs.realpathSync(args[1]));if(loaded.spec.freshInputs)throw Error('BASE_WRITE_KIT_REQUIRED');const dir=E.privateOutput(args[5]),rawDir=path.join(dir,'raw-preflight');
+ await S.main(['--prepared-dir',loaded.spec.inputs.rebasePrepared,'--entry-review-dir',fs.realpathSync(args[3]),'--output',rawDir]);
+ E.load(args[1]);const result=pack({loaded,rawDir,out:path.join(dir,'package-final'),collectorSha256:E.sha(E.read(__filename))});E.save(path.join(dir,'summary.json'),result.summary);console.log(JSON.stringify(result.proposal,null,2));return result;
+}
+if(require.main===module)main().catch(e=>{console.error('最終快照停止；未上傳或移轉：'+String(e.code||e.message).replace(/[^A-Z0-9_: -]/gi,'').slice(0,150));process.exitCode=1;});
+module.exports={pack,main};
