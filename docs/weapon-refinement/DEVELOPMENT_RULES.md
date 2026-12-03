@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新第二批ADC唯讀恢復（2026-12-03 台灣）：使用者完成兩套登入後Firestore gRPC credential refresh錯誤。允許專用唯讀ADC橋接工具、隔離重現／metadata驗證與原分支提交；保留ADC/gcloud同帳號核對、固定原source/spec/SDK證據，不修改登入／依賴／prepared或放寬過期門檻。工具不能執行migrate/resume或產生寫入批准，診斷結果不可作移轉核准。詳second-batch-adc-review-recovery.md。
+
 最新全怪物拉弓手勢修正（2026-12-03 台灣）：使用者要求確認並修正正式遊戲常見拉弓途中無法發箭。前次網路修正已在main，本輪確認viewport通知強制取消手勢、外部pointer取消與越界pull拒絕；允許純玩家控制最小修正、真實手勢／全怪物隔離回歸，將archery.js／archery-core.js／client-release.js三檔以現行main為父更新。不得整支發布分支合併、重部署後端、移除安全控制或變更戰鬥數值／獎勵／精煉／材料／白名單／玩家資料。見docs/farm-bow-gesture-recovery.md。
 
 最新蝕月烏鴉四項修正（2026-12-03 台灣）：使用者要求改名、拉弓恢復、移除殘影／補完整圖、非核心三分之一傷害。允許最小模型／玩家輸入／美術及UI修正、隔離驗證／原分支提交與限定後端後前端發布方案。不變更現行出場／掉落／精煉／材料／開關／白名單／統計或第二批移轉；新版本3命中規則不回寫舊戰鬥，不自動重送未知交易。詳docs/farm-eclipse-raven-repair.md。

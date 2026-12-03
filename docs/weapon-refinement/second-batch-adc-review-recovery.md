@@ -1,0 +1,13 @@
+# 第二批唯讀審查 ADC／gRPC 憑證相容恢復
+
+2026-12-03（台灣）。使用者已完成ADC與gcloud登入，/home/duncan_yen/nexus-second-current-review.5YrcFG/result/prepared --operation review在Firestore gRPC metadata plugin失敗：Cannot create property refresh_token on string空值。原入口先取得ADC token並核對metadata，再由Firestore獨立載入ADC；堆疊不等同農場資料錯誤，亦不能由此證明實際網路空回應根因。
+
+隔離用UserRefreshClient模擬OAuth刷新回傳data空字串，可重現完全相同錯誤。新review-second-batch-adc-bridge.cjs不修改原工具、operation spec、已固定的15來源、node_modules或憑證設定；僅接受prepared-dir/output兩個參數，沒有migrate/resume/批准路徑。讀取原spec前核對固定sourceSha256 manifest fingerprint a77eecce7698e9158da580243cf011b0406e80482a9997d7e2bcc47e6702b4da，再逐檔比對、Entry.load完整證據／SDK驗證。
+
+使用同一Firebase applicationDefault credential取得初始token，原Live.inspect核對ADC和gcloud principal、權限／桶／歷史證據／runtime；Firestore設定auth為GoogleAuth(authClient=OAuth2Client)，初始token及refreshHandler都向原ADC credential取得，不替換成gcloud帳號，不使用靜態token檔，不額外建立RefreshTokenClient。只在新client實例將Headers轉plain record，兼容舊grpc-js的metadata介面，保留authorization及x-goog-user-project homebasedb。從Firebase Admin自己的依賴範圍載入auth類別，避免依賴是否hoist造成不同解析。
+
+只呼叫既有Entry.inspectData的read-only交易/查詢及buildReview作診斷。輸出新的私人目錄，包含live metadata／現況／橋接來源及auth入口hash，readOnlyBindingHash包含新工具來源與原operation hash；不在prepared根目錄寫entry-review，不產生可寫permit或approval。報告固定usableForMigrationApproval=false及productionWrites=false，即使檢查正常也不能直接拿來核准移轉。原計畫／快照過期門檻保留，下一步仍須重建過期計畫／快照及正式寫入入口審閱；本工具不恢復正式寫入。
+
+6項隔離測試通過：原空OAuth錯誤重現；初始／刷新使用同ADC provider且保留quota；真實Firestore SDK/gRPC channel實際metadata帶正確ADC authorization及quota、只有一次provider取得、不建立另一user refresh client；空／錯誤token fail closed；migrate/resume參數拒絕；來源manifest變更在SDK/憑證/輸出前停止。測試使用假token且不連任何正式API、沒有讀寫玩家資料。Cloud Shell仍須實際執行驗證，不能聲稱正式審查已通過。
+
+憑證只留記憶體，不列印或保存access/refresh token；gcloud/ADC按原機制刷新快取，不重新登入／修改quota或IAM。錯誤摘要只列safe code／SDK code及error type，避免回傳認證回應內容。
