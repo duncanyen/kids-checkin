@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "sourceCommit": "da94a20b0a3ad5da31ca280d0e5a4ba0475c28c5",
+  "publicationCommit": "2032a7731f8f3234e99a91108b83056d008f18d4",
+  "parent": "8d8e22f741e630a179f3cfc5d6a0ed6f44aaf58c",
+  "mainReadbackVerified": true,
+  "files": {
+    "js/farm/archery.js": "726eed616b4884e659b437c9c58aaa465f5745984303f5d90d01b0c7eea7e266",
+    "js/farm/archery-core.js": "415a712a8f284612d3631c1843df5d7c5090d91cd3ce45c2921c33a350d254e3",
+    "js/farm/client-release.js": "702ab5bf9c9d8a2943e975b712bb997f903db11aea93a44930866ff0f4e42507"
+  },
+  "runtimeMatchesTestedSource": true,
+  "homepagePreserved": true,
+  "backendDeployed": false,
+  "playerDataWrites": false,
+  "publicArtifactsVerified": false,
+  "publicChecks": [
+    {
+      "path": "js/farm/archery.js",
+      "error": "URLError",
+      "matched": false
+    },
+    {
+      "path": "js/farm/archery-core.js",
+      "error": "URLError",
+      "matched": false
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "error": "URLError",
+      "matched": false
+    }
+  ],
+  "limitation": "Selected environment could not connect to GitHub Pages; public deployment and installed browser cache are not verified."
+}

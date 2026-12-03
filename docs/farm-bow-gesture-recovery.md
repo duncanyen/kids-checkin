@@ -24,3 +24,9 @@
 ## 發布範圍
 
 本輪只將js/farm/archery.js、archery-core.js、client-release.js三個前端runtime檔以現行main為父獨立提交。版本20261203-bow-gesture-resize-v6。保留main其餘樹，不整支merge發布分支，不部署Functions／管理站／Rules，不改鴉王數值／獎勵／精煉／白名單／統計／移轉或玩家資產。發布後以Git遠端及公開檔案核對，尚未完成的檢查需如實說明。
+
+## main發布紀錄
+
+修正來源da94a20b0a3ad5da31ca280d0e5a4ba0475c28c5。以8d8e22f741e630a179f3cfc5d6a0ed6f44aaf58c為父，在獨立worktree只提交三檔，發布2032a7731f8f3234e99a91108b83056d008f18d4並推main，遠端readback吻合。沒有合併開發分支，保留main首頁待辦卡片css/style.css與js/dashboard.js已發布變更（開發分支與main原有差異不帶入）。玩家遊戲runtime與已測來源逐檔相同。
+
+GitHub Pages三個公開檔案查詢均URLError，執行環境無法連線，publicArtifactsVerified=false；不能將main成功推送當作已完成CDN／PWA實機驗收。證據及三檔SHA見farm-bow-gesture-publication.json。沒有重部署任何Functions、Hosting、Rules或讀寫正式玩家資料；玩家需重新載入／依原安全更新流程取得新前端。
