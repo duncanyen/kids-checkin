@@ -1,6 +1,6 @@
-# 咕咕村落載入與切村第一輪修正（未發布）
+# 咕咕村落載入與切村第一輪修正
 
-2026-12-04。使用者回報初次載入／切村卡頓、到100%仍進不了村落。允許檢查、前端修正與隔離驗證；本次不推main／GitHub Pages，不改後端、交易規則、玩家存檔、精煉、白名單或移轉。
+2026-12-04。使用者回報初次載入／切村卡頓、到100%仍進不了村落。完成檢查、前端修正與隔離驗證後，使用者明確要求提交GitHub main；已以2032a77為父，僅發布8個效能修正前端檔及client-release版本檔，共9檔，提交e7bcabef22b3b4e2cbcf06a6bc6cb57eb1b98acf。不改後端、交易規則、玩家存檔、精煉、白名單或移轉。
 
 ## 已確認的程式問題
 
@@ -37,3 +37,7 @@ FARM_ENTRY_PERF_BASELINE=1 node tests/farm-private-backend-browser.cjs
 需靜態伺服器localhost:8032、/tmp/kids-phaser.js及Chromium。presentation摘要與截圖在/tmp/nexus-village-presentation；測試warm visit數字僅為此隔離環境，不當成手機或正式Functions延遲保證。未在正式玩家裝置重現，未測正式後端cold start，不能保證所有100%等待或所有掉幀已根治。
 
 下一輪正式驗收要看手機冷載入、弱網、連續切村、20秒後的實際等待階段；若等待來自後端授權／未確認交易，需依實際分段耗時另查，不關掉交易保護。
+
+## main發布核對
+
+2026-12-04：遠端main已核對為e7bcabe，client release為20261204-village-entry-performance-v1。以實際main候選在localhost:8036重跑village presentation與載入殼瀏覽器測試均通過；保留main原有首頁與其他來源。公開Pages檔案請求為URLError，不能宣稱CDN檔案已核對或手機已驗收。完整9檔SHA及範圍見farm-entry-performance-publication.json。未重送部署、未自動回復。

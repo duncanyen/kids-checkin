@@ -1,0 +1,30 @@
+{
+  "publicationCommit": "e7bcabef22b3b4e2cbcf06a6bc6cb57eb1b98acf",
+  "parentCommit": "2032a7731f8f3234e99a91108b83056d008f18d4",
+  "sourceCommit": "3c971a1288d3b25591c825b57f41e5db2107813a",
+  "fileCount": 9,
+  "files": {
+    "js/farm/LobbyScene.js": "43e8cdf327747d6348360e8364b90ab7f7084583ccb72cec6f8660b88ddefab4",
+    "js/farm/MyFarmScene.js": "29f70a1eb76656488709715c4a4e604d8792ad8042dfd8fb83809039c89ac39b",
+    "js/farm/VisitScene.js": "91191b5789dd41d32ad7a20eb6352e6cae5aa19f9a3d2495aa04dc5d1ef40f50",
+    "js/farm/assets.js": "07c4787b3450e0c3d5aa68547ba1311139b35303b1fbf119883088ba67853d0d",
+    "js/farm/client-release.js": "93344f44c6a3d426ff69e0f7c1e8ea429403aae2b2d5f4eb29d72e8bf6d6075e",
+    "js/farm/entry-encounter.js": "668aaab523f6b912dd04ea82916ca45da80f1340e9ccfad1e69198b2bdfa1461",
+    "js/farm/farm-presentation.js": "7826309af27962a91227cb419d2a06c4a2e15842b0132361970714c52eb8ddcf",
+    "js/farm/loading-ui.js": "9c6d8dc0f15061504cb50d6948db661eb7f4ee5497e3251254f32d5c2d60e132",
+    "js/farm/optional-scene-warmup.js": "64d825f8a8fab6b1105d213b75525ae8c6d2ad4feecfd21da7f6545d8ffd6cd2"
+  },
+  "clientRelease": "20261204-village-entry-performance-v1",
+  "remoteMainVerified": true,
+  "candidateVillageBrowserPassed": true,
+  "candidateLoadingShellBrowserPassed": true,
+  "publicArtifactsVerified": false,
+  "publicVerificationError": "URLError",
+  "functionsDeployed": false,
+  "playerDataWrites": false,
+  "featureGatesChanged": false,
+  "limitations": [
+    "No production mobile or weak-network acceptance",
+    "Existing full transaction integration and clean-recovery test timeouts remain documented"
+  ]
+}
