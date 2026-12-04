@@ -1,0 +1,322 @@
+唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+{
+  "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
+  "planHash": "e32afa964c4bbbb21da09eb8e43762120cdc32cf6a2389baa9a4f693f8d418bc",
+  "functions": 2,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "playerFiles": [
+    "js/farm/backend-client.js",
+    "js/farm/battle-page-client.js",
+    "js/farm/completed-combat-client.js",
+    "js/farm/verified-combat.js",
+    "js/farm/client-release.js"
+  ],
+  "onlyChangedSourceFiles": [
+    "farm-combat.cjs",
+    "farm-transactions.cjs",
+    "game/verified-combat.js"
+  ],
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "existingFeatureGatesPreserved": true,
+  "frontendPublished": false,
+  "output": "/tmp/tmpz88eg99r/proof"
+}
+單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
+單次更新既有Functions來源：asia-southeast1-gameOpsFarmTransaction
+兩區FarmTransaction後檢通過；單次發布本機戰鬥／結束驗算五檔玩家前端
+.{
+  "status": "COMBAT_COMPLETION_RELEASE_VERIFIED",
+  "functionsVerified": 2,
+  "checks": [
+    {
+      "region": "asia-east1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    }
+  ],
+  "otherFunctionsUnchanged": true,
+  "adminHostingUnchanged": true,
+  "mainPublished": true,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicArtifactsVerified": true,
+  "publicArtifacts": [
+    {
+      "path": "js/farm/backend-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/battle-page-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/completed-combat-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/verified-combat.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "matches": true
+    }
+  ],
+  "existingFeatureGatesAndSettingsPreserved": true,
+  "playerDataWrites": false,
+  "automaticRetry": false,
+  "automaticRollback": false,
+  "completionProtocol": 1,
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "noLiveAttackUpload": true,
+  "encounterAndRewardSettingsPreserved": true,
+  "output": "/tmp/tmpz88eg99r/proof"
+}
+{
+  "status": "COMBAT_COMPLETION_RELEASE_VERIFIED",
+  "functionsVerified": 2,
+  "checks": [
+    {
+      "region": "asia-east1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    }
+  ],
+  "otherFunctionsUnchanged": true,
+  "adminHostingUnchanged": true,
+  "mainPublished": true,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicArtifactsVerified": true,
+  "publicArtifacts": [
+    {
+      "path": "js/farm/backend-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/battle-page-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/completed-combat-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/verified-combat.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "matches": true
+    }
+  ],
+  "existingFeatureGatesAndSettingsPreserved": true,
+  "playerDataWrites": false,
+  "automaticRetry": false,
+  "automaticRollback": false,
+  "completionProtocol": 1,
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "noLiveAttackUpload": true,
+  "encounterAndRewardSettingsPreserved": true,
+  "output": "/tmp/tmpz88eg99r/proof"
+}
+唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+.{
+  "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
+  "planHash": "a91e060fdd4abc0e2783a32604830c5d16d9d95a688690433c950a895a52125f",
+  "functions": 2,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "playerFiles": [
+    "js/farm/backend-client.js",
+    "js/farm/battle-page-client.js",
+    "js/farm/completed-combat-client.js",
+    "js/farm/verified-combat.js",
+    "js/farm/client-release.js"
+  ],
+  "onlyChangedSourceFiles": [
+    "farm-combat.cjs",
+    "farm-transactions.cjs",
+    "game/verified-combat.js"
+  ],
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "existingFeatureGatesPreserved": true,
+  "frontendPublished": false,
+  "output": "/tmp/tmpiozksy1a/proof"
+}
+唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+.唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+.{
+  "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
+  "planHash": "1a62c79583ad77632f3b1c35ffc654697c30c5acd032c9df1b78fc466a8296ab",
+  "functions": 2,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "playerFiles": [
+    "js/farm/backend-client.js",
+    "js/farm/battle-page-client.js",
+    "js/farm/completed-combat-client.js",
+    "js/farm/verified-combat.js",
+    "js/farm/client-release.js"
+  ],
+  "onlyChangedSourceFiles": [
+    "farm-combat.cjs",
+    "farm-transactions.cjs",
+    "game/verified-combat.js"
+  ],
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "existingFeatureGatesPreserved": true,
+  "frontendPublished": false,
+  "output": "/tmp/tmp9ocimo92/proof"
+}
+唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+{
+  "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
+  "planHash": "1365c62ebca61a34ee09ecd5baaa387f6a342dbc01af78a388b5d5c2a58688c2",
+  "functions": 2,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "playerFiles": [
+    "js/farm/backend-client.js",
+    "js/farm/battle-page-client.js",
+    "js/farm/completed-combat-client.js",
+    "js/farm/verified-combat.js",
+    "js/farm/client-release.js"
+  ],
+  "onlyChangedSourceFiles": [
+    "farm-combat.cjs",
+    "farm-transactions.cjs",
+    "game/verified-combat.js"
+  ],
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "existingFeatureGatesPreserved": true,
+  "frontendPublished": false,
+  "output": "/tmp/tmpc4twfcp4/proof"
+}
+單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
+{
+  "status": "COMPLETION_POSTCHECK_PENDING_NO_REDEPLOY",
+  "functionsVerified": 1,
+  "checks": [
+    {
+      "region": "asia-east1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsFarmTransaction",
+      "verified": false,
+      "error": "DEPLOYED_SOURCE_NOT_VERIFIED:asia-southeast1-gameOpsFarmTransaction"
+    }
+  ],
+  "otherFunctionsUnchanged": true,
+  "adminHostingUnchanged": true,
+  "mainPublished": false,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicArtifactsVerified": false,
+  "publicArtifacts": [],
+  "existingFeatureGatesAndSettingsPreserved": null,
+  "playerDataWrites": false,
+  "automaticRetry": false,
+  "automaticRollback": false,
+  "completionProtocol": 1,
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "noLiveAttackUpload": true,
+  "encounterAndRewardSettingsPreserved": true,
+  "output": "/tmp/tmpc4twfcp4/proof"
+}
+單次更新既有Functions來源：asia-southeast1-gameOpsFarmTransaction
+兩區FarmTransaction後檢通過；單次發布本機戰鬥／結束驗算五檔玩家前端
+.{
+  "status": "COMBAT_COMPLETION_RELEASE_VERIFIED",
+  "functionsVerified": 2,
+  "checks": [
+    {
+      "region": "asia-east1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    },
+    {
+      "region": "asia-southeast1",
+      "function": "gameOpsFarmTransaction",
+      "verified": true
+    }
+  ],
+  "otherFunctionsUnchanged": true,
+  "adminHostingUnchanged": true,
+  "mainPublished": true,
+  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicArtifactsVerified": true,
+  "publicArtifacts": [
+    {
+      "path": "js/farm/backend-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/battle-page-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/completed-combat-client.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/verified-combat.js",
+      "matches": true
+    },
+    {
+      "path": "js/farm/client-release.js",
+      "matches": true
+    }
+  ],
+  "existingFeatureGatesAndSettingsPreserved": true,
+  "playerDataWrites": false,
+  "automaticRetry": false,
+  "automaticRollback": false,
+  "completionProtocol": 1,
+  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "noLiveAttackUpload": true,
+  "encounterAndRewardSettingsPreserved": true,
+  "output": "/tmp/tmpc4twfcp4/proof"
+}
+唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
+唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
+{
+  "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
+  "planHash": "3a76c7792df88ca2c1f237a523e7678d4ba78f188cc1204e0b2c52b414652bac",
+  "functions": 2,
+  "publicationCommit": "46f63346412d5de48034235fea601fb64d6e83ea",
+  "playerFiles": [
+    "js/farm/backend-client.js",
+    "js/farm/battle-page-client.js",
+    "js/farm/completed-combat-client.js",
+    "js/farm/verified-combat.js",
+    "js/farm/client-release.js"
+  ],
+  "onlyChangedSourceFiles": [
+    "farm-combat.cjs",
+    "farm-transactions.cjs",
+    "game/verified-combat.js"
+  ],
+  "rollbackCommit": "d01126ca004fcacec376012a943549d1737003f9",
+  "existingFeatureGatesPreserved": true,
+  "frontendPublished": false,
+  "output": "/tmp/tmpvsw1k6mb/proof"
+}
+單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
+.
+----------------------------------------------------------------------
+Ran 6 tests in 1.007s
+
+OK

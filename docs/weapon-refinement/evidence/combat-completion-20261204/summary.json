@@ -1,0 +1,51 @@
+{
+  "sourceCommit": "c29637920c477101c5e4b143505e4608c6780b00",
+  "runtime": "Node22.23.5 / Chromium headless / local Firestore Emulator1.19.8",
+  "client": {
+    "passed": 41,
+    "failed": 0
+  },
+  "backend": {
+    "passed": 43,
+    "failed": 0
+  },
+  "newProtocolEmulator": {
+    "passed": 4,
+    "includesTenMonstersPlusZeroAndRefined": true
+  },
+  "oldProtocolEmulator": {
+    "passed": 8,
+    "runtime": "Node24 earlier compatibility run"
+  },
+  "releaseTool": {
+    "passed": 6,
+    "mockCloud": true
+  },
+  "browser": {
+    "passed": true,
+    "realTouch": true,
+    "completionProtocol": 1,
+    "inputsBeforeSettlement": 73,
+    "combatCallsBeforeSettlement": 0,
+    "battleAttackCalls": 0,
+    "completionCalls": 2,
+    "sameRequestId": true,
+    "lostCommittedReplyRecovered": true,
+    "delayMs": 3500,
+    "rewardEvents": 1,
+    "chests": 1,
+    "errors": []
+  },
+  "productionDeployed": false,
+  "mainPublished": false,
+  "sourceFiles": {
+    "game-admin/functions/farm-combat.cjs": "5743a8f7880eecedeadca64aab18bacf5d56f6b1bbd14990d59decfea0f4cb55",
+    "game-admin/functions/farm-transactions.cjs": "5502e79c305b99c377bfb46b0936cd614eb64f79f4b26bf70d68822dbca9e904",
+    "js/farm/verified-combat.js": "c7b5c2e908d84a34800ede4766616f748058917cdeac9b038feaf37439c309d8",
+    "js/farm/completed-combat-client.js": "b69426fba0d67ad3fd46b63fe081dfb50095738fb71660446a345d685f5ad283",
+    "js/farm/backend-client.js": "b7382e0f8d5e9a65a9613cd069c2d417f2b0dc2f8fd1db9b0ff770de89e3fb63",
+    "js/farm/battle-page-client.js": "067f69ef7ba6a9c479e075a86181c5dcdce890985e51a25169063631e7789f8e",
+    "js/farm/client-release.js": "509536a6cafade006d8b6a1e109784fabec9bcfc2c77d39b08d0c86fff1fdd62",
+    "scripts/release-completed-combat.py": "5103ee92792fb5139d2cb2ad38c9f0ad518d3f026d158b4a49c71eb25c74eef1"
+  }
+}

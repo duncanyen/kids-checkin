@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "realTouch": true,
+  "completionProtocol": 1,
+  "inputsBeforeSettlement": 73,
+  "combatCallsBeforeSettlement": 0,
+  "battleAttackCalls": 0,
+  "completionCalls": 2,
+  "sameRequestId": true,
+  "lostCommittedReplyRecovered": true,
+  "delayMs": 3500,
+  "rewardEvents": 1,
+  "chests": 1,
+  "errors": []
+}

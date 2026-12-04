@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: 50 local attacks and more than 64 inputs do not send requests; final history reproduces exact HP and hit sequence
+ok 1 - 50 local attacks and more than 64 inputs do not send requests; final history reproduces exact HP and hit sequence
+  ---
+  duration_ms: 18.287491
+  type: 'test'
+  ...
+# Subtest: incremental arrows and mode switches produce the exact one-pass replay, including raven core/body damage
+ok 2 - incremental arrows and mode switches produce the exact one-pass replay, including raven core/body damage
+  ---
+  duration_ms: 40.978114
+  type: 'test'
+  ...
+# Subtest: per-frame advance never replays past gestures and rejected rate/short-pull inputs do not corrupt history
+ok 3 - per-frame advance never replays past gestures and rejected rate/short-pull inputs do not corrupt history
+  ---
+  duration_ms: 11.216106
+  type: 'test'
+  ...
+# Subtest: completion enforces server time, deadline, maximum event count and grace rather than the old 3s input window
+ok 4 - completion enforces server time, deadline, maximum event count and grace rather than the old 3s input window
+  ---
+  duration_ms: 0.828991
+  type: 'test'
+  ...
+# Subtest: one page registration gates concurrent requests; pagehide closes once and bfcache resumes by reload
+ok 5 - one page registration gates concurrent requests; pagehide closes once and bfcache resumes by reload
+  ---
+  duration_ms: 3.97345
+  type: 'test'
+  ...
+# Subtest: legacy backend may fall back only on explicit unknown-action validation; other registration failures remain blocked
+ok 6 - legacy backend may fall back only on explicit unknown-action validation; other registration failures remain blocked
+  ---
+  duration_ms: 0.656627
+  type: 'test'
+  ...
+# Subtest: closing while registration is pending prevents the delayed gameplay request
+ok 7 - closing while registration is pending prevents the delayed gameplay request
+  ---
+  duration_ms: 0.867355
+  type: 'test'
+  ...
+# Subtest: fresh page clears only pending pure battle commands and retains economic receipt recovery
+ok 8 - fresh page clears only pending pure battle commands and retains economic receipt recovery
+  ---
+  duration_ms: 0.457548
+  type: 'test'
+  ...
+# Subtest: lost completion reply survives page close/reload, recovers original page/payload/ID before new page registration and grants once
+ok 9 - lost completion reply survives page close/reload, recovers original page/payload/ID before new page registration and grants once
+  ---
+  duration_ms: 1.251928
+  type: 'test'
+  ...
+# Subtest: offline completion retries only original body/ID; another farm cannot replay its scoped outbox
+ok 10 - offline completion retries only original body/ID; another farm cannot replay its scoped outbox
+  ---
+  duration_ms: 0.774159
+  type: 'test'
+  ...
+# Subtest: outbox storage failure never sends an unprotected completion and definite rejection retains only bounded diagnostic metadata
+ok 11 - outbox storage failure never sends an unprotected completion and definite rejection retains only bounded diagnostic metadata
+  ---
+  duration_ms: 0.555039
+  type: 'test'
+  ...
+# Subtest: completion-only recovery retries unknown/cancelled responses with the exact saved ID without resubmitting entry
+ok 12 - completion-only recovery retries unknown/cancelled responses with the exact saved ID without resubmitting entry
+  ---
+  duration_ms: 0.726439
+  type: 'test'
+  ...
+# Subtest: quota failure while saving completion prevents sending that settlement
+ok 13 - quota failure while saving completion prevents sending that settlement
+  ---
+  duration_ms: 0.710506
+  type: 'test'
+  ...
+# Subtest: outdoor minimum, default all, zero and small flocks, mixed breed settings
+ok 14 - outdoor minimum, default all, zero and small flocks, mixed breed settings
+  ---
+  duration_ms: 2.595393
+  type: 'test'
+  ...
+# Subtest: indoor housing never reduces production
+ok 15 - indoor housing never reduces production
+  ---
+  duration_ms: 1.416935
+  type: 'test'
+  ...
+# Subtest: random treatment reaches indoor sick birds, consumes once and preserves unrelated birds
+ok 16 - random treatment reaches indoor sick birds, consumes once and preserves unrelated birds
+  ---
+  duration_ms: 1.108594
+  type: 'test'
+  ...
+# Subtest: exact per-bird intervals, 24-hour yields, breed prices and offline cap
+ok 17 - exact per-bird intervals, 24-hour yields, breed prices and offline cap
+  ---
+  duration_ms: 2.830845
+  type: 'test'
+  ...
+# Subtest: legacy migration preserves IDs, available eggs, original aggregate cadence and inventories
+ok 18 - legacy migration preserves IDs, available eggs, original aggregate cadence and inventories
+  ---
+  duration_ms: 1.156131
+  type: 'test'
+  ...
+# Subtest: buy uses shared coop capacity and fresh clocks; sales retain eggs and support empty coop
+ok 19 - buy uses shared coop capacity and fresh clocks; sales retain eggs and support empty coop
+  ---
+  duration_ms: 1.722628
+  type: 'test'
+  ...
+# Subtest: feeding only selected breed, correct 30/60 minute boosts, no consumption for unavailable targets
+ok 20 - feeding only selected breed, correct 30/60 minute boosts, no consumption for unavailable targets
+  ---
+  duration_ms: 0.97637
+  type: 'test'
+  ...
+# Subtest: collect and steal keep egg type, full clocks cannot bank, boss loss clears every breed
+ok 21 - collect and steal keep egg type, full clocks cannot bank, boss loss clears every breed
+  ---
+  duration_ms: 0.726862
+  type: 'test'
+  ...
+# Subtest: sick birds stop producing and death never replaces a sold/dead bird with a free hen
+ok 22 - sick birds stop producing and death never replaces a sold/dead bird with a free hen
+  ---
+  duration_ms: 0.249833
+  type: 'test'
+  ...
+# Subtest: partial collection fills the five free slots and preserves every uncollected breed
+ok 23 - partial collection fills the five free slots and preserves every uncollected breed
+  ---
+  duration_ms: 1.508871
+  type: 'test'
+  ...
+# Subtest: partial collection restarts only freed production clocks and respects overfilled warehouses
+ok 24 - partial collection restarts only freed production clocks and respects overfilled warehouses
+  ---
+  duration_ms: 0.383288
+  type: 'test'
+  ...
+# Subtest: report counters default off until rules review; enabled quantity accumulation never mutates the farm
+ok 25 - report counters default off until rules review; enabled quantity accumulation never mutates the farm
+  ---
+  duration_ms: 0.860784
+  type: 'test'
+  ...
+# Subtest: all nine routes deterministic, three distinct mole holes move each 1400ms, numerical balance unchanged
+ok 26 - all nine routes deterministic, three distinct mole holes move each 1400ms, numerical balance unchanged
+  ---
+  duration_ms: 118.426311
+  type: 'test'
+  ...
+# Subtest: valid melee matches original seeded damage, misses never roll damage, cooldown/burst enforced
+ok 27 - valid melee matches original seeded damage, misses never roll damage, cooldown/burst enforced
+  ---
+  duration_ms: 1.579338
+  type: 'test'
+  ...
+# Subtest: arrow computed from launch trajectory; no client hit flag, speed override or teleport accepted
+ok 28 - arrow computed from launch trajectory; no client hit flag, speed override or teleport accepted
+  ---
+  duration_ms: 2.157686
+  type: 'test'
+  ...
+# Subtest: split batches and sub-frame acknowledgements preserve exact arrow HP, hit index and sim state
+ok 29 - split batches and sub-frame acknowledgements preserve exact arrow HP, hit index and sim state
+  ---
+  duration_ms: 1.075556
+  type: 'test'
+  ...
+# Subtest: pre-start, expiry, stale/future/reordered inputs and protocol downgrade rejected without mutation
+ok 30 - pre-start, expiry, stale/future/reordered inputs and protocol downgrade rejected without mutation
+  ---
+  duration_ms: 0.41437
+  type: 'test'
+  ...
+# Subtest: a fresh batch end cannot launder stale inputs or replenish an idle burst beyond four
+ok 31 - a fresh batch end cannot launder stale inputs or replenish an idle burst beyond four
+  ---
+  duration_ms: 0.761496
+  type: 'test'
+  ...
+# Subtest: mole hole changes do not sweep a collision through the teleport path
+ok 32 - mole hole changes do not sweep a collision through the teleport path
+  ---
+  duration_ms: 0.176862
+  type: 'test'
+  ...
+# Subtest: immediate local feedback, 4-click burst limit and one batched request; rejects pre-start but permits visible entry
+ok 33 - immediate local feedback, 4-click burst limit and one batched request; rejects pre-start but permits visible entry
+  ---
+  duration_ms: 7.573809
+  type: 'test'
+  ...
+# Subtest: timeout after server commit retries exact batch ID, no duplicate local numbers or damage
+ok 34 - timeout after server commit retries exact batch ID, no duplicate local numbers or damage
+  ---
+  duration_ms: 1.140528
+  type: 'test'
+  ...
+# Subtest: arrow prediction produces one number across many frames, no per-frame request, ack follows same model
+ok 35 - arrow prediction produces one number across many frames, no per-frame request, ack follows same model
+  ---
+  duration_ms: 23.899695
+  type: 'test'
+  ...
+# Subtest: long lost reply retries the same sent batch and resumes firing without permanently blocking prediction
+ok 36 - long lost reply retries the same sent batch and resumes firing without permanently blocking prediction
+  ---
+  duration_ms: 2.173531
+  type: 'test'
+  ...
+# Subtest: after an in-flight acknowledgement, expired unsent input is removed without replaying it or consuming future sequence numbers
+ok 37 - after an in-flight acknowledgement, expired unsent input is removed without replaying it or consuming future sequence numbers
+  ---
+  duration_ms: 6.434701
+  type: 'test'
+  ...
+# Subtest: Firebase deadline-exceeded is recoverable with the same sent batch after a long delay
+ok 38 - Firebase deadline-exceeded is recoverable with the same sent batch after a long delay
+  ---
+  duration_ms: 0.915778
+  type: 'test'
+  ...
+# Subtest: raven draw recovers after pending receipt synchronization without replacing the original batch ID
+ok 39 - raven draw recovers after pending receipt synchronization without replacing the original batch ID
+  ---
+  duration_ms: 6.697314
+  type: 'test'
+  ...
+# Subtest: definitively rejected stale raven input does not permanently lock later fresh arrows
+ok 40 - definitively rejected stale raven input does not permanently lock later fresh arrows
+  ---
+  duration_ms: 1.222315
+  type: 'test'
+  ...
+# Subtest: permission failures remain blocked and an uncertain stale batch is never discarded or assigned a fresh ID
+ok 41 - permission failures remain blocked and an uncertain stale batch is never discarded or assigned a fresh ID
+  ---
+  duration_ms: 1.48442
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.295633

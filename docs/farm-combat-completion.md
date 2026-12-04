@@ -23,7 +23,7 @@
 - 後端舊V4/V5/Input1、頁面、精煉戰鬥及新完成模式43項通過。
 - 新完成模式真正Firestore Emulator 4項（內含10種怪物×+0/+1）：延遲15秒後終局比對、偽造／超速／早領拒絕、並行重送、新頁後讀原receipt、loss／寬限。
 - 真實Phaser／Chromium觸控烏鴉：3支真實觸控箭＋70次本機箭，戰鬥途中0次battleAttack/battleSettle；之後實際擊殺，延遲3500ms並遺失提交回覆，原ID再次確認，只有一個獎勵事件與一箱。
-- 舊協定真正Emulator另跑相容回歸，結果見本機證據；沒有正式實機FPS或正式部署後結果，不保證所有裝置完全零卡頓。
+- 舊協定真正Emulator另跑8項相容回歸通過（該輪Node24），新模式4項與41／43項及觸控測試另以正式相同Node22.23.5重新通過；結果見docs/weapon-refinement/evidence/combat-completion-20261204/summary.json；沒有正式實機FPS或正式部署後結果，不保證所有裝置完全零卡頓。
 
 ## 發布與回退
 
@@ -32,3 +32,5 @@
 提供停止新協商的前端rollback commit：保留新結算／恢復程式，只將新頁completionProtocol請求改0。不能立即把後端換回不懂completion的舊ZIP，必須保留既有場次／outbox處理至期限。回退不自動執行，另看發布計畫的具體commit與命令。
 
 目前工作區無gcloud與正式GCP登入，沒有代替Cloud Shell送出部署；main必須等後端後檢通過才推。既有授權已涵蓋此限定發布，不需重新核准相同操作。
+
+限定發布腳本：scripts/release-completed-combat.py。原始來源c296379；只替換3檔後端、5檔前端。發布工具6項離線測試通過，含未知PATCH回覆不得重送、只續行未嘗試目標、仍UPDATING時停止、不准竄改來源或覆寫已變更main。

@@ -1,0 +1,210 @@
+TAP version 13
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 11,
+#   transactionMs: 97,
+#   handlerMs: 108
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 9,
+#   transactionMs: 62,
+#   handlerMs: 71
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 8,
+#   transactionMs: 62,
+#   handlerMs: 71
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 8,
+#   transactionMs: 55,
+#   handlerMs: 63
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 7,
+#   transactionMs: 66,
+#   handlerMs: 73
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 55,
+#   handlerMs: 62
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 9,
+#   transactionMs: 49,
+#   handlerMs: 58
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 47,
+#   handlerMs: 53
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 46,
+#   handlerMs: 52
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 48,
+#   handlerMs: 54
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 45,
+#   handlerMs: 51
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 46,
+#   handlerMs: 51
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 6,
+#   transactionMs: 40,
+#   handlerMs: 46
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 9,
+#   transactionMs: 53,
+#   handlerMs: 62
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 47,
+#   handlerMs: 52
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 49,
+#   handlerMs: 54
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 40,
+#   handlerMs: 44
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 4,
+#   transactionMs: 38,
+#   handlerMs: 42
+# }
+# Subtest: all ten monsters +0/+1 negotiate completion, reproduce exact local damage and award once after delayed one-shot settlement
+ok 1 - all ten monsters +0/+1 negotiate completion, reproduce exact local damage and award once after delayed one-shot settlement
+  ---
+  duration_ms: 8962.810172
+  type: 'test'
+  ...
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 36,
+#   handlerMs: 41
+# }
+# Subtest: completed battle rejects incremental uploads, forged results, excess speed and early empty victory without writing assets
+ok 2 - completed battle rejects incremental uploads, forged results, excess speed and early empty victory without writing assets
+  ---
+  duration_ms: 324.437664
+  type: 'test'
+  ...
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 34,
+#   handlerMs: 39
+# }
+# Subtest: parallel completion and a lost committed reply grant one loot; receipt remains readable after a new page without reviving its old session
+ok 3 - parallel completion and a lost committed reply grant one loot; receipt remains readable after a new page without reviving its old session
+  ---
+  duration_ms: 3070.042689
+  type: 'test'
+  ...
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 34,
+#   handlerMs: 39
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 5,
+#   transactionMs: 35,
+#   handlerMs: 40
+# }
+# Subtest: missing victory becomes the original loss once; deadline and bounded offline grace apply
+ok 4 - missing victory becomes the original loss once; deadline and bounded offline grace apply
+  ---
+  duration_ms: 371.103996
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12917.146257

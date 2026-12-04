@@ -1,0 +1,788 @@
+TAP version 13
+# Subtest: new page discards unfinished/zero-health/expired battles without rewards, losses, eggs or task events
+ok 1 - new page discards unfinished/zero-health/expired battles without rewards, losses, eggs or task events
+  ---
+  duration_ms: 60.601008
+  type: 'test'
+  ...
+# Subtest: close request is idempotent; stale close/attack cannot cancel a new page; same-page completed wins remain valid
+ok 2 - close request is idempotent; stale close/attack cannot cancel a new page; same-page completed wins remain valid
+  ---
+  duration_ms: 17.609165
+  type: 'test'
+  ...
+# Subtest: milestone cancellation restores only the consumed threshold; real kill/garden progress is retained
+ok 3 - milestone cancellation restores only the consumed threshold; real kill/garden progress is retained
+  ---
+  duration_ms: 0.617632
+  type: 'test'
+  ...
+# Subtest: already committed economic receipts replay across pages without duplicating inventory
+ok 4 - already committed economic receipts replay across pages without duplicating inventory
+  ---
+  duration_ms: 15.129146
+  type: 'test'
+  ...
+# Subtest: balance defaults, permission, validation, revision, replay and audit protect configurable combat
+ok 5 - balance defaults, permission, validation, revision, replay and audit protect configurable combat
+  ---
+  duration_ms: 34.551196
+  type: 'test'
+  ...
+# Subtest: critical 0/100 boundaries, 5 percent distribution, integer 1.5x and deterministic batches
+ok 6 - critical 0/100 boundaries, 5 percent distribution, integer 1.5x and deterministic batches
+  ---
+  duration_ms: 186.004297
+  type: 'test'
+  ...
+# Subtest: saved settings snapshot only new fights, cannot forge crits, no balance reads on hit/retry, rewards once
+ok 7 - saved settings snapshot only new fights, cannot forge crits, no balance reads on hit/retry, rewards once
+  ---
+  duration_ms: 23.086761
+  type: 'test'
+  ...
+# Subtest: chain crit is an additional conditional roll, never multiplies the damage multiplier or crosses battles/modes
+ok 8 - chain crit is an additional conditional roll, never multiplies the damage multiplier or crosses battles/modes
+  ---
+  duration_ms: 124.5968
+  type: 'test'
+  ...
+# Subtest: every new monster uses requested HP and original total/arrival durations
+ok 9 - every new monster uses requested HP and original total/arrival durations
+  ---
+  duration_ms: 84.88339
+  type: 'test'
+  ...
+# Subtest: all eight weapon sequences include +/-10 endpoints and match batching/replays without client RNG
+ok 10 - all eight weapon sequences include +/-10 endpoints and match batching/replays without client RNG
+  ---
+  duration_ms: 57.359853
+  type: 'test'
+  ...
+# Subtest: server ignores forged damage/seed, validates hit sequence, caps rate and replays original batch once
+ok 11 - server ignores forged damage/seed, validates hit sequence, caps rate and replays original batch once
+  ---
+  duration_ms: 9.743892
+  type: 'test'
+  ...
+# Subtest: melee and bow sequences stay separate; changed equipment cannot apply the wrong weapon damage
+ok 12 - melee and bow sequences stay separate; changed equipment cannot apply the wrong weapon damage
+  ---
+  duration_ms: 3.193669
+  type: 'test'
+  ...
+# Subtest: variable-damage final hit grants one original loot/event/ranking result, even after repeated settlement
+ok 13 - variable-damage final hit grants one original loot/event/ranking result, even after repeated settlement
+  ---
+  duration_ms: 44.382214
+  type: 'test'
+  ...
+# Subtest: old pages receive a reload instruction before spawning a new incompatible fight
+ok 14 - old pages receive a reload instruction before spawning a new incompatible fight
+  ---
+  duration_ms: 5.064782
+  type: 'test'
+  ...
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 8,
+#   handlerMs: 8
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 3,
+#   handlerMs: 3
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 5,
+#   handlerMs: 5
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 5,
+#   handlerMs: 5
+# }
+# Subtest: all ten monsters +0/+1 negotiate completion, reproduce exact local damage and award once after delayed one-shot settlement
+ok 15 - all ten monsters +0/+1 negotiate completion, reproduce exact local damage and award once after delayed one-shot settlement
+  ---
+  duration_ms: 531.570873
+  type: 'test'
+  ...
+# Subtest: completed battle rejects incremental uploads, forged results, excess speed and early empty victory without writing assets
+ok 16 - completed battle rejects incremental uploads, forged results, excess speed and early empty victory without writing assets
+  ---
+  duration_ms: 16.19154
+  type: 'test'
+  ...
+# Subtest: parallel completion and a lost committed reply grant one loot; receipt remains readable after a new page without reviving its old session
+ok 17 - parallel completion and a lost committed reply grant one loot; receipt remains readable after a new page without reviving its old session
+  ---
+  duration_ms: 10.892351
+  type: 'test'
+  ...
+# Subtest: missing victory becomes the original loss once; deadline and bounded offline grace apply
+ok 18 - missing victory becomes the original loss once; deadline and bounded offline grace apply
+  ---
+  duration_ms: 15.291409
+  type: 'test'
+  ...
+# Subtest: all 8 weapons × 9 monsters × +0/+3/+6/+9 use exact original restrictions, HP and +0 V4 snapshot
+ok 19 - all 8 weapons × 9 monsters × +0/+3/+6/+9 use exact original restrictions, HP and +0 V4 snapshot
+  ---
+  duration_ms: 954.882025
+  type: 'test'
+  ...
+# Subtest: immutable private stats snapshot is applied once; operator base changes never secretly rebase acquired bonus
+ok 20 - immutable private stats snapshot is applied once; operator base changes never secretly rebase acquired bonus
+  ---
+  duration_ms: 25.880893
+  type: 'test'
+  ...
+# Subtest: critical OR probability is 36% after a critical at 20/20, both procs multiply only once by 1.5
+ok 21 - critical OR probability is 36% after a critical at 20/20, both procs multiply only once by 1.5
+  ---
+  duration_ms: 110.616696
+  type: 'test'
+  ...
+# Subtest: new global chain cursor resets between different slots and never grants a proc on invalid hits
+ok 22 - new global chain cursor resets between different slots and never grants a proc on invalid hits
+  ---
+  duration_ms: 0.348168
+  type: 'test'
+  ...
+# Subtest: ordered mixed batches preserve exact damage and streak when split into multiple requests
+ok 23 - ordered mixed batches preserve exact damage and streak when split into multiple requests
+  ---
+  duration_ms: 31.778065
+  type: 'test'
+  ...
+# Subtest: server recomputes damage, validates order, rate, capability and rejects forged stats/HP/weapon payloads
+ok 24 - server recomputes damage, validates order, rate, capability and rejects forged stats/HP/weapon payloads
+  ---
+  duration_ms: 29.63479
+  type: 'test'
+  ...
+# Subtest: same accepted attack replays once, zero health resets chain, settlement original loot/chest grants once
+ok 25 - same accepted attack replays once, zero health resets chain, settlement original loot/chest grants once
+  ---
+  duration_ms: 30.56553
+  type: 'test'
+  ...
+# Subtest: new refine/reset admission closes with combat flag but acquired +9 ability and an active snapshot remain intact
+ok 26 - new refine/reset admission closes with combat flag but acquired +9 ability and an active snapshot remain intact
+  ---
+  duration_ms: 21.267015
+  type: 'test'
+  ...
+# Subtest: equipping, refining, selling and reset cannot race an active battle into changed capabilities
+ok 27 - equipping, refining, selling and reset cannot race an active battle into changed capabilities
+  ---
+  duration_ms: 14.275228
+  type: 'test'
+  ...
+# Subtest: legacy client cannot silently downgrade a refined battle; a new target/page starts with no chain
+ok 28 - legacy client cannot silently downgrade a refined battle; a new target/page starts with no chain
+  ---
+  duration_ms: 27.892319
+  type: 'test'
+  ...
+# Subtest: owned-instance resolution fails closed on corrupt ownership/state and never grants bonuses to incompatible targets
+ok 29 - owned-instance resolution fails closed on corrupt ownership/state and never grants bonuses to incompatible targets
+  ---
+  duration_ms: 34.095076
+  type: 'test'
+  ...
+# Subtest: attack batching adds no weapon/state/config reads; capabilities are fetched only on battle entry
+ok 30 - attack batching adds no weapon/state/config reads; capabilities are fetched only on battle entry
+  ---
+  duration_ms: 10.520361
+  type: 'test'
+  ...
+# Subtest: 0%/100% crit, max-one multiplier and integer spread retain exact inclusive endpoints
+ok 31 - 0%/100% crit, max-one multiplier and integer spread retain exact inclusive endpoints
+  ---
+  duration_ms: 2.20365
+  type: 'test'
+  ...
+# Subtest: emergency admission flag refuses reset quotes as well as refinement; stat reads remain available
+ok 32 - emergency admission flag refuses reset quotes as well as refinement; stat reads remain available
+  ---
+  duration_ms: 12.490434
+  type: 'test'
+  ...
+# Subtest: explicit weapon-mode toggles reset streak even without an intervening shot; reset events never add attack counts
+ok 33 - explicit weapon-mode toggles reset streak even without an intervening shot; reset events never add attack counts
+  ---
+  duration_ms: 25.276565
+  type: 'test'
+  ...
+# Subtest: +0 failed-attempt cache never overrides live base stats in a mixed refined snapshot or new preview
+ok 34 - +0 failed-attempt cache never overrides live base stats in a mixed refined snapshot or new preview
+  ---
+  duration_ms: 12.589343
+  type: 'test'
+  ...
+# Subtest: mixed V5 snapshot preserves arbitrary live percentage precision of an unrefined offhand
+ok 35 - mixed V5 snapshot preserves arbitrary live percentage precision of an unrefined offhand
+  ---
+  duration_ms: 12.43429
+  type: 'test'
+  ...
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 6,
+#   handlerMs: 6
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 4,
+#   handlerMs: 4
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 3,
+#   handlerMs: 3
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 4,
+#   handlerMs: 4
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 5,
+#   handlerMs: 5
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 2
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 1,
+#   handlerMs: 1
+# }
+# farm-theft-timing {
+#   action: 'visitEncounter',
+#   combined: false,
+#   identityMs: 0,
+#   rateLimitMs: 0,
+#   transactionMs: 2,
+#   handlerMs: 2
+# }
+# Subtest: default off cannot negotiate, explicit scoped fixture admits; sticky private minimum prevents protocol downgrade
+ok 36 - default off cannot negotiate, explicit scoped fixture admits; sticky private minimum prevents protocol downgrade
+  ---
+  duration_ms: 61.092439
+  type: 'test'
+  ...
+# Subtest: all nine monsters and +0/+1 use true server models; valid taps/arrows award original damage, misses never damage
+ok 37 - all nine monsters and +0/+1 use true server models; valid taps/arrows award original damage, misses never damage
+  ---
+  duration_ms: 242.247408
+  type: 'test'
+  ...
+# Subtest: all nine +0/+1 battles accept verified visible hits during entry without awarding early settlement
+ok 38 - all nine +0/+1 battles accept verified visible hits during entry without awarding early settlement
+  ---
+  duration_ms: 199.111416
+  type: 'test'
+  ...
+# Subtest: aggregate fake hits, client velocity/hit/HP fields, wrong seq, early/stale input and excessive rate never mutate state
+ok 39 - aggregate fake hits, client velocity/hit/HP fields, wrong seq, early/stale input and excessive rate never mutate state
+  ---
+  duration_ms: 19.729904
+  type: 'test'
+  ...
+# Subtest: cross-device duplicate batches/replay and settlement are atomic, late response uses original ID, active battle conflicts persist
+ok 40 - cross-device duplicate batches/replay and settlement are atomic, late response uses original ID, active battle conflicts persist
+  ---
+  duration_ms: 24.421211
+  type: 'test'
+  ...
+# Subtest: server advances stored arrow physics on settlement, rejects forged origin and no hit event can grant rewards
+ok 41 - server advances stored arrow physics on settlement, rejects forged origin and no hit event can grant rewards
+  ---
+  duration_ms: 8.289995
+  type: 'test'
+  ...
+# Subtest: page abandonment closes admitted physics without rewards; stale page and state injection cannot revive it
+ok 42 - page abandonment closes admitted physics without rewards; stale page and state injection cannot revive it
+  ---
+  duration_ms: 9.541935
+  type: 'test'
+  ...
+# Subtest: old client handshake keeps economic recovery and normal buys; cannot begin combat after sticky upgrade
+ok 43 - old client handshake keeps economic recovery and normal buys; cannot begin combat after sticky upgrade
+  ---
+  duration_ms: 11.604198
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1743.696241
