@@ -49,7 +49,7 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    export const farmNow=()=>Date.now();
    export const canAttackBackendBattle=()=>window.attackReady;
    export const recordBattleModeSwitch=()=>{};
-   export const verifiedInputFor=()=>({shoot:(origin,pull)=>{if(!pull||pull.x<0||pull.x>390||pull.y<0||pull.y>844)throw Error('INVALID_ARENA_PULL');window.lastVerifiedPull=pull;window.shots++;return true;}});
+   export const verifiedInputFor=()=>window.realInput||({shoot:(origin,pull)=>{if(!pull||pull.x<0||pull.x>390||pull.y<0||pull.y>844)throw Error('INVALID_ARENA_PULL');window.lastVerifiedPull=pull;window.shots++;return true;}});
   `}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/');
   await page.waitForFunction(()=>window.controls);
@@ -112,6 +112,32 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    if(verified){const pull=await page.evaluate(()=>lastVerifiedPull);assert.ok(pull.x>=0&&pull.x<=390&&pull.y>=0&&pull.y<=844);}
    results.push({weapon:'paladinbow',kind,verified,outsideRelease:true,passed:true});
   }
+  // Real touch + real deterministic raven client, including a lost committed reply.
+  await page.evaluate(async()=>{
+   const {createVerifiedInputClient}=await import('/js/farm/verified-input-client.js');
+   const {inputSnapshot,evaluateInputs}=await import('/js/farm/verified-combat.js');
+   const {makeCombatSnapshot}=await import('/js/farm/combat-damage.js');
+   clock=110000;shots=0;window.inputIds=[];window.inputAttempt=0;
+   let server=inputSnapshot({...makeCombatSnapshot({paladinbow:1,equippedBow:'paladinbow'},'raven','isolated'),id:'isolated',kind:'raven',health:50000,attacks:{melee:0,ranged:0},startedAt:100000,approachEndsAt:100000,deadline:220000});
+   const receipts=new Map();window.realInput=createVerifiedInputClient(server,{now:()=>clock,request:async(p,id)=>{
+    inputIds.push(id);inputAttempt++;
+    if(inputAttempt===2)throw Object.assign(Error('pending receipt'),{code:'ops/recovery-pending'});
+    if(receipts.has(id))return receipts.get(id);
+    const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},clock);server=out.battle;
+    const r={...server,hits:out.hits};receipts.set(id,r);
+    if(inputAttempt===1)throw Object.assign(Error('lost reply'),{code:'ops/timeout'});return r;
+   }});
+   start('paladinbow',true);
+  });
+  await down('touch');await move('touch');await up('touch');
+  assert.equal(await page.evaluate(()=>realInput.pendingCount),1);
+  await page.evaluate(async()=>{try{await realInput.flush();}catch{}try{await realInput.flush();}catch{}clock+=4000;await realInput.flush();});
+  assert.equal(await page.evaluate(()=>new Set(inputIds).size),1,'lost reply keeps its original ID');
+  await down('touch');await move('touch');await up('touch');
+  assert.equal(await page.evaluate(()=>realInput.pendingCount),1,'real touch fires after recovery without switching bows');
+  await page.evaluate(async()=>{await realInput.flush();});
+  assert.equal(await page.evaluate(()=>realInput.confirmed.inputState.nextSeq),2);
+  await page.evaluate(()=>{realInput.destroy();realInput=null;controls.destroy();});
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({passed:true,realPhaser:true,realMouseAndTouch:true,scenarios:results.length,results,productionRequests:0}));
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

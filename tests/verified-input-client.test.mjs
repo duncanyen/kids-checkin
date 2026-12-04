@@ -21,3 +21,47 @@ test('Firebase deadline-exceeded is recoverable with the same sent batch after a
  const c=createVerifiedInputClient(server,{now:()=>now,onError:e=>errors.push(e),request:async(p,id)=>{ids.push(id);if(receipts.has(id))return receipts.get(id);const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);server=out.battle;receipts.set(id,response(out));if(first){first=false;throw Object.assign(Error('lost response'),{code:'functions/deadline-exceeded'});}return response(out);}});
  try{assert.equal(c.tap(tapPoint(server,now)),true);await assert.rejects(c.flush());now+=6000;c.advance();await c.flush();assert.equal(ids[0],ids[1]);assert.equal(server.attacks.melee,1);assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);await c.flush();assert.equal(c.current.inputState.nextSeq,2);assert.ok(!errors.some(e=>e.message==='INPUT_CLIENT_BLOCKED'));}finally{c.destroy();}
 });
+
+test('raven draw recovers after pending receipt synchronization without replacing the original batch ID',async()=>{
+ let now=110000,server=battle('raven'),attempt=0;const ids=[],receipts=new Map();
+ const c=createVerifiedInputClient(server,{now:()=>now,request:async(p,id)=>{
+  ids.push(id);attempt++;
+  if(attempt===2)throw Object.assign(Error('receipt pending'),{code:'ops/recovery-pending'});
+  if(receipts.has(id))return receipts.get(id);
+  const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);server=out.battle;receipts.set(id,response(out));
+  if(attempt===1)throw Object.assign(Error('lost reply'),{code:'ops/timeout'});
+  return response(out);
+ }});
+ try{
+  assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);
+  await assert.rejects(c.flush());await assert.rejects(c.flush());now+=4000;
+  await c.flush();assert.equal(new Set(ids).size,1);assert.equal(server.inputState.nextSeq,1);
+  assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true,'new arrows resume after receipt confirmation');
+  await c.flush();assert.equal(server.inputState.nextSeq,2);
+ }finally{c.destroy();}
+});
+
+test('definitively rejected stale raven input does not permanently lock later fresh arrows',async()=>{
+ let now=110000,server=battle('raven'),attempt=0;const ids=[];
+ const c=createVerifiedInputClient(server,{now:()=>now,request:async(p,id)=>{
+  ids.push(id);if(++attempt===1){now+=4000;try{evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);}catch(e){throw Object.assign(Error(e.reason),{code:'functions/invalid-argument'});}}
+  const out=evaluateInputs(server,{firstInputSeq:p.firstInputSeq,events:p.events,endAt:p.endAt},now);server=out.battle;return response(out);
+ }});
+ try{
+  assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);await assert.rejects(c.flush());
+  assert.equal(server.inputState.nextSeq,0,'rejected input never committed');
+  assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true,'fresh gesture allowed after explicit rejection');
+  await c.flush();assert.notEqual(ids[0],ids[1]);assert.equal(server.inputState.nextSeq,1);
+ }finally{c.destroy();}
+});
+
+test('permission failures remain blocked and an uncertain stale batch is never discarded or assigned a fresh ID',async()=>{
+ for(const code of ['functions/permission-denied','ops/timeout']){
+  let now=110000;const ids=[];const c=createVerifiedInputClient(battle('raven'),{now:()=>now,request:async(p,id)=>{ids.push(id);throw Object.assign(Error('not a definitive time rejection'),{code});}});
+  try{
+   assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),true);await assert.rejects(c.flush());now+=4000;
+   await assert.rejects(c.flush());assert.equal(new Set(ids).size,1);assert.equal(c.pendingCount,1);
+   if(code==='functions/permission-denied')assert.equal(c.shoot({...ARENA.bow},{x:195,y:740}),false);
+  }finally{c.destroy();}
+ }
+});

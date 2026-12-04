@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新烏鴉射擊恢復（2026-12-04）：使用者回報蝕月烏鴉拉弓無法攻擊，要求確認修正。允許前端輸入同步等待及精確時間拒絕的恢復、原請求ID保留、隔離重現及回歸、開發分支提交；未授權本次main／Pages發布。不改後端驗算／傷害／冷卻／准入／獎勵／玩家資料。詳docs/farm-raven-input-recovery.md。
+
 最新零庫存病雞治療修正（2026-12-04 台灣）：使用者要求咕咕活力飲0時餵食按鈕反白且不能按，避免不足仍送治療。允許雞舍管理native disabled／限定灰白樣式、入口零庫存閘門、請求結束刷新目前視窗及隔離觸控／原後端service回歸與原分支提交；每份仍只治療1隻，補貨恢復，不改後端／價格／存檔／交易恢復或准入，不直接發布main／Pages。詳docs/farm-treatment-stock-guard.md。
 
 最新載入效能main發布（2026-12-04 台灣）：使用者明確要求提交GitHub main。僅以2032a77為父移植3c971a1的8檔玩家效能修正，加client-release更新為20261204-village-entry-performance-v1，共9檔提交e7bcabe並核對遠端main。候選切村／載入殼瀏覽器驗證通過；Pages網路URLError未能核對。不得整支合併、重部署後端、改准入或移轉。詳docs/farm-entry-performance-publication.json。
