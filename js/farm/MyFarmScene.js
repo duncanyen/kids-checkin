@@ -1,3 +1,4 @@
+import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
 import {RavenEncounter} from './raven.js';
 import { farmActionsBlocked, confirmEntryEncounter } from './entry-encounter.js?v=20261202-entry-recovery';
@@ -53,8 +54,8 @@ export default class MyFarmScene extends Phaser.Scene {
     create() {
         if(!finishSceneAssets(this))return;
         configureFarmViewport(this);
-        // 固定收蛋素材背景預熱，不等待圖片就開始遊戲；場景結束由 Phaser 取消延遲工作。
-        this.time.delayedCall(1500, () => {
+        // 固定收蛋素材背景預熱，不等待圖片就開始遊戲；場景結束取消延遲與閒置預熱工作。
+        warmOptionalSceneUI(this, () => {
             void loadEggResultUI().then(ui => ui.prepareEggResultAssets()).catch(() => {});
             void loadCoopCleanUI().then(ui => ui.prepareCoopCleanAssets()).catch(() => {});
         });
@@ -249,6 +250,7 @@ export default class MyFarmScene extends Phaser.Scene {
         if (this.checkingEntry || this.entryChecked || !this.farmData) return;
         const token = this.farmSceneToken, active = () => this.sys.isActive() && this.farmSceneToken === token;
         this.checkingEntry = true;
+        farmLoading.progress(98,'正在確認村落進場狀態…');
         let entryStage='entry-encounter/authorize';
         try {
             // 里程碑也只在進場檢查，抓蟲／收蛋及擊倒後不臨時開下一場。

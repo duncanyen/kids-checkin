@@ -1,3 +1,4 @@
+import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
 import {readFarm} from '../live-reads.js';
 import {predatorArchery} from './predator-archery.js';
@@ -65,7 +66,7 @@ export default class VisitScene extends Phaser.Scene {
     constructor() { super({ key: 'VisitScene' }); }
 
     preload() {
-        if(this.preparedEntry?.farm){this.presentationFarm=this.preparedEntry.farm;preloadSceneAssets(this,farmPresentationAssets(this.presentationFarm,{liveBreeds:true}));return;}
+        if(this.preparedEntry?.farm){this.presentationFarm=this.preparedEntry.farm;preloadSceneAssets(this,farmPresentationAssets(this.presentationFarm));return;}
         preloadSceneAssets(this,async()=>{
             try{
                 const [group,snapshot]=await Promise.all([this.assertVisitAccess(),readFarm(doc(db,'groups',this.targetGroupId,'users',this.targetAccountId))]);
@@ -75,7 +76,7 @@ export default class VisitScene extends Phaser.Scene {
                 // Keep the original denied/removed-target route back to the lobby.
                 this.presentationAccessError=error;return [];
             }
-            return farmPresentationAssets(this.presentationFarm,{liveBreeds:true});
+            return farmPresentationAssets(this.presentationFarm);
         });
     }
 
@@ -100,6 +101,7 @@ export default class VisitScene extends Phaser.Scene {
         this.visitEncounterPending = null;
         this.visitEncounterReady = false;
         this.entryChecked = false;
+        this.targetAssetsPending=false;this.targetArtFailure=false;this.targetSnapshotRevision=0;
         this.giantEncounter = null; this.preparingGiant = false;
         this.preparingCobra = false;
         this.moleEncounter = null; this.preparingMole = false; this.gardenSearching = false;
@@ -119,7 +121,7 @@ export default class VisitScene extends Phaser.Scene {
         this.henVisualKey = null;this.renderedTargetCleanliness=null;
         this.stealFeedback = this.add.text(195, 362, '', { fontSize: '16px', color: '#fff4cc', backgroundColor: '#000a', padding: { x: 10, y: 7 }, align: 'center' }).setOrigin(.5).setDepth(40).setVisible(false);
         // 結果 UI 為非必要模組，背景預熱，不阻塞拜訪與怪物載入。
-        this.time.delayedCall(100, () => {
+        warmOptionalSceneUI(this, () => {
             void loadStealResultUI().then(ui => ui.prepareStealResultAssets()).catch(() => {});
             void loadCoopCleanUI().then(ui => ui.prepareCoopCleanAssets()).catch(() => {});
         });
@@ -225,21 +227,43 @@ export default class VisitScene extends Phaser.Scene {
         this.unsubscribeTarget = watchFarm(targetRef, (docSnap) => {
             if (!this.scene.isActive() || this.visitToken !== token) return;
             if (docSnap.exists() && docSnap.data().farm) {
-                this.targetFarmData = docSnap.data().farm;
-                this.events.emit('farm-theme-change');
-                this.checkAndUpdateTargetEggLaying(targetRef, this.targetFarmData);
-                this.coopEgg.setVisible((this.targetFarmData.eggsReady || 0) > 0);
-                this.syncTargetHens(); 
-                this.renderTargetCleanliness();
-                this.startVisitEncounter();
+                this.applyTargetSnapshot(docSnap.data().farm,targetRef);
             }
+        });
+    }
+
+    applyTargetSnapshot(farm,targetRef) {
+        const revision=++this.targetSnapshotRevision,token=this.visitToken;
+        this.latestTargetSnapshot={farm,targetRef};
+        const active=()=>this.scene.isActive()&&this.visitToken===token&&this.targetSnapshotRevision===revision;
+        const commit=()=>{
+            if(!active())return;
+            const recovered=this.targetArtFailure;this.targetArtFailure=false;
+            this.targetAssetsPending=false;
+            this.targetFarmData=farm;
+            this.events.emit('farm-theme-change');
+            this.checkAndUpdateTargetEggLaying(targetRef,farm);
+            this.coopEgg.setVisible((farm.eggsReady||0)>0);
+            this.syncTargetHens();this.renderTargetCleanliness();
+            if(recovered&&this.entryChecked)farmLoading.complete(true);
+            void this.startVisitEncounter();
+        };
+        const keys=farmPresentationAssets(farm);
+        if(keys.every(key=>this.textures.exists(key))){commit();return;}
+        this.targetAssetsPending=true;
+        void ensureAssets(this,keys).then(commit,()=>{
+            if(!active())return;
+            this.targetArtFailure=true;
+            farmLoading.error('村落素材暫時無法載入，請重試；資料未變更。',()=>{
+                if(this.scene.isActive()&&this.visitToken===token){farmLoading.begin('重新載入村落素材');const latest=this.latestTargetSnapshot;this.applyTargetSnapshot(latest.farm,latest.targetRef);}
+            });
         });
     }
 
     async startVisitEncounter({ verify = false, stealWhenClear = false, onSteal, recovery } = {}) {
         if (!this.sys.isActive()) return false;
         if (this.visitEncounterPending) return this.visitEncounterPending;
-        if (!this.myFarmData || !this.targetFarmData) return false;
+        if (!this.myFarmData || !this.targetFarmData || this.targetAssetsPending) return false;
         if (this.hasRolledEncounter && !verify) return this.visitEncounterReady;
         const token = this.visitToken, first = !this.hasRolledEncounter;
         const prepared = first && !verify ? this.preparedEntry : null;
