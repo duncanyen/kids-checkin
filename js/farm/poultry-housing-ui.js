@@ -77,6 +77,8 @@ export function openCoopActions(scene) {
     });
     const treat = dialog.button('餵食咕咕活力飲', async () => {
         if (dialog.busy) return;
+        dialog.refresh();
+        if (treat.disabled) return;
         dialog.busy = true;
         treat.disabled = clean.disabled = true;
         dialog.message.textContent = '治療中…';
@@ -88,11 +90,11 @@ export function openCoopActions(scene) {
         } finally {
             dialog.busy = false;
             if (dialog.root.isConnected) {
-                treat.disabled = clean.disabled = false;
                 dialog.refresh();
             }
         }
     });
+    treat.dataset.coopTreat = '';
     treat.title = '每次消耗現有治療藥品 1 個，隨機治療一隻病雞';
     const close = dialog.button('關閉', dialog.close);
     dialog.refresh = () => {
@@ -101,7 +103,11 @@ export function openCoopActions(scene) {
         const outside = new Set(outdoorHens(farm).map(hen => hen.id));
         const outdoorSick = sick.filter(hen => outside.has(hen.id)).length;
         count.textContent = `生病雞隻：共 ${sick.length} 隻（雞舍內 ${sick.length - outdoorSick} 隻、放風中 ${outdoorSick} 隻）`;
+        const available=Number.isSafeInteger(farm.medicines)&&farm.medicines>=1;
         medicines.textContent = `可用藥品：${farm.medicines || 0} 份，每次治療 1 隻`;
+        treat.disabled=!!dialog.busy||!!scene.isTreating||!available||!sick.length;
+        treat.title=available?'每次消耗現有治療藥品 1 個，隨機治療一隻病雞':'咕咕活力飲不足，請先到商店購買';
+        clean.disabled=!!dialog.busy;
         if (sick.length) {
             if (!treat.isConnected) close.before(treat);
         } else {
