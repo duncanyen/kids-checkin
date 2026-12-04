@@ -4,7 +4,7 @@ const CONFIG={raven:{health:50000,durationMs:120000,flightMs:0,item:null,penalty
 const apply=(farm,patch)=>({...farm,...Object.fromEntries(Object.entries(patch).map(([key,value])=>[key.slice(5),value]))});
 async function combatCommand({action,p,actor,farm,target,stamp,session,random,models,id,damageSeed=id,combatSettings=()=>require('./combat-balance.cjs').merge(),encounterSettings=async()=>({monsters:Encounters.DEFAULTS,revision:0}),weaponAbilities=async()=>null}){
  const [P,inventory,C,,G,giant,cobra,mole,progress]=models,damageModel=models[14];
- const inputModel=session?.inputProtocol===1?await import('./game/verified-combat.js'):null;
+ const inputModel=session?.inputProtocol===1||session?.completionClientProtocol===1?await import('./game/verified-combat.js'):null;
  const patch={},result={};let next=session,event=null,targetChanged=false,targetFarm=target?.farm||null;
  const start=async(kind,milestone)=>{
   const config=CONFIG[kind];
@@ -14,6 +14,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
   next={id,kind,groupId:actor.groupId,targetGroupId:target.groupId,targetAccountId:target.accountId,targetName:target.name||target.accountId,...(p.battlePageId?{ownerPageId:p.battlePageId}:{}),startedAt:stamp,approachEndsAt:stamp+config.flightMs,deadline:stamp+config.durationMs,...snapshot,health:snapshot.maxHealth,attacks:{melee:0,ranged:0},milestone:milestone??null};
   if(kind==='raven'){if(session?.ravenProtocol!==1)D.fail('failed-precondition','請更新遊戲後再挑戰蝕月烏鴉');const model=await import('./game/verified-combat.js');next=model.inputSnapshot({...next,ravenProtocol:1,ravenRulesVersion:3,inputClientProtocol:1,maxHealth:config.health,health:config.health,baseDamage:{...next.baseDamage,melee:0}},(target?.farm?.hensState?.length||0)>0);}
   else if(inputModel)next=inputModel.inputSnapshot(next,(target?.farm?.hensState?.length||target?.farm?.hens||0)>0);
+  if(session?.completionClientProtocol===1)next={...next,completionProtocol:1,inputClientProtocol:1};
   if(milestone!==undefined){next.previousMilestone=farm[kind+'LastMilestone']||0;patch['farm.'+kind+'LastMilestone']=milestone;patch['farm.'+kind+'Challenge']={id,milestone,startedAt:stamp,approachEndsAt:next.approachEndsAt,deadline:next.deadline};}
   return{challenge:{...next},kind};
  };
@@ -46,7 +47,7 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
  };
  if(['homeEncounter','visitEncounter','claimEncounter'].includes(action)){
   if(action==='claimEncounter'&&next&&!next.result&&next.kind!==p.monster)return{patch,result:null,session:next};
-  if(next&&!next.result){if(next.health===0||stamp>=next.deadline)return{patch,result:{expired:next.health!==0,result:resolve()},session:next,event,targetFarm:targetChanged?targetFarm:null};return{patch,result:{challenge:{...next},kind:next.kind},session:next};}
+  if(next&&!next.result){if(next.completionProtocol===1)return{patch,result:{challenge:{...next},kind:next.kind},session:next};if(next.health===0||stamp>=next.deadline)return{patch,result:{expired:next.health!==0,result:resolve()},session:next,event,targetFarm:targetChanged?targetFarm:null};return{patch,result:{challenge:{...next},kind:next.kind},session:next};}
   // 操作只確認已清場的進場結果，絕不在收蛋／偷蛋時重新抽怪。
   if(p.verifyOnly===true){
    const same=next&&next.targetGroupId===target.groupId&&next.targetAccountId===target.accountId;
@@ -82,6 +83,15 @@ async function combatCommand({action,p,actor,farm,target,stamp,session,random,mo
  }
  if(!next||!next.id||p.battleId!==next.id)D.fail('failed-precondition','戰鬥會話已變更');
  if(next.result)return{patch,result:next.result,session:next};
+ if(next.completionProtocol===1){
+  if(action!=='battleSettle')D.fail('failed-precondition','此戰鬥在結束時統一驗算，不接收逐次攻擊');
+  const fields=['action','requestId','groupId','battlePageId','battleId','completionProtocol','combatVersion','damageVersion','inputProtocol','firstInputSeq','events','endAt'];
+  if(Object.keys(p).some(k=>!fields.includes(k))||p.completionProtocol!==1||p.inputProtocol!==1||p.combatVersion!==2||p.damageVersion!==next.damageVersion||p.firstInputSeq!==0||JSON.stringify(p).length>512*1024)D.fail('invalid-argument','戰鬥結算紀錄格式不符');
+  if(next.inputState.nextSeq!==0)D.fail('failed-precondition','戰鬥結算起點不符');
+  try{next=inputModel.evaluateCompletedInputs(next,{firstInputSeq:0,events:p.events,endAt:p.endAt},stamp).battle;}
+  catch(e){D.fail(e.reason==='COMPLETION_EXPIRED'?'failed-precondition':e.code||'invalid-argument',e.reason||'戰鬥結算驗算失敗');}
+  return{patch,result:resolve(),session:next,event,targetFarm:targetChanged?targetFarm:null};
+ }
  if(action==='battleSettle'){if(next.inputProtocol===1&&next.inputState.upToAt<Math.min(stamp,next.deadline-1)){try{const endAt=Math.min(stamp,next.deadline-1);next=inputModel.evaluateInputs(next,{firstInputSeq:next.inputState.nextSeq,events:[],endAt},endAt).battle;}catch(e){D.fail('failed-precondition',e.reason||'戰鬥物理狀態不一致');}}return{patch,result:resolve(),session:next,event,targetFarm:targetChanged?targetFarm:null};}
  if(stamp>=next.deadline)D.fail('deadline-exceeded','戰鬥時間已到，請結算');
  if(!damageModel.battleAttackAvailable(next,stamp))D.fail('failed-precondition','戰鬥尚未開始或已失效；此次攻擊未計入');

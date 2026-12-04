@@ -1,6 +1,7 @@
 import {createFarmSafetyRuntime,requiresFarmUpdate,staleFarmPage} from './safety-runtime.js';
 import {uncertainTransaction} from './transaction-journal.js';
 import {createVerifiedInputClient} from './verified-input-client.js';
+import {createCompletedCombatClient} from './completed-combat-client.js';
 import {hitResult,batchDamage,chronologicalDamage,battleAttackAvailable} from './combat-damage.js';
 import { PRIVATE_IDENTITY_ENABLED } from '../private-auth-client.js';
 import { createGameOperationsClient } from './operations-client.js';
@@ -12,11 +13,16 @@ export const FARM_BACKEND_ENABLED = true;
 let client,offset=0;
 const battlePage = FARM_BACKEND_ENABLED ? createBattlePage({
  request: (action,payload,id) => { client ||= createGameOperationsClient(readGameContext()); return client.farmTransaction(action,payload,id); },
- storage: sessionStorage, events: window, resume: () => window.location.reload()
+ retryCompletion:attempt=>new Promise(resolve=>{
+  const done=()=>{clearTimeout(timer);window.removeEventListener('online',done);resolve();};
+  const timer=setTimeout(done,[1000,2000,5000,10000,15000][Math.min(attempt,4)]);
+  window.addEventListener('online',done,{once:true});
+ }),
+ storage: sessionStorage, events: window, scope:()=>{const c=readGameContext();return JSON.stringify([c.user?.docId||null,c.groupId,c.accountId]);}, resume: () => window.location.reload()
 }) : null;
 const pending=new Map(),attacks=new Map(),settlements=new Map(),verifiedInputs=new Map();
 export const farmSafety=FARM_BACKEND_ENABLED?createFarmSafetyRuntime({context:readGameContext,page:battlePage,request:(action,payload,id)=>{client ||= createGameOperationsClient(readGameContext());return client.farmTransaction(action,payload,id);},onPause:()=>{for(const c of verifiedInputs.values())c.destroy();for(const row of attacks.values()){clearTimeout(row.timer);row.timer=null;}}}):null;
-export function verifiedInputFor(battle){if(battle?.inputProtocol!==1)return null;if(!verifiedInputs.has(battle.id))verifiedInputs.set(battle.id,createVerifiedInputClient(battle,{now:farmNow,request:(p,id)=>farmCommand('battleAttack',p,id),onHit:(hit,health)=>window.dispatchEvent(new CustomEvent('nexus-farm-verified-hit',{detail:{battleId:battle.id,hit,health}})),onHealth:health=>window.dispatchEvent(new CustomEvent('nexus-farm-battle-health',{detail:{battleId:battle.id,health}})),onError:error=>console.error('verified-battle-input',error.reason||error.code||error.message)}));return verifiedInputs.get(battle.id);}
+export function verifiedInputFor(battle){if(battle?.inputProtocol!==1)return null;if(!verifiedInputs.has(battle.id))verifiedInputs.set(battle.id,(battle.completionProtocol===1?createCompletedCombatClient:createVerifiedInputClient)(battle,{now:farmNow,request:(p,id)=>farmCommand('battleAttack',p,id),onHit:(hit,health)=>window.dispatchEvent(new CustomEvent('nexus-farm-verified-hit',{detail:{battleId:battle.id,hit,health}})),onHealth:health=>window.dispatchEvent(new CustomEvent('nexus-farm-battle-health',{detail:{battleId:battle.id,health}})),onError:error=>console.error('verified-battle-input',error.reason||error.code||error.message)}));return verifiedInputs.get(battle.id);}
 window.addEventListener('pagehide',()=>{for(const c of verifiedInputs.values())c.destroy();verifiedInputs.clear();});
 export const hasPendingBackendBattle=()=>settlements.size>0;
 // 結算本身與背景資料同步不可排在自己後面；其他經濟操作須等伺服器確認戰鬥已結束。
@@ -105,7 +111,7 @@ export function recordBattleHit(id,mode='melee',battle,weapon,kind,onHit){
 export function settleBackendBattle(id){
  if(settlements.has(id))return settlements.get(id);
  const work=(async()=>{
-  if(verifiedInputs.has(id)){const controller=verifiedInputs.get(id);if(farmNow()<controller.confirmed.deadline){try{await controller.settle();}catch(error){if(error.code!=='functions/deadline-exceeded')throw error;}}const result=await farmCommand('battleSettle',{battleId:id});controller.destroy();verifiedInputs.delete(id);return result;}
+  if(verifiedInputs.has(id)){const controller=verifiedInputs.get(id);if(controller.completion){const result=await farmCommand('battleSettle',controller.completionPacket(),controller.requestId);controller.destroy();verifiedInputs.delete(id);return result;}if(farmNow()<controller.confirmed.deadline){try{await controller.settle();}catch(error){if(error.code!=='functions/deadline-exceeded')throw error;}}const result=await farmCommand('battleSettle',{battleId:id});controller.destroy();verifiedInputs.delete(id);return result;}
   const row=rowFor(id);clearTimeout(row.timer);row.timer=null;
   try{if(row.flushing)await row.flushing;while(row.melee||row.ranged||row.batch||row.batchV5||row.queue.length)await flushBattle(id);}
   catch(error){if(error.code!=='functions/deadline-exceeded')throw error;}

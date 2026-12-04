@@ -26,3 +26,56 @@ test('fresh page clears only pending pure battle commands and retains economic r
  const entries=[['other-module','keep'],[key('battleAttack'),'drop'],[key('battleSettle'),'drop'],[key('homeEncounter'),'drop'],[key('visitEncounter'),'drop'],[key('claimEncounter'),'drop'],[key('homeEncounter',{collectWhenClear:true}),'keep'],[key('visitEncounter',{stealWhenClear:true}),'keep'],[key('stealEgg'),'keep'],[key('helpClean'),'keep']];
  const f=fixture(async()=>({result:{}}),entries);assert.deepEqual([...f.data.values()],['keep','keep','keep','keep','keep']);
 });
+
+function durableFixture(request,data=new Map(),scope=()=> 'alice/A'){
+ let n=0;const events=new Map(),storage={get length(){return data.size;},key:i=>[...data.keys()][i],getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ return{data,events,api:createBattlePage({request,storage,scope,events:{addEventListener:(name,fn)=>events.set(name,fn)},uuid:()=>`durable-page-${++n}`})};
+}
+const completionBody={battleId:'battle',completionProtocol:1,inputProtocol:1,combatVersion:2,damageVersion:4,firstInputSeq:0,events:[],endAt:1000};
+test('lost completion reply survives page close/reload, recovers original page/payload/ID before new page registration and grants once',async()=>{
+ const data=new Map(),calls=[],receipts=new Map();let lost=true,awards=0;
+ const request=async(action,payload,id)=>{
+  calls.push({action,payload:structuredClone(payload),id});
+  if(action==='beginBattlePage')return{result:{protocolVersion:1,battlePageId:payload.battlePageId}};
+  if(action==='battleSettle'){
+   if(!receipts.has(id)){awards++;receipts.set(id,{result:{outcome:'win'}});}
+   if(lost){lost=false;throw Object.assign(Error('lost'),{code:'ops/timeout'});}return receipts.get(id);
+  }return{result:{}};
+ };
+ const first=durableFixture(request,data);await first.api.execute('homeEncounter',{},'entry-id');
+ await assert.rejects(first.api.execute('battleSettle',completionBody,'original-settlement'));
+ assert.ok(data.has('nexus.farm.completion.v1:alice/A'));first.events.get('pagehide')();
+ assert.equal(calls.filter(c=>c.action==='abandonBattlePage').length,0,'pending final log must not be abandoned');
+ const original=calls.find(c=>c.action==='battleSettle'),before=calls.length;
+ const next=durableFixture(request,data);await next.api.execute('ensureFarm',{},'new-entry');
+ assert.equal(calls[before].action,'battleSettle');assert.equal(calls[before].id,original.id);assert.deepEqual(calls[before].payload,original.payload);
+ assert.equal(calls[before+1].action,'beginBattlePage');assert.equal(awards,1);assert.equal(data.has('nexus.farm.completion.v1:alice/A'),false);
+});
+test('offline completion retries only original body/ID; another farm cannot replay its scoped outbox',async()=>{
+ const data=new Map(),calls=[];let offline=true;
+ const f=durableFixture(async(a,p,id)=>{calls.push({a,p,id});if(a==='beginBattlePage')return{result:{protocolVersion:1,battlePageId:p.battlePageId}};if(a==='battleSettle'&&offline)throw Object.assign(Error('network'),{code:'functions/unknown'});return{result:{outcome:'win'}};},data);
+ await assert.rejects(f.api.execute('battleSettle',completionBody,'same-id'));await assert.rejects(f.api.execute('battleSettle',completionBody,'other-id'),{code:'ops/recovery-pending'});
+ offline=false;await f.api.execute('battleSettle',completionBody,'same-id');assert.deepEqual(calls.filter(c=>c.a==='battleSettle').map(c=>c.id),['same-id','same-id']);
+ data.set('nexus.farm.completion.v1:alice/A',JSON.stringify({version:1,requestId:'old-id',payload:{...completionBody,battlePageId:'old-page'}}));
+ const other=durableFixture(async(a,p)=>{assert.notEqual(a,'battleSettle');return{result:{protocolVersion:1,battlePageId:p.battlePageId}};},data,()=> 'bob/B');
+ await other.api.execute('ensureFarm',{},'other-entry');assert.ok(data.has('nexus.farm.completion.v1:alice/A'));
+});
+test('outbox storage failure never sends an unprotected completion and definite rejection retains only bounded diagnostic metadata',async()=>{
+ const calls=[],data=new Map(),f=durableFixture(async(a,p)=>{calls.push(a);if(a==='beginBattlePage')return{result:{protocolVersion:1,battlePageId:p.battlePageId}};throw Object.assign(Error('expired'),{code:'functions/failed-precondition'});},data);
+ await assert.rejects(f.api.execute('battleSettle',completionBody,'reject-id'));
+ assert.equal(data.has('nexus.farm.completion.v1:alice/A'),false);assert.deepEqual(JSON.parse(data.get('nexus.farm.completion.v1:alice/A:rejected')),{version:1,battleId:'battle',code:'functions/failed-precondition'});
+});
+test('completion-only recovery retries unknown/cancelled responses with the exact saved ID without resubmitting entry',async()=>{
+ const data=new Map(),calls=[];let attempts=0,retries=0,n=0;
+ const storage={get length(){return data.size;},key:i=>[...data.keys()][i],getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const api=createBattlePage({storage,events:new EventTarget(),scope:()=> 'alice/A',uuid:()=>`auto-page-${++n}`,retryCompletion:async()=>{retries++;},request:async(a,p,id)=>{
+  calls.push({a,p,id});if(a==='beginBattlePage')return{result:{protocolVersion:1,battlePageId:p.battlePageId}};
+  if(++attempts<3)throw Object.assign(Error('transient'),{code:attempts===1?'functions/unknown':'functions/cancelled'});
+  return{result:{outcome:'win'}};
+ }});
+ assert.equal((await api.execute('battleSettle',completionBody,'auto-original')).result.outcome,'win');assert.equal(retries,2);assert.equal(calls.filter(c=>c.a==='beginBattlePage').length,1);assert.deepEqual(calls.filter(c=>c.a==='battleSettle').map(c=>c.id),['auto-original','auto-original','auto-original']);
+});
+test('quota failure while saving completion prevents sending that settlement',async()=>{
+ let settlements=0,n=0;const api=createBattlePage({storage:{length:0,key:()=>null,getItem:()=>null,setItem:()=>{throw Error('quota');},removeItem:()=>{}},events:new EventTarget(),uuid:()=>`quota-page-${++n}`,request:async(a,p)=>{if(a==='battleSettle')settlements++;return{result:{protocolVersion:1,battlePageId:p.battlePageId}};}});
+ await assert.rejects(api.execute('battleSettle',completionBody,'quota-id'),/quota/);assert.equal(settlements,0);
+});

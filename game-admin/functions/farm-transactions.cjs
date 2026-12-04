@@ -40,7 +40,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
    if(receipt.exists&&!['listChests','listWeapons','getWeapon'].includes(action)){
     if(receipt.data().fingerprint!==fingerprint)D.fail('already-exists','交易編號已用於其他操作');
     const response={...receipt.data().response,serverNow:stamp,replayed:true};
-    if(['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'].includes(action)&&!response.result?.harvest&&!response.result?.steal){const current=(await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data();assertBattlePage(current,p.battlePageId);if(response.result?.challenge&&current?.id!==response.result.challenge.id)D.fail('failed-precondition','舊戰鬥已作廢，請重新進入村落');}
+    if(!(action==='battleSettle'&&p.completionProtocol===1)&&['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'].includes(action)&&!response.result?.harvest&&!response.result?.steal){const current=(await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data();assertBattlePage(current,p.battlePageId);if(response.result?.challenge&&current?.id!==response.result.challenge.id)D.fail('failed-precondition','舊戰鬥已作廢，請重新進入村落');}
     // 通知準備的收據仍防重；戰鬥提示須讀取目前狀態，不能重播已結束的舊挑戰。
     if(action==='ensureWelcome')response.result={...response.result,pendingBattle:pendingBattleOf((await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data())};
     if(['openChest','openChests'].includes(action))response.result={...response.result,farm:(await t.get(db.doc(`groups/${actor.groupId}/users/${actor.accountId}`))).data()?.farm};
@@ -53,6 +53,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     if(owner.data()?.farm?.weaponMigrationState==='staging')D.fail('failed-precondition','武器移轉中，請稍後進場');
     if(action==='abandonBattlePage')assertBattlePage(current,p.battlePageId);
     const next=changeBattlePage({farm:owner.data()?.farm,session:current,pageId:p.battlePageId,stamp,close:action==='abandonBattlePage'});
+    next.session.completionClientProtocol=p.completionProtocol===1&&p.inputProtocol===1?1:0;
     next.session.ravenProtocol=p.ravenProtocol===1&&p.inputProtocol===1?1:0;
     next.session.combatProtocol=[2,4].includes(p.combatProtocol)?p.combatProtocol:0;
     next.session.damageProtocol=p.damageProtocol===4||p.combatProtocol===4?4:0;
@@ -62,7 +63,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     if(inputAdmission||header?.combatInputProtocol===1){W.assertOwner(actor,header);if(header.status!=='active')D.fail('failed-precondition','請先完成武器個體化');next.session.inputProtocol=1;next.session.inputClientProtocol=p.inputProtocol===1?1:0;if(header.combatInputProtocol!==1)t.update(db.doc(W.ownerPath(actor)),{combatInputProtocol:1});}
     if(Object.keys(next.patch).length)t.update(farmRef,next.patch);
     t.set(sessionRef,next.session);
-    const response={result:{protocolVersion:1,battlePageId:p.battlePageId,abandoned:next.abandoned},serverNow:stamp};
+    const response={result:{protocolVersion:1,completionProtocol:next.session.completionClientProtocol,battlePageId:p.battlePageId,abandoned:next.abandoned},serverNow:stamp};
     t.create(receiptRef,{uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,fingerprint,createdAt:stamp,response});return response;
    }
    if(action==='ensureFarm'){
@@ -139,7 +140,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     const target=session&&!session.result?await readTarget(session.targetGroupId,session.targetAccountId,true):action==='homeEncounter'&&p.collectWhenClear===true?await readTarget(actor.groupId,actor.accountId):await readTarget(p.targetGroupId||actor.groupId,p.targetAccountId||actor.accountId);
     if(farm.weaponSchemaVersion===2&&(!session||session.result)){const h=await weapons.owner(t,actor,farm);if(h.combatInputProtocol===1&&session?.inputProtocol!==1)D.fail('failed-precondition','請重新進入新版遊戲以開始戰鬥');const melee=await weapons.get(t,actor,farm,h.equippedMeleeInstanceId,h),bow=h.equippedBowInstanceId?await weapons.get(t,actor,farm,h.equippedBowInstanceId,h):null;if(melee.weaponId!==h.equippedWeapon||(bow?.weaponId||null)!==h.equippedBow)D.fail('failed-precondition','裝備個體與種類不一致');}
     const response=await require('./farm-combat.cjs').combatCommand({action,p,actor,farm,target,stamp,session,random:()=>rolls[combatRollIndex++%rolls.length],models,id:receiptRef.id,damageSeed,combatSettings:()=>require('./combat-balance.cjs').config(db,t),weaponAbilities:balance=>require('./weapon-abilities.cjs').equippedAbilities({db,t,actor,farm,balance}),encounterSettings:()=>require('./encounters.cjs').config(db,t)});
-    patch=response.patch;result=response.result;event=response.event;nextSession=response.session;if(nextSession&&session?.combatProtocol!==undefined)nextSession={...nextSession,ravenProtocol:session.ravenProtocol||0,combatProtocol:session.combatProtocol,damageProtocol:session.damageProtocol??0,refinementDamageProtocol:session.refinementDamageProtocol??0,...(session.inputProtocol===1?{inputProtocol:1,inputClientProtocol:session.inputClientProtocol||0}:{})};
+    patch=response.patch;result=response.result;event=response.event;nextSession=response.session;if(nextSession&&session?.combatProtocol!==undefined)nextSession={...nextSession,completionClientProtocol:session.completionClientProtocol||0,ravenProtocol:session.ravenProtocol||0,combatProtocol:session.combatProtocol,damageProtocol:session.damageProtocol??0,refinementDamageProtocol:session.refinementDamageProtocol??0,...(session.inputProtocol===1?{inputProtocol:1,inputClientProtocol:session.inputClientProtocol||0}:{})};
     // Only a newly verified victory contributes, in the same atomic settlement.
     // readTarget already loaded the actor village; do not add another read.
     if(event?.type==='DEFEAT_MONSTER')Object.assign(patch,ranking.monsterRankingPatch(farm,{now:stamp,publicVillage:target.actorGroup?.farmVillageVisibility==='public',monster:event.monster}));
