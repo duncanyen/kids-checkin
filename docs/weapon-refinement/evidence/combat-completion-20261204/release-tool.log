@@ -2,9 +2,9 @@
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
 {
   "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
-  "planHash": "e32afa964c4bbbb21da09eb8e43762120cdc32cf6a2389baa9a4f693f8d418bc",
+  "planHash": "9d602d1e291b2cfb9d8d1a4f7f536871e2f8bce5a1a1b27079d8194faa6261bf",
   "functions": 2,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "a110e46a4c1a3fefe7a323675d35a12c01fe6423",
   "playerFiles": [
     "js/farm/backend-client.js",
     "js/farm/battle-page-client.js",
@@ -17,10 +17,10 @@
     "farm-transactions.cjs",
     "game/verified-combat.js"
   ],
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "rollbackCommit": "4e4da9e647e58b1b55d6a74364d7dae9393072ab",
   "existingFeatureGatesPreserved": true,
   "frontendPublished": false,
-  "output": "/tmp/tmpz88eg99r/proof"
+  "output": "/tmp/tmp_8w30mb9/proof"
 }
 單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
 單次更新既有Functions來源：asia-southeast1-gameOpsFarmTransaction
@@ -43,7 +43,7 @@
   "otherFunctionsUnchanged": true,
   "adminHostingUnchanged": true,
   "mainPublished": true,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "a110e46a4c1a3fefe7a323675d35a12c01fe6423",
   "publicArtifactsVerified": true,
   "publicArtifacts": [
     {
@@ -72,10 +72,11 @@
   "automaticRetry": false,
   "automaticRollback": false,
   "completionProtocol": 1,
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
-  "noLiveAttackUpload": true,
+  "rollbackCommit": "4e4da9e647e58b1b55d6a74364d7dae9393072ab",
+  "clientDesignNoLiveAttackUpload": true,
+  "manualBrowserAcceptance": "PENDING",
   "encounterAndRewardSettingsPreserved": true,
-  "output": "/tmp/tmpz88eg99r/proof"
+  "output": "/tmp/tmp_8w30mb9/proof"
 }
 {
   "status": "COMBAT_COMPLETION_RELEASE_VERIFIED",
@@ -95,7 +96,7 @@
   "otherFunctionsUnchanged": true,
   "adminHostingUnchanged": true,
   "mainPublished": true,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "a110e46a4c1a3fefe7a323675d35a12c01fe6423",
   "publicArtifactsVerified": true,
   "publicArtifacts": [
     {
@@ -124,18 +125,19 @@
   "automaticRetry": false,
   "automaticRollback": false,
   "completionProtocol": 1,
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
-  "noLiveAttackUpload": true,
+  "rollbackCommit": "4e4da9e647e58b1b55d6a74364d7dae9393072ab",
+  "clientDesignNoLiveAttackUpload": true,
+  "manualBrowserAcceptance": "PENDING",
   "encounterAndRewardSettingsPreserved": true,
-  "output": "/tmp/tmpz88eg99r/proof"
+  "output": "/tmp/tmp_8w30mb9/proof"
 }
 唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
 .{
   "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
-  "planHash": "a91e060fdd4abc0e2783a32604830c5d16d9d95a688690433c950a895a52125f",
+  "planHash": "39b6b6f1fc92042244f2e968c0f385e1d75afc0c2d6abe6bae329e3ed6f29721",
   "functions": 2,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "playerFiles": [
     "js/farm/backend-client.js",
     "js/farm/battle-page-client.js",
@@ -148,10 +150,10 @@
     "farm-transactions.cjs",
     "game/verified-combat.js"
   ],
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
   "existingFeatureGatesPreserved": true,
   "frontendPublished": false,
-  "output": "/tmp/tmpiozksy1a/proof"
+  "output": "/tmp/tmpuzwuuzup/proof"
 }
 唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
@@ -159,9 +161,9 @@
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
 .{
   "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
-  "planHash": "1a62c79583ad77632f3b1c35ffc654697c30c5acd032c9df1b78fc466a8296ab",
+  "planHash": "5b5b51dc0473e3a50c9c53d494a394b76c8a3793b571da9421011d567815e8e6",
   "functions": 2,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "playerFiles": [
     "js/farm/backend-client.js",
     "js/farm/battle-page-client.js",
@@ -174,18 +176,18 @@
     "farm-transactions.cjs",
     "game/verified-combat.js"
   ],
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
   "existingFeatureGatesPreserved": true,
   "frontendPublished": false,
-  "output": "/tmp/tmp9ocimo92/proof"
+  "output": "/tmp/tmpyi92b36e/proof"
 }
 唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
 {
   "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
-  "planHash": "1365c62ebca61a34ee09ecd5baaa387f6a342dbc01af78a388b5d5c2a58688c2",
+  "planHash": "e80ac0ad355a7afa9137d162012741e5186289b47723f9165ac1e77dd93bd5af",
   "functions": 2,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "playerFiles": [
     "js/farm/backend-client.js",
     "js/farm/battle-page-client.js",
@@ -198,10 +200,10 @@
     "farm-transactions.cjs",
     "game/verified-combat.js"
   ],
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
   "existingFeatureGatesPreserved": true,
   "frontendPublished": false,
-  "output": "/tmp/tmpc4twfcp4/proof"
+  "output": "/tmp/tmpkntexmrq/proof"
 }
 單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
 {
@@ -223,7 +225,7 @@
   "otherFunctionsUnchanged": true,
   "adminHostingUnchanged": true,
   "mainPublished": false,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "publicArtifactsVerified": false,
   "publicArtifacts": [],
   "existingFeatureGatesAndSettingsPreserved": null,
@@ -231,10 +233,11 @@
   "automaticRetry": false,
   "automaticRollback": false,
   "completionProtocol": 1,
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
-  "noLiveAttackUpload": true,
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
+  "clientDesignNoLiveAttackUpload": true,
+  "manualBrowserAcceptance": "PENDING",
   "encounterAndRewardSettingsPreserved": true,
-  "output": "/tmp/tmpc4twfcp4/proof"
+  "output": "/tmp/tmpkntexmrq/proof"
 }
 單次更新既有Functions來源：asia-southeast1-gameOpsFarmTransaction
 兩區FarmTransaction後檢通過；單次發布本機戰鬥／結束驗算五檔玩家前端
@@ -256,7 +259,7 @@
   "otherFunctionsUnchanged": true,
   "adminHostingUnchanged": true,
   "mainPublished": true,
-  "publicationCommit": "1ee5b12912b7eaed5c765f5d482174fe1a25e3ad",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "publicArtifactsVerified": true,
   "publicArtifacts": [
     {
@@ -285,18 +288,19 @@
   "automaticRetry": false,
   "automaticRollback": false,
   "completionProtocol": 1,
-  "rollbackCommit": "a870cc83204d525861115b431f38e2e7f9a10c8c",
-  "noLiveAttackUpload": true,
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
+  "clientDesignNoLiveAttackUpload": true,
+  "manualBrowserAcceptance": "PENDING",
   "encounterAndRewardSettingsPreserved": true,
-  "output": "/tmp/tmpc4twfcp4/proof"
+  "output": "/tmp/tmpkntexmrq/proof"
 }
 唯讀保存來源／現行設定／權限：asia-east1-gameOpsFarmTransaction
 唯讀保存來源／現行設定／權限：asia-southeast1-gameOpsFarmTransaction
 {
   "status": "COMBAT_COMPLETION_PREPARED_NOT_EXECUTED",
-  "planHash": "3a76c7792df88ca2c1f237a523e7678d4ba78f188cc1204e0b2c52b414652bac",
+  "planHash": "7b2eb723b6f19bf552698182dd74d0b400d1dcdaba71f15f9e423ec4dcf0affc",
   "functions": 2,
-  "publicationCommit": "46f63346412d5de48034235fea601fb64d6e83ea",
+  "publicationCommit": "fed9bd3b4bcec013c3e57ed6610dc052d411dbbb",
   "playerFiles": [
     "js/farm/backend-client.js",
     "js/farm/battle-page-client.js",
@@ -309,14 +313,14 @@
     "farm-transactions.cjs",
     "game/verified-combat.js"
   ],
-  "rollbackCommit": "d01126ca004fcacec376012a943549d1737003f9",
+  "rollbackCommit": "c2b5f7d11a42454dd141ae97240e22c28647e7a9",
   "existingFeatureGatesPreserved": true,
   "frontendPublished": false,
-  "output": "/tmp/tmpvsw1k6mb/proof"
+  "output": "/tmp/tmp6fb5e92u/proof"
 }
 單次更新既有Functions來源：asia-east1-gameOpsFarmTransaction
 .
 ----------------------------------------------------------------------
-Ran 6 tests in 1.007s
+Ran 6 tests in 0.970s
 
 OK

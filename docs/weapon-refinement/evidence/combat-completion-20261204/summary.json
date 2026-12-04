@@ -46,6 +46,12 @@
     "js/farm/backend-client.js": "b7382e0f8d5e9a65a9613cd069c2d417f2b0dc2f8fd1db9b0ff770de89e3fb63",
     "js/farm/battle-page-client.js": "067f69ef7ba6a9c479e075a86181c5dcdce890985e51a25169063631e7789f8e",
     "js/farm/client-release.js": "509536a6cafade006d8b6a1e109784fabec9bcfc2c77d39b08d0c86fff1fdd62",
-    "scripts/release-completed-combat.py": "5103ee92792fb5139d2cb2ad38c9f0ad518d3f026d158b4a49c71eb25c74eef1"
+    "scripts/release-completed-combat.py": "2ddb9675450b17bd8306a3bef5b5288112bb4e11216b68f4c041d9187d08bba6"
+  },
+  "publicationCandidateBrowser": {
+    "passed": true,
+    "baseMain": "f83e97168151b6d567ce06528569bbb4f613f6c5",
+    "onlyFivePlayerFilesApplied": true,
+    "runtime": "Node22.23.5 / Chromium"
   }
 }
