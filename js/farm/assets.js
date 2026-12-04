@@ -54,6 +54,7 @@ export class FarmAssetScene extends Phaser.Scene {
     }
     ensure(keys, progress) {
         if (this.closed) return Promise.reject(Error('Game destroyed'));
+        if(!Array.isArray(keys)||keys.some(key=>!manifest[key]))return Promise.reject(Error('Unknown farm asset'));
         if (keys.every(key=>this.textures.exists(key))) return Promise.resolve();
         // 固定載入器依序處理工作，後續需求重查紋理快取，重疊請求不重複下載。
         return new Promise((resolve,reject)=>{this.jobs.push({keys:[...new Set(keys)],progress,resolve,reject});this.pump();});
@@ -65,16 +66,20 @@ export class FarmAssetScene extends Phaser.Scene {
         this.runningJob=true;
         const failed=new Set();
         const progress=value=>job.progress?.(value), error=file=>failed.add(file.key);
-        const complete=()=>{
-            this.load.off('progress',progress);this.load.off('loaderror',error);
+        let settled=false;
+        const complete=(failure)=>{
+            if(settled)return;settled=true;
+            this.load.off('progress',progress);this.load.off('loaderror',error);this.load.off('complete',onComplete);
             this.jobs.shift();this.runningJob=false;
-            if (failed.size || job.keys.some(key=>!this.textures.exists(key))) job.reject(Error('Farm assets failed'));
-            else {registerAvailableAnimations(this);job.resolve();}
+            try {
+                if(failure||failed.size||job.keys.some(key=>!this.textures.exists(key)))throw failure||Error('Farm assets failed');
+                registerAvailableAnimations(this);job.resolve();
+            }catch(reason){job.reject(reason);}
             this.pump();
         };
-        this.load.on('progress',progress);this.load.on('loaderror',error);this.load.once('complete',complete);
-        queueAssets(this,job.keys);
-        this.load.start();
+        const onComplete=()=>complete();
+        this.load.on('progress',progress);this.load.on('loaderror',error);this.load.once('complete',onComplete);
+        try{queueAssets(this,job.keys);this.load.start();}catch(reason){complete(reason);}
     }
 }
 /**

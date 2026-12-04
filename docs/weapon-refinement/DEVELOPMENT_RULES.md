@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新村落載入效能（2026-12-04 台灣）：使用者回報載入／切村卡頓及100%仍進不了村落。允許先檢查與前端必要雞種按需載入／即時snapshot素材閘門、延後非必要UI預熱、loader例外釋放queue、真實進度與長等待恢復、隔離瀏覽器回歸及原分支提交；不直接上線main／Pages，不改後端／交易ID去重／進場資格／玩家資料／精煉／准入或移轉。正式ADC診斷仍待結果，保留原入口。詳docs/farm-entry-performance.md。
+
 最新新入口ADC診斷（2026-12-03 台灣）：使用者已建立18檔入口但readonly review出現refresh_token空字串錯誤。允許固定原base/spec/sourceSHA的獨立auth-only診斷（SDK ADC／CLI ADC／gcloud登入與實際gRPC metadata），只輸出安全狀態與principal SHA。保留原入口及計畫，不自動更換正式transport、登入、憑證設定、來源、快照或移轉；診斷不能作批准。詳rebased-write-adc-diagnostic.md。
 
 最新新計畫正式寫入入口（2026-12-03 台灣）：使用者明確要求先完成新plan526fba2c／batch9b4ed78b的正式入口、證據綁定與隔離測試，再安排最新前檢／快照／異機保存及獨立移轉核准。允許限定18檔source kit、全新permit／原首批收據關聯／同ADC橋接／單次attempt與獨立resume批准／只讀postcheck、11檔未來完整快照與新計畫／來源異機綁定、隔離驗證與原分支提交；本次不取正式新快照、不上傳／寫入／移轉／回復／部署／准入。詳rebased-second-batch-write-entry.md。

@@ -154,6 +154,10 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   const old=fs.readFileSync('tests/farm-save-browser.cjs','utf8').match(/const sdk = `([\s\S]*?)`;/)[1];
   const querySDK=costTests||sceneTests||stealFlowTests||entryEncounterTests||coopCleanTests||visitPreloadTests||battleExitTests?old.replace('export const getDocs=async()=>({empty:true,docs:[],forEach:()=>{}});',`export const getDocs=async ref=>{const rows=await window.__saveDb({kind:'query',...ref});const docs=rows.map(row=>snap(row.path,row.data));return{empty:!docs.length,docs,forEach:fn=>docs.forEach(fn)};};`):old;
   const firestoreSDK="export const getFirestore=()=>({});\n"+querySDK.replace('l.callback(await getDoc(l.ref))',"l.callback(l.ref.kind==='query'?await getDocs(l.ref):await getDoc(l.ref))")+`\nwindow.__privateEmitAll=async()=>{for(const l of [...listeners])await emit(l);};`;
+  if(process.env.FARM_ENTRY_PERF_BASELINE==='1'){
+   const baselineFiles=new Set(['LobbyScene.js','MyFarmScene.js','VisitScene.js','assets.js','entry-encounter.js','farm-presentation.js','loading-ui.js']);
+   await page.route('**/js/farm/*.js*',async r=>{const name=new URL(r.request().url()).pathname.split('/').at(-1);if(!baselineFiles.has(name))return r.fallback();const body=require('node:child_process').execFileSync('git',['show','f0eeeb4823f2b966601c1d3bd71fad9f8652e627:js/farm/'+name],{encoding:'utf8'});return r.fulfill({contentType:'text/javascript',body});});
+  }
   await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(process.env.PHASER_FIXTURE||'/tmp/kids-phaser.js','utf8')}));
   await page.route('https://www.gstatic.com/**',r=>{
    const url=r.request().url();let body=firestoreSDK;

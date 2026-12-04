@@ -240,7 +240,7 @@ export default class LobbyScene extends Phaser.Scene {
                     if (!snapshot.exists() || !snapshot.data().farm) throw new Error('這位成員尚未建立雞舍。');
                     farmLoading.progress(70, '正在準備村落…');
                     // Finish target scenery before starting its server battle clock.
-                    await ensureAssets(this,farmPresentationAssets(snapshot.data().farm,{liveBreeds:true}));
+                    await ensureAssets(this,farmPresentationAssets(snapshot.data().farm));
                     if(!active())return;
                     const result = backend.FARM_BACKEND_ENABLED ? await preparation.prepareVisitEntry({ targetGroupId: groupId, targetAccountId: member.accountId, ownFarm: this.registry.get('myFarmData') }, { command: backend.farmCommand, active }) : null;
                     if (!active()) return;
