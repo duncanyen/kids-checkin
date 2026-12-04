@@ -1,5 +1,7 @@
 # 武器精煉系統開發規範
 
+最新零庫存病雞治療修正（2026-12-04 台灣）：使用者要求咕咕活力飲0時餵食按鈕反白且不能按，避免不足仍送治療。允許雞舍管理native disabled／限定灰白樣式、入口零庫存閘門、請求結束刷新目前視窗及隔離觸控／原後端service回歸與原分支提交；每份仍只治療1隻，補貨恢復，不改後端／價格／存檔／交易恢復或准入，不直接發布main／Pages。詳docs/farm-treatment-stock-guard.md。
+
 最新載入效能main發布（2026-12-04 台灣）：使用者明確要求提交GitHub main。僅以2032a77為父移植3c971a1的8檔玩家效能修正，加client-release更新為20261204-village-entry-performance-v1，共9檔提交e7bcabe並核對遠端main。候選切村／載入殼瀏覽器驗證通過；Pages網路URLError未能核對。不得整支合併、重部署後端、改准入或移轉。詳docs/farm-entry-performance-publication.json。
 
 最新村落載入效能（2026-12-04 台灣）：使用者回報載入／切村卡頓及100%仍進不了村落。允許先檢查與前端必要雞種按需載入／即時snapshot素材閘門、延後非必要UI預熱、loader例外釋放queue、真實進度與長等待恢復、隔離瀏覽器回歸及原分支提交；不直接上線main／Pages，不改後端／交易ID去重／進場資格／玩家資料／精煉／准入或移轉。正式ADC診斷仍待結果，保留原入口。詳docs/farm-entry-performance.md。

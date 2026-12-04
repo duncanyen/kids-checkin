@@ -480,6 +480,12 @@ export default class MyFarmScene extends Phaser.Scene {
     async performTreatment(options) {
         if (farmActionsBlocked(this, hasPendingBackendBattle())) return;
         if(!this.isSaveReady()||this.isTreating)return;
+        if(!Number.isSafeInteger(this.farmData.medicines)||this.farmData.medicines<1){
+            this.treatmentMessage='咕咕活力飲不足，請先到商店購買';
+            this.housingDialog?.refresh?.();
+            this.showFloatingText(this.treatmentMessage,'#F44336',16);
+            return;
+        }
         this.isTreating=true;
         try{
             await farmCommandOrLegacy('treatHen',{henId:options.id||null},()=>runTransaction(db,async t=>{
@@ -490,7 +496,7 @@ export default class MyFarmScene extends Phaser.Scene {
             this.treatmentMessage='治療成功！雞隻恢復健康了！';
             this.showFloatingText(this.treatmentMessage,'#4CAF50',18);
         }catch(error){this.treatmentMessage=error.message||'治療失敗，請重試';this.showFloatingText(this.treatmentMessage,'#F44336',16);}
-        finally{this.isTreating=false;}
+        finally{this.isTreating=false;this.housingDialog?.refresh?.();}
     }
 
     wanderSingleHen(henSprite, fleeing = false) {
