@@ -22,6 +22,10 @@
 
 此模式固定回報 `SEVEN_ADMISSION_HISTORY_REVIEW_ONLY`，即使歷史完整且當前設定符合，也列出 `additionalPublicationCount` 及 `singlePublicationApprovalSatisfied`。revision 6 不會被當成原單次發布的自動核准；不會重送、暫停、回復或清除任何證據。baseline 的收據不重查，會標示 `requestReceiptChecked: false`；revision 5 起才實際查 request 收據。完整金流與玩家後續資產操作不包含在此次歷史查核。
 
+原始 receipt fingerprint 保留前端 allowlist 列序，發布後的不可變設定則會正規化排序。分兩次填表時，第二次前端會保留上一版已排序的三列，再追加其餘五列；這與從一列開始一次填完八列不同。歷史查核另比對 `PREVIOUS_ROWS_PLUS_NEW_FARMS`：保留前版仍存在的列序，依原審查的指定農場順序加入新增列。仍逐位元核對完整 payload fingerprint，不忽略旗標、scope、原因、confirmationHash 或 revision。輸出 `rawRequestMatchedOrdering` 記錄實際吻合的候選；找不到吻合仍不通過。這只補足收據重建方式，不把兩次發布或不同原因文字改判為符合原單次核准。
+
+若新增五列的輸入順序不同，對保留的前版列序之後的新增列作有限排列重建（最多八個 scope、七個新增列、5,040 組候選），標示 `PREVIOUS_ROWS_PLUS_NEW_FARMS_REORDERED`。仍必須完整命中正式 receipt 的 SHA-256 fingerprint；不接受僅語意相同但雜湊未吻合的收據，也不修改收據或原核准。
+
 此工具不部署網站、Functions、Rules 或索引，不移轉／補發玩家資產，不修改 IAM／claims。公開 Git 分支只放工具與假資料測試；實際八個 Profile scope 僅放私人作業目錄。
 
 ## 為何分成 Cloud Shell 與營運中心

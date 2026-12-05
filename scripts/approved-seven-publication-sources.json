@@ -16,6 +16,6 @@
     "scripts/prepare-approved-seven-publication.cjs": "ee21d16ad26f3f77364179f02b1c09035aa7e5642243034c8a77e56358c39140",
     "scripts/lib/seven-admission-browser.cjs": "931522db54af032eb4436c99c240319b2f1e794305d10c097d6b2056b557ff12",
     "scripts/lib/seven-admission-form.cjs": "097bba19381769557ff12e8b28202076e7304903277cdf398427e97c334da4af",
-    "scripts/lib/seven-admission-history.cjs": "cf322d07b04aa0e67d5341713f11fb81932aaea5bbd5dca41306040a8a9a5c67"
+    "scripts/lib/seven-admission-history.cjs": "cf7a71f35873f072f86832ce7f7344f3f36d469792a9ac4686dae2c73095c7b6"
   }
 }

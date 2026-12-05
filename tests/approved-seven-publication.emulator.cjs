@@ -74,3 +74,20 @@ test('history reports an actual pause at revision 6 and does not call eight pres
  const r=await H.audit(E.readOnly(db),p,f.evidence);assert.equal(r.revision,6);assert.equal(r.allowlistCount,8);assert.equal(r.flags.refinement,false);assert.equal(r.flags.combat,true);
  assert.equal(r.currentAdmissionMatchesApproved,false);assert.equal(r.historyIntegrityVerified,true);assert.equal(r.history[2].action,'refinementPauseRelease');assert.equal(r.singlePublicationApprovalSatisfied,false);
 });
+test('history verifies the actual partial-three then append-five UI sequence without ignoring reason, flags or raw fingerprint',async()=>{
+ const f=await setup(),H=require('../scripts/lib/seven-admission-history.cjs'),Form=require('../scripts/lib/seven-admission-form.cjs'),p=f.packet;
+ const base=(await db.doc('ops_refinement_release/current').get()).data();await db.doc('ops_refinement_release_versions/'+base.version).set({...base,before:{}});
+ const all=Form.fields(p).payload.config,firstRows=[all.allowlist[0],all.allowlist[1],all.allowlist[6]],reason='白名單發布';
+ const draft5={config:{...all,allowlist:firstRows},reason,expectedRevision:4},preview5=await f.call('refinementPreviewRelease',draft5,'partial-preview-five');
+ await f.call('refinementPublishRelease',{...draft5,confirmationHash:preview5.confirmationHash,confirm:true},require('node:crypto').randomUUID());
+ const current=await f.call('refinementReleaseStatus'),existing=current.config.allowlist;
+ const keys=new Set(existing.map(a=>W.scope(a))),added=all.allowlist.filter(a=>!keys.has(W.scope(a)));
+ assert.equal(existing.length,3);assert.equal(added.length,5);
+ const draft6={config:{...all,allowlist:[...existing,...added]},reason,expectedRevision:5},preview6=await f.call('refinementPreviewRelease',draft6,'partial-preview-six');
+ const requestId=require('node:crypto').randomUUID();await f.call('refinementPublishRelease',{...draft6,confirmationHash:preview6.confirmationHash,confirm:true},requestId);
+ const r=await H.audit(E.readOnly(db),p,f.evidence);assert.equal(r.historyIntegrityVerified,true);assert.equal(r.currentAdmissionMatchesApproved,true);assert.deepEqual(r.issues,[]);
+ assert.equal(r.currentReasonMatchesApproved,false);assert.equal(r.singlePublicationApprovalSatisfied,false);assert.equal(r.additionalPublicationCount,1);
+ assert.equal(r.history[1].allowlistCount,3);assert.equal(r.history[2].allowlistCount,8);assert.equal(r.history[2].rawRequestMatchedOrdering,'PREVIOUS_ROWS_PLUS_NEW_FARMS');
+ const source=D.hash(P.OPERATOR+':'+requestId);await db.doc('ops_refinement_release_requests/'+source).update({fingerprint:D.fingerprint({action:'refinementPublishRelease',payload:{...draft6,reason:'other'}})});
+ const altered=await H.audit(E.readOnly(db),p,f.evidence);assert.ok(altered.issues.includes('REVISION_6:RAW_REQUEST_FINGERPRINT_NOT_VERIFIED'));
+});

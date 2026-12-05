@@ -81,3 +81,15 @@ test('read-only diagnostics preserve numeric gRPC code AND message/details, iden
   assert.deepEqual(r.completedFiles,['runtime.private.json']);assert.equal(r.productionWrites,false);assert.equal(r.automaticRetry,false);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('history reconstructs appended row ordering with exact payload hashes; changing reason still fails',()=>{
+ const H=require('../scripts/lib/seven-admission-history.cjs'),Release=require('../game-admin/functions/refinement-release.cjs'),f=fixture(),p=f.packet,all=p.binding.publication.payload.config;
+ p.binding.selectedAssets=all.allowlist.slice(1).map(a=>({scopeHash:P.sha(JSON.stringify([a.uid,a.groupId,a.accountId]))}));
+ const before=Release.validate({...all,allowlist:[all.allowlist[0],all.allowlist[3],all.allowlist[6]]});
+ const c=Release.validate(all),record={...c,revision:6,reason:'白名單發布'},audit={action:'refinementPublishRelease',before:{config:before,version:'v5'}};
+ const existing=new Set(before.allowlist.map(a=>a.uid)),added=c.allowlist.filter(a=>!existing.has(a.uid)).reverse();
+ const payload={config:{...c,allowlist:[...before.allowlist,...added]},reason:record.reason,expectedRevision:5,
+  confirmationHash:P.fingerprint({config:c,reason:record.reason,expectedRevision:5,previousVersion:'v5'}),confirm:true};
+ const matched=H.matchFingerprint(record,audit,p,P.fingerprint({action:audit.action,payload}));assert.equal(matched,'PREVIOUS_ROWS_PLUS_NEW_FARMS_REORDERED');
+ assert.equal(H.matchFingerprint(record,audit,p,P.fingerprint({action:audit.action,payload:{...payload,reason:'other'}})),null);
+ assert.equal(H.matchFingerprint(record,audit,p,P.fingerprint({action:audit.action,payload:{...payload,expectedRevision:4}})),null);
+});

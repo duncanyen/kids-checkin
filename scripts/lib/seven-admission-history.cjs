@@ -13,8 +13,32 @@ function payloads(record,audit,p){
  const ranked=Form.fields(p).rows,byScope=new Map(c.allowlist.map(a=>[scope(a),a]));
  const ordered=ranked.filter(a=>byScope.has(scope(a))).map(a=>byScope.get(scope(a)));
  const rest=c.allowlist.filter(a=>!ordered.some(b=>scope(b)===scope(a)));
+ // After one form publication, the page reloads the normalized existing rows.
+ // A later manual publication retains that prefix and appends new rows in entry order.
+ const retained=(audit.before?.config?.allowlist||[]).filter(a=>byScope.has(scope(a))).map(a=>byScope.get(scope(a)));
+ const retainedKeys=new Set(retained.map(scope));
+ const continued=[...retained,...ordered.filter(a=>!retainedKeys.has(scope(a))),...rest.filter(a=>!retainedKeys.has(scope(a)))];
  const confirmationHash=D.fingerprint({config:c,reason:why,expectedRevision:revision,previousVersion:audit.before?.version});
- return[c,{...c,allowlist:[...ordered,...rest]}].map(config=>({config,reason:why,expectedRevision:revision,confirmationHash,confirm:true}));
+ return[c,{...c,allowlist:[...ordered,...rest]},{...c,allowlist:continued}].map(config=>({config,reason:why,expectedRevision:revision,confirmationHash,confirm:true}));
+}
+function matchFingerprint(record,audit,p,fingerprint){
+ if(!/^[a-f0-9]{64}$/.test(fingerprint||''))return null;
+ const candidates=payloads(record,audit,p),index=candidates.findIndex(payload=>fingerprint===D.fingerprint({action:audit.action,payload}));
+ if(index>=0)return audit.action==='refinementPublishRelease'?['NORMALIZED_ROWS','REVIEW_FORM_ROWS','PREVIOUS_ROWS_PLUS_NEW_FARMS'][index]:'PAUSE_PAYLOAD';
+ if(audit.action!=='refinementPublishRelease')return null;
+ const c=config(record);if(c.allowlist.length>8)return null;
+ const byScope=new Map(c.allowlist.map(a=>[scope(a),a]));
+ const prefix=(audit.before?.config?.allowlist||[]).filter(a=>byScope.has(scope(a))).map(a=>byScope.get(scope(a)));
+ const keys=new Set(prefix.map(scope)),added=c.allowlist.filter(a=>!keys.has(scope(a)));
+ if(!prefix.length||added.length>7)return null;
+ const template=candidates[0];let checked=0;
+ function search(remaining,chosen){
+  if(!remaining.length){if(++checked>5040)return false;const payload={...template,config:{...c,allowlist:[...prefix,...chosen]}};
+   return fingerprint===D.fingerprint({action:audit.action,payload});}
+  for(let i=0;i<remaining.length;i++)if(search([...remaining.slice(0,i),...remaining.slice(i+1)],[...chosen,remaining[i]]))return true;
+  return false;
+ }
+ return search(added,[])?'PREVIOUS_ROWS_PLUS_NEW_FARMS_REORDERED':null;
 }
 async function audit(db,p,evidence){return db.runTransaction(async t=>{
  const snap=await t.get(db.doc('ops_refinement_release/current')),current=snap.data(),base=p.binding.currentRelease.revision,approved=p.binding.publication.payload,operator=p.operatorUid;
@@ -28,7 +52,7 @@ async function audit(db,p,evidence){return db.runTransaction(async t=>{
   const problems=[];let c;try{c=config(r);}catch{problems.push('INVALID_CONFIG');}
   if(id!==r.version||!c||r.contentHash!==D.fingerprint(c))problems.push('IMMUTABLE_CONTENT_NOT_VERIFIED');
   if(r.revision===base){if(!c||!same(view(r),p.binding.currentRelease))problems.push('APPROVED_BASELINE_CHANGED');}
-  let a=null,receipt=null,receiptId=null;
+  let a=null,receipt=null,receiptId=null,matchedOrdering=null;
   if(r.revision>base){
    a=(await t.get(db.doc('ops_audit/'+D.id(r.version)))).data();
    const idValid=!!a&&/^[A-Za-z0-9_-]{8,80}$/.test(a.requestId||'')&&typeof a.adminUid==='string'&&a.adminUid.length<=160&&!a.adminUid.includes('/');
@@ -36,13 +60,13 @@ async function audit(db,p,evidence){return db.runTransaction(async t=>{
    if(!previous||previous.revision!==r.revision-1||!c||!same(r.before,config(previous))||!a||!same(a.before,view(previous)))problems.push('HISTORY_CHAIN_NOT_VERIFIED');
    if(!idValid||r.version!=='release-'+receiptId||a.adminUid!==r.publishedBy||r.publishedBy!==operator)problems.push('PUBLICATION_IDENTITY_NOT_VERIFIED');
    if(!a||!['refinementPublishRelease','refinementPauseRelease'].includes(a.action)||a.result!=='success'||!same(a.after,Object.fromEntries(Object.entries(r).filter(([k])=>k!=='before')))||a.createdAt!==r.updatedAt)problems.push('AUDIT_NOT_VERIFIED');
-   const candidates=c&&a?payloads(r,a,p):[];
-   if(!receipt||!candidates.some(payload=>receipt.fingerprint===D.fingerprint({action:a.action,payload})))problems.push('RAW_REQUEST_FINGERPRINT_NOT_VERIFIED');
+   matchedOrdering=receipt&&c&&a?matchFingerprint(r,a,p,receipt.fingerprint):null;
+   if(!matchedOrdering)problems.push('RAW_REQUEST_FINGERPRINT_NOT_VERIFIED');
    if(!receipt||receipt.response?.version!==r.version||receipt.response?.revision!==r.revision||receipt.response?.serverGateEnabled!==true||!c||!same(receipt.response?.flags,c.flags)||receipt.createdAt!==r.updatedAt)problems.push('REQUEST_RESPONSE_NOT_VERIFIED');
   }
   const matches=!!c&&same(c,approved.config);
   rows.push({revision:r.revision,baseline:r.revision===base,version:r.version,publishedAtUtc:Number.isFinite(r.updatedAt)?new Date(r.updatedAt).toISOString():null,
-   reason:r.reason??null,action:a?.action??null,requestId:a?.requestId??null,publisherMatchesApprovedOperator:r.publishedBy===operator,
+   reason:r.reason??null,action:a?.action??null,requestId:a?.requestId??null,rawRequestMatchedOrdering:matchedOrdering,publisherMatchesApprovedOperator:r.publishedBy===operator,
    flags:c?.flags??null,allowlistCount:c?.allowlist.length??null,admissionMatchesApproved:matches,reasonMatchesApproved:r.reason===approved.reason,
    scopes:c?.allowlist.map(({groupId,accountId})=>({groupId,accountId}))??[],requestReceiptChecked:r.revision>base,requestReceiptFound:!!receipt,
    integrityVerified:problems.length===0,issues:problems});
@@ -65,4 +89,4 @@ async function audit(db,p,evidence){return db.runTransaction(async t=>{
   requestId:rows.find(r=>r.version===current.version)?.requestId??null,
   singlePublicationApprovalSatisfied:!unexpected&&issues.length===0&&!!active&&same(active,approved.config)&&current.reason===approved.reason};
  },{readOnly:true});}
-module.exports={payloads,audit};
+module.exports={payloads,matchFingerprint,audit};
