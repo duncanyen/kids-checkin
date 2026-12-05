@@ -20,7 +20,7 @@ async function setup(){
  const evidence=await db.runTransaction(async t=>{const config={};for(const[k,m]of [['refining','refinement-config'],['stones','refinement-stone-rewards'],['reset','refinement-reset-config']])config[k]=await require('../game-admin/functions/'+m+'.cjs').active(db,t,Date.now());return{config,combat:(await t.get(db.doc('ops_game_config/combat'))).data()};},{readOnly:true});
  const payload=E.proposal({release},rows.map(r=>r.actor)),preview=await E.preview(E.readOnly(db),payload),receipts=[];
  for(const r of [...f.priorReceipts,{batchPlanHash:f.design.batch.batchPlanHash}]){const data=(await db.doc('ops_weapon_migration_batch_runs/'+r.batchPlanHash).get()).data();receipts.push({batchPlanHash:r.batchPlanHash,receiptHash:D.fingerprint(data)});}
- const binding={currentRelease:release,receipts,publication:{payload:{...payload,confirmationHash:preview.confirmationHash,confirm:true}}},packet=P.packet({binding},evidence);
+ const binding={currentRelease:release,receipts,selectedAssets:rows.map(r=>({scopeHash:r.scopeHash})),publication:{payload:{...payload,confirmationHash:preview.confirmationHash,confirm:true}}},packet=P.packet({binding},evidence);
  packet.requestId='demo-seven-'+f.design.planHash.slice(0,32);packet.version='release-'+D.hash(P.OPERATOR+':'+packet.requestId);
  const claims={role:'admin',refinementPermissions:['read','edit','publish','risk']};let disabled=false;
  const service=Service.createService({db,auth:{getUser:async uid=>({uid,disabled,customClaims:claims})},refinementReleaseControlEnabled:()=>true});
@@ -40,4 +40,12 @@ test('actual admin service: live risk permission revoked or admin disabled block
  const f=await setup(),p=f.packet;f.claims.refinementPermissions=['read','edit','publish'];await assert.rejects(f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId),/risk/);
  f.claims.refinementPermissions.push('risk');f.disable();await assert.rejects(f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId),/撤銷/);
  assert.equal((await db.doc('ops_refinement_release/current').get()).data().revision,4);
+});
+test('actual UI-shaped publish with random requestId and unsorted form rows is discovered and fully reconciled; unchanged old release is not success',async()=>{
+ const f=await setup(),Form=require('../scripts/lib/seven-admission-form.cjs'),p=f.packet,data=Form.fields(p),requestId=require('node:crypto').randomUUID();
+ const initial=await P.auditFormPublished(E.readOnly(db),p,f.evidence,E);assert.ok(initial.issues.includes('EXACT_FORM_PUBLICATION_NOT_FOUND_POSTCHECK_ONLY'));assert.equal(initial.revision,4);
+ const published=await f.call('refinementPublishRelease',data.payload,requestId);assert.equal(published.revision,5);assert.notEqual(published.version,p.version);
+ const checked=await P.auditFormPublished(E.readOnly(db),p,f.evidence,E);assert.deepEqual(checked.issues,[]);assert.equal(checked.requestId,requestId);assert.equal(checked.publicationRoute,'OPERATIONS_CENTER_FORM');assert.equal(checked.allowlistCount,8);
+ await db.doc('ops_audit/'+published.version).update({requestId:'wrong-request-id'});
+ assert.ok((await P.auditFormPublished(E.readOnly(db),p,f.evidence,E)).issues.includes('EXACT_FORM_PUBLICATION_NOT_FOUND_POSTCHECK_ONLY'));
 });

@@ -37,14 +37,14 @@ async function liveSession(original){
  const T=require(path.join(THIRD,'source/scripts/run-selected-third-entry.cjs')),loaded=T.load(THIRD),c=loaded.completed;
  return{loaded,c,session:await c.Second.connect(c.loaded.old)};
 }
-async function auditPublished(db,p,oldEvidence,E){return db.runTransaction(async t=>{
+async function auditPublished(db,p,oldEvidence,E,receiptPayload=p.binding.publication.payload){return db.runTransaction(async t=>{
  const after=await require(path.join(__dirname,'..','game-admin/functions/refinement-release.cjs')).createReleaseControl({db}).current(t);
  const raw=(await t.get(db.doc('ops_refinement_release/current'))).data(),immutable=(await t.get(db.doc('ops_refinement_release_versions/'+p.version))).data(),receiptId=sha(OPERATOR+':'+p.requestId),
   receipt=(await t.get(db.doc('ops_refinement_release_requests/'+receiptId))).data(),audit=(await t.get(db.doc('ops_audit/'+p.version))).data(),payload=p.binding.publication.payload;
  const issues=[];
  if(after.revision!==5||after.version!==p.version||!same(after.config,payload.config)||raw?.contentHash!==fingerprint(payload.config)||raw?.publishedBy!==OPERATOR||raw?.reason!==payload.reason)issues.push('EXACT_RELEASE_NOT_VERIFIED');
  if(!immutable||!same(immutable,{...raw,before:p.binding.currentRelease.config}))issues.push('IMMUTABLE_RELEASE_NOT_VERIFIED');
- if(receipt?.fingerprint!==fingerprint({action:'refinementPublishRelease',payload})||receipt?.response?.version!==p.version||receipt.response.revision!==5||receipt.response.serverGateEnabled!==true||!same(receipt.response.flags,payload.config.flags)||receipt.createdAt!==raw?.updatedAt)issues.push('REQUEST_RECEIPT_NOT_VERIFIED');
+ if(receipt?.fingerprint!==fingerprint({action:'refinementPublishRelease',payload:receiptPayload})||receipt?.response?.version!==p.version||receipt.response.revision!==5||receipt.response.serverGateEnabled!==true||!same(receipt.response.flags,payload.config.flags)||receipt.createdAt!==raw?.updatedAt)issues.push('REQUEST_RECEIPT_NOT_VERIFIED');
  if(audit?.action!=='refinementPublishRelease'||audit.adminUid!==OPERATOR||audit.requestId!==p.requestId||audit.result!=='success'||!same(audit.after,raw)||!same(audit.before,p.binding.currentRelease)||audit.createdAt!==raw?.updatedAt)issues.push('AUDIT_NOT_VERIFIED');
  for(const[name,module]of [['refining','refinement-config.cjs'],['stones','refinement-stone-rewards.cjs'],['reset','refinement-reset-config.cjs']]){
   const v=await require(path.join(__dirname,'..','game-admin/functions',module)).active(db,t,Date.now());if(!same(v,oldEvidence.config[name]))issues.push('CONFIG_CHANGED:'+name);
@@ -53,22 +53,50 @@ async function auditPublished(db,p,oldEvidence,E){return db.runTransaction(async
  for(const r of p.binding.receipts){const live=(await t.get(db.doc('ops_weapon_migration_batch_runs/'+r.batchPlanHash))).data();if(fingerprint(live??null)!==r.receiptHash)issues.push('MIGRATION_RECEIPT_CHANGED');}
  return{issues,revision:after.revision,version:after.version,allowlistCount:after.config.allowlist.length,flags:after.config.flags,requestReceiptFound:!!receipt};
  });}
+async function auditFormPublished(db,p,oldEvidence,E){
+ // The existing UI generates a UUID requestId. Discover it from the exact current
+ // version's audit, then verify identity, payload, version, receipt and prior state.
+ const found=await db.runTransaction(async t=>{
+  const current=(await t.get(db.doc('ops_refinement_release/current'))).data();
+  if(current?.revision!==5||!/^release-[a-f0-9]{64}$/.test(current?.version||''))return{current};
+  const audit=(await t.get(db.doc('ops_audit/'+current.version))).data();
+  if(!/^[A-Za-z0-9_-]{8,80}$/.test(audit?.requestId||'')||audit?.adminUid!==OPERATOR||current.publishedBy!==OPERATOR||
+   current.version!=='release-'+sha(OPERATOR+':'+audit.requestId))return{current,audit};
+  const receipt=(await t.get(db.doc('ops_refinement_release_requests/'+sha(OPERATOR+':'+audit.requestId)))).data();return{current,audit,receipt};
+ },{readOnly:true});
+ const {current,audit,receipt}=found;
+ if(!receipt||!audit)return{issues:['EXACT_FORM_PUBLICATION_NOT_FOUND_POSTCHECK_ONLY'],revision:current?.revision??0,version:current?.version??null,allowlistCount:current?.allowlist?.length??0,requestReceiptFound:!!receipt};
+ const form=require('./lib/seven-admission-form.cjs').fields(p),formHash=fingerprint({action:'refinementPublishRelease',payload:form.payload});
+ const actual={...p,requestId:audit.requestId,version:current.version};
+ const result=await auditPublished(db,actual,oldEvidence,E,receipt.fingerprint===formHash?form.payload:p.binding.publication.payload);
+ return{...result,requestId:actual.requestId,publicationRoute:receipt.fingerprint===formHash?'OPERATIONS_CENTER_FORM':'BOUND_PREPARED_PAYLOAD'};
+}
 async function main(args=process.argv.slice(2)){
  process.umask(0o077);
- if(args.length!==5||!['prepare','postcheck'].includes(args[0])||args[1]!=='--review-dir'||args[3]!=='--output')throw Error('PREPARE_OR_READ_ONLY_POSTCHECK_ONLY');
+ if(args.length!==5||!['prepare','postcheck','form','form-postcheck'].includes(args[0])||args[1]!=='--review-dir'||args[3]!=='--output')throw Error('PREPARE_FORM_OR_READ_ONLY_POSTCHECK_ONLY');
  if(process.env.FIRESTORE_EMULATOR_HOST||process.env.FIREBASE_AUTH_EMULATOR_HOST)throw Error('PRODUCTION_METADATA_REQUIRED');
  const mode=args[0],review=fs.realpathSync(args[2]),o=original(review),dir=output(args[4]);
- if(mode==='prepare'){
+ if(mode==='prepare'||mode==='form'){
   console.log('重新唯讀核對七農場與現行設定；變更即停止，不發布');
   const log=console.log,lines=[];
   try{console.log=(...a)=>lines.push(a.join(' '));await o.E.main(['--completed-third-dir',THIRD,'--output',path.join(dir,'fresh-review')]);}
   finally{console.log=log;save(dir,'fresh-review-log.private.json',{lines});}
   const fresh=json(path.join(dir,'fresh-review/admission-proposal.private.json'));unchanged(o.raw.binding,fresh.binding);
-  const p=packet(o.raw,o.evidence),publish=require('./lib/seven-admission-browser.cjs');
+  const p=packet(o.raw,o.evidence);
   const {session}=await liveSession(o);try{
    const existing=await session.db.getAll(...['ops_refinement_release_requests/'+sha(OPERATOR+':'+p.requestId),'ops_refinement_release_versions/'+p.version,'ops_audit/'+p.version].map(n=>session.db.doc(n)));
    if(existing.some(s=>s.exists))throw Error('EXISTING_PUBLICATION_EVIDENCE_POSTCHECK_ONLY');
   }finally{await session.close();}
+  if(mode==='form'){
+   const Form=require('./lib/seven-admission-form.cjs'),data=Form.fields(p),instructions=Form.text(p,data),checkedAt=new Date().toISOString();
+   save(dir,'form-fields.private.json',{reviewHash:APPROVED,checkedAt,...data});
+   fs.writeFileSync(path.join(dir,'form-fields.private.txt'),instructions,{flag:'wx',mode:0o600});
+   const result={status:'SEVEN_ADMISSION_FORM_READY_NOT_PUBLISHED',reviewHash:APPROVED,checkedAt,expectedRevision:4,nextRevision:5,preservedFarms:1,newFarms:7,
+    allowlistCount:8,confirmationHash:data.confirmationHash,formFields:path.join(dir,'form-fields.private.txt'),productionWrites:false,publicationExecuted:false,
+    requiresConsole:false,automaticRetry:false,automaticPause:false,automaticRollback:false};
+   save(dir,'summary.json',result);console.log(JSON.stringify(result,null,2));console.log(instructions);return;
+  }
+  const publish=require('./lib/seven-admission-browser.cjs');
   // No credentials, cookie or tokens enter this packet. Runtime supplies its own login.
   save(dir,'publication-packet.private.json',p);fs.writeFileSync(path.join(dir,'publish.browser.js'),browserScript(publish,p),{flag:'wx',mode:0o600});
   const result={status:'APPROVED_SEVEN_PUBLICATION_READY_FOR_AUTHENTICATED_BROWSER',reviewHash:APPROVED,requestId:p.requestId,expectedRevision:4,nextRevision:5,
@@ -79,13 +107,13 @@ async function main(args=process.argv.slice(2)){
  const p=packet(o.raw,o.evidence),{c,session}=await liveSession(o);
  try{
   const db=o.E.readOnly(session.db),live=await c.Second.metadata(session,c.loaded.old),operator=await o.E.operator(session.token);
-  const result=await auditPublished(db,p,o.evidence,o.E);if(live.runtimeHash!==p.binding.runtimeHash)result.issues.push('RUNTIME_CHANGED');if(!same(operator,p.binding.operator))result.issues.push('OPERATOR_CHANGED');
+  const result=mode==='form-postcheck'?await auditFormPublished(db,p,o.evidence,o.E):await auditPublished(db,p,o.evidence,o.E);if(live.runtimeHash!==p.binding.runtimeHash)result.issues.push('RUNTIME_CHANGED');if(!same(operator,p.binding.operator))result.issues.push('OPERATOR_CHANGED');
   save(dir,'runtime.private.json',live);save(dir,'postcheck.private.json',result);
   const summary={status:result.issues.length?'SEVEN_ADMISSION_POSTCHECK_REQUIRED_NO_RESUBMIT':'SEVEN_ADMISSION_PUBLICATION_VERIFIED',
-   reviewHash:APPROVED,requestId:p.requestId,...result,statisticsAllEightClosed:live.statistics.length===8,
+   reviewHash:APPROVED,requestId:mode==='form-postcheck'?(result.requestId??null):p.requestId,...result,statisticsAllEightClosed:live.statistics.length===8,
    productionWrites:false,migrationExecuted:false,publicationExecuted:false,automaticRetry:false,automaticPause:false,automaticRollback:false,output:dir};
   save(dir,'summary.json',summary);console.log(JSON.stringify(summary,null,2));
  }finally{await session.close();}
 }
 if(require.main===module)main().catch(e=>{console.error('已核准七農場入口停止；不重送發布：'+(e.code||e.message));process.exitCode=2;});
-module.exports={APPROVED,REVIEW_SOURCE,OPERATOR,sha,fingerprint,same,semantic,unchanged,packet,browserScript,auditPublished,main};
+module.exports={APPROVED,REVIEW_SOURCE,OPERATOR,sha,fingerprint,same,semantic,unchanged,packet,browserScript,auditPublished,auditFormPublished,main};

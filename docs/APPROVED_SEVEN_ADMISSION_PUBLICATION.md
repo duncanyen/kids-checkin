@@ -2,6 +2,20 @@
 
 綁定唯一核准審查 `46db63b7dc2108753d48921369123c3c6ddc56f38e9dccaf564903e90a2213e1`；原私人審查目錄 `$HOME/nexus-seven-admission.MJJI4q/result/review`。
 
+## 使用者指定的表單流程（目前優先使用）
+
+改用 Cloud Shell `form` → 營運中心按鈕 → Cloud Shell `form-postcheck`。**不需要 F12、Console、下載或執行 JavaScript。** 原核准範圍、旗標、原因與雜湊不變，也不需再要求同一份核准。
+
+`form` 用固定 15 檔來源重檢原私人審查，沿用同一套「只容許查核時間及 readTime 不同」的比較。輸出八列 Profile ID／群組／帳號，原有一列標示保留，新增七列按照原審查選取順序排列；同時列出核准旗標、發布原因、revision 4 → 5 及應一致的 confirmationHash。私人 txt／json 以 600 權限保存於 Git 外，不產生瀏覽器程式、不發布。
+
+重新整理營運中心 → 武器精煉管理 → 白名單與發布控制。確認只有原有一列，依輸出新增七列並完整複製原因，保持四項開啟、解除關閉。填好表單後、按預覽前再執行一次 `form` 唯讀重檢；可重複執行，未發布時只做讀取。若檢查結果變動即停止，不自動變更原核准。按「預覽白名單發布」，核對八列與 confirmationHash，再按一次「確認白名單發布」及網站原有確認視窗。
+
+表單沒有可強制執行的本機五分鐘期限，工具不宣稱能替手動按鈕鎖住農場。正式 Admin API 仍在其交易內核對成員、V2 owner 投影、前提與 revision；Cloud Shell 的完整資產指紋核對與後來的按鈕發布並非同一原子交易。不要改寫舊到期時間，也不要繼續使用舊 Console 程式。
+
+`form-postcheck` 不猜測 UI 的 UUID requestId。它從 current 的確切版本讀取該版本審計，核對原核准管理員、`release-sha256(adminUid:requestId)`、request receipt fingerprint／response、不可變版本 before、審計 before／after／時間、全部八 scope、旗標與原因、三組設定、戰鬥設定、三批收據及 runtime。收據原始 config 的 allowlist 排序須符合列出的表單列序；也接受原已準備程式的排序，但不放寬旗標或 scope。尚未發布的 revision 4 不會被誤判通過；對帳錯誤只回報，不發布、不重送或回復。
+
+只有出現 `SEVEN_ADMISSION_PUBLICATION_VERIFIED` 才表示正式後檢完成。發布之後不再使用 `form`；結果不明直接使用 `form-postcheck`。以下舊 Console 流程僅保留歷史說明。
+
 此工具不部署網站、Functions、Rules 或索引，不移轉／補發玩家資產，不修改 IAM／claims。公開 Git 分支只放工具與假資料測試；實際八個 Profile scope 僅放私人作業目錄。
 
 ## 為何分成 Cloud Shell 與營運中心

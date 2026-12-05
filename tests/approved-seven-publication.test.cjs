@@ -61,3 +61,13 @@ test('production packet uses stable 70-character request and no password/token; 
  assert.doesNotMatch(source,/print-access-token|createCustomToken|setCustomUserClaims|signInWithCustomToken/);
  assert.equal(Object.keys(p).some(k=>/password|token/i.test(k)),false);
 });
+test('form preserves existing first row, lists selected seven in review order, and retains exact reason and semantic preview',()=>{
+ const Form=require('../scripts/lib/seven-admission-form.cjs'),Release=require('../game-admin/functions/refinement-release.cjs'),f=fixture();
+ const actors=f.packet.binding.publication.payload.config.allowlist.slice(1);
+ f.packet.binding.selectedAssets=actors.map(a=>({scopeHash:P.sha(JSON.stringify([a.uid,a.groupId,a.accountId]))}));
+ const data=Form.fields(f.packet);assert.equal(data.rows.length,8);assert.equal(data.rows[0].uid,'old');assert.equal(data.rows[0].preserved,true);
+ assert.deepEqual(data.rows.slice(1).map(r=>r.uid),actors.map(a=>a.uid));assert.equal(data.payload.reason,f.packet.binding.publication.payload.reason);
+ assert.equal(P.fingerprint(Release.validate(data.payload.config)),P.fingerprint(Release.validate(f.packet.binding.publication.payload.config)));
+ const text=Form.text(f.packet,data);assert.match(text,/不是程式碼/);assert.match(text,/確認白名單發布/);assert.doesNotMatch(text,/F12|Console|async\(\)|<script/);
+ const bad=structuredClone(f.packet);bad.binding.selectedAssets[0].scopeHash='wrong';assert.throws(()=>Form.fields(bad),/EXACT_SELECTED_SCOPE/);
+});
