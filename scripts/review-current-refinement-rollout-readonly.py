@@ -10,6 +10,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import urllib.error
@@ -72,7 +73,8 @@ class Reader:
 
     def request(self, url, body=None):
         # An explicit allowlist makes accidentally adding a document write fail closed.
-        valid = ((url == BASE + ':runQuery' or url == BASE + ':batchGet') and body is not None)
+        child_query = re.fullmatch(re.escape(BASE) + r'/ops_weapon_owners/[a-f0-9]{64}:runQuery', url)
+        valid = ((url == BASE + ':runQuery' or url == BASE + ':batchGet' or child_query is not None) and body is not None)
         valid |= url.startswith('https://cloudfunctions.googleapis.com/v2/projects/homebasedb/locations/') and body is None
         if not valid:
             raise ValueError('READ_ONLY_ENDPOINT_REQUIRED')
@@ -94,14 +96,16 @@ class Reader:
             raise ValueError('RESPONSE_TOO_LARGE')
         return json.loads(raw)
 
-    def query(self, collection, fields=None, group=False, limit=501):
+    def query(self, collection, fields=None, group=False, limit=501, parent=None):
         query = {'from': [{'collectionId': collection, 'allDescendants': group}], 'limit': limit}
         if fields:
             query['select'] = {'fields': [{'fieldPath': k} for k in fields]}
         body = {'structuredQuery': query}
         if self.read_time:
             body['readTime'] = self.read_time
-        rows = self.request(BASE + ':runQuery', body)
+        if parent is not None and not re.fullmatch(r'ops_weapon_owners/[a-f0-9]{64}', parent):
+            raise ValueError('OWNER_QUERY_PARENT_REQUIRED')
+        rows = self.request(BASE + ('/' + parent if parent else '') + ':runQuery', body)
         if not isinstance(rows, list) or not any(r.get('readTime') for r in rows):
             raise ValueError('READ_TIME_REQUIRED')
         if not self.read_time:
@@ -113,14 +117,17 @@ class Reader:
             raise ValueError('QUERY_LIMIT_REACHED_' + collection)
         return docs
 
-    def get(self, paths):
+    def get(self, paths, mask=None):
         result = {}
         paths = list(dict.fromkeys(paths))
         for start in range(0, len(paths), 50):
             chunk = paths[start:start + 50]
-            rows = self.request(BASE + ':batchGet', {
+            body = {
                 'documents': [BASE.removeprefix('https://firestore.googleapis.com/v1/') + '/' + p for p in chunk],
-                'readTime': self.read_time})
+                'readTime': self.read_time}
+            if mask:
+                body['mask'] = {'fieldPaths': mask}
+            rows = self.request(BASE + ':batchGet', body)
             for row in rows:
                 name = row.get('found', {}).get('name') or row.get('missing')
                 if name:
@@ -131,15 +138,17 @@ class Reader:
         return result
 
 
-def load_second(prepared):
+def load_second(prepared, expected_plan=None, expected_batch=None):
+    expected_plan = SECOND_PLAN if expected_plan is None else expected_plan
+    expected_batch = SECOND_BATCH if expected_batch is None else expected_batch
     path = prepared / 'design.private.json'
     if path.is_symlink() or path.stat().st_size > 16 * 1024 * 1024:
         raise ValueError('BOUNDED_REGULAR_DESIGN_REQUIRED')
     design = json.loads(path.read_text())
     plan, batch = design['plan'], design['batch']
-    if (design['planHash'] != SECOND_PLAN or digest(plan) != SECOND_PLAN or
-            batch['batchPlanHash'] != SECOND_BATCH or
-            digest({k: v for k, v in batch.items() if k != 'batchPlanHash'}) != SECOND_BATCH or
+    if (design['planHash'] != expected_plan or digest(plan) != expected_plan or
+            batch['batchPlanHash'] != expected_batch or
+            digest({k: v for k, v in batch.items() if k != 'batchPlanHash'}) != expected_batch or
             len(plan['farms']) != 5 or len({r['scopeHash'] for r in plan['farms']}) != 5):
         raise ValueError('REBASED_SECOND_FIVE_BINDING_MISMATCH')
     for row in plan['farms']:
@@ -215,6 +224,8 @@ def load_original(directory):
 
 
 def review(reader, design, first_farms=None):
+    second_plan = design.get('planHash', SECOND_PLAN)
+    second_batch = design.get('batch', {}).get('batchPlanHash', SECOND_BATCH)
     # Establish the timestamp before inventory, so even the first full query uses it.
     reader.query('ops_refinement_release', ['revision'])
     users = reader.query('users', ['accountId', 'role'] + ['farm.' + k for k in FARM_FIELDS], group=True)
@@ -297,9 +308,9 @@ def review(reader, design, first_farms=None):
                        'allowlisted': bool(current and current['allowlisted'])})
     receipt_map = {r['name'].rsplit('/', 1)[1]: document(r) for r in receipts}
     batch_receipts = {label: {'batchPlanHash': key, 'record': receipt_map.get(key)} for label, key in
-                      [('first', FIRST_BATCH), ('historicalSecond', OLD_SECOND), ('rebasedSecond', SECOND_BATCH)]}
-    second_receipt = receipt_map.get(SECOND_BATCH)
-    second_complete = bool(second_receipt and second_receipt.get('planHash') == SECOND_PLAN and
+                      [('first', FIRST_BATCH), ('historicalSecond', OLD_SECOND), ('rebasedSecond', second_batch)]}
+    second_receipt = receipt_map.get(second_batch)
+    second_complete = bool(second_receipt and second_receipt.get('planHash') == second_plan and
                            second_receipt.get('status') == 'complete' and second_receipt.get('mode') == 'migrate' and
                            all(r['schema'] == 'v2' and not r['projectionIssues'] and r['expectedGenerationMatches'] for r in second))
     first_checks = []
@@ -330,7 +341,7 @@ def review(reader, design, first_farms=None):
                               first_receipt.get('planHash') == FIRST_PLAN and first_receipt.get('status') == 'complete' and
                               first_receipt.get('mode') == 'migrate' and all(r['schema'] == 'v2' and
                               not r['projectionIssues'] and r['expectedGenerationMatches'] for r in first_checks)},
-               'secondBatch': {'planHash': SECOND_PLAN, 'batchPlanHash': SECOND_BATCH,
+               'secondBatch': {'planHash': second_plan, 'batchPlanHash': second_batch,
                                'receiptAndCurrentProjectionChecksPassed': second_complete,
                                'receiptStatus': (second_receipt or {}).get('status'), 'farms': second},
                'batchReceiptStatuses': {k: (v['record'] or {}).get('status') for k, v in batch_receipts.items()},
