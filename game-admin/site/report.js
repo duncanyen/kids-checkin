@@ -23,11 +23,38 @@ export function createFarmReportUI({root,api,node,button,table,formatTime,status
     result.append(node('h3',coverage),node('p',`${data.groupCount} 個群組 · ${data.rows.length} 筆目前成員資料 · 查詢時間 ${formatStamp(data.asOf)}`,'muted'));
     if(data.firstObservedAt!==null)result.append(node('p','最早收集時間：'+formatStamp(data.firstObservedAt),'muted'));
     const labels=['群組','accountId','目前名稱','區間收蛋（顆）','區間偷蛋（顆）',...Object.values(data.monsters).map(name=>'擊敗'+name),'金幣增加額','金幣減少額','金幣淨變化','目前金幣餘額','目前雞數','備註'];
+    const sortValues=data.rows.map(row=>{
+     const count=(key,supported=true)=>unavailable||(!supported&&!row.metrics[key])?null:row.metrics[key];
+     return[row.groupName,row.accountId,row.name,count('collectedEggs',row.harvestCounterAvailable),count('stolenEggs',row.theftCounterAvailable),...Object.keys(data.monsters).map(key=>unavailable?null:row.metrics.monsters[key]),count('coinsAdded'),count('coinsSpent'),count('coinsNet'),row.hasFarm?row.currentCoins:null,row.hasFarm?row.currentHens:null,row.warnings.join('；')];
+    });
     const rows=data.rows.map(row=>{
      const count=(key,supported=true)=>unavailable?'無歷史資料':!supported&&!row.metrics[key]?'尚無累計紀錄':number(row.metrics[key]);
      return[row.groupName,row.accountId,row.name,count('collectedEggs',row.harvestCounterAvailable),count('stolenEggs',row.theftCounterAvailable),...Object.keys(data.monsters).map(key=>unavailable?'無歷史資料':number(row.metrics.monsters[key])),count('coinsAdded'),count('coinsSpent'),count('coinsNet'),row.hasFarm?number(row.currentCoins):'未建農場',row.hasFarm?number(row.currentHens):'未建農場',row.warnings.join('；')];
     });
-    const wrap=node('div',undefined,'table-wrap farm-report-table');wrap.setAttribute('tabindex','0');wrap.setAttribute('aria-label','跨群組報表，可橫向捲動');wrap.append(table(labels,rows));result.append(wrap);
+    const wrap=node('div',undefined,'table-wrap farm-report-table');wrap.setAttribute('tabindex','0');wrap.setAttribute('aria-label','跨群組報表，可橫向捲動');
+    const reportTable=table(labels,rows),headers=[...reportTable.querySelectorAll('th')],body=reportTable.querySelector('tbody'),rowNodes=body?[...body.rows]:[],collator=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});
+    let sortColumn=-1,ascending=true;
+    headers.forEach((header,column)=>{
+     header.scope='col';header.setAttribute('aria-sort','none');
+     const toggle=button(labels[column],()=>{
+      ascending=sortColumn===column?!ascending:true;sortColumn=column;
+      const missing=value=>value===null||value===undefined||value==='';
+      const order=sortValues.map((values,index)=>({value:values[column],index})).sort((a,b)=>{
+       const am=missing(a.value),bm=missing(b.value);if(am||bm)return am===bm?a.index-b.index:am?1:-1;
+       const comparison=typeof a.value==='number'&&typeof b.value==='number'?a.value-b.value:collator.compare(String(a.value),String(b.value));
+       return comparison*(ascending?1:-1)||a.index-b.index;
+      });
+      if(body&&rowNodes.length===sortValues.length)body.append(...order.map(row=>rowNodes[row.index]));
+      headers.forEach((th,index)=>{
+       const selected=index===column,control=th.querySelector('button');th.setAttribute('aria-sort',selected?(ascending?'ascending':'descending'):'none');
+       control.querySelector('.report-sort-icon').textContent=selected?(ascending?'▲':'▼'):'↕';
+       control.setAttribute('aria-label',labels[index]+'，'+(selected?(ascending?'目前遞增，點選改為遞減':'目前遞減，點選改為遞增'):'點選遞增排序'));
+      });
+      status(labels[column]+'已依'+(ascending?'遞增':'遞減')+'排序');
+     },'report-sort-button');
+     const icon=node('span','↕','report-sort-icon');icon.setAttribute('aria-hidden','true');toggle.append(icon);toggle.setAttribute('aria-label',labels[column]+'，點選遞增排序');header.replaceChildren(toggle);
+    });
+    wrap.append(reportTable);result.append(node('p','點選欄位標題可切換遞增／遞減排序；無資料項目固定列在最後。','muted report-sort-help'),wrap);
     const notes=node('ul',undefined,'report-notes');data.notes.forEach(text=>notes.append(node('li',text)));result.append(notes);status('報表已更新');
    }catch(error){if(active&&token===version){status(error.message||'報表讀取失敗，請重試',true);result.replaceChildren(node('p',error.message||'報表讀取失敗','error'));}}
    finally{busy=false;if(submit.isConnected)submit.disabled=false;}

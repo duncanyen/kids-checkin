@@ -1,5 +1,5 @@
 import {createRefinementUI} from './refinement.js?v=20261128-phase7';
-import {createFarmReportUI} from './report.js?v=20261114-report';
+import {createFarmReportUI} from './report.js?v=20261205-sort';
 // 管理工作區沿用已驗證的 API 及共用表格／表單樣式。
 /**
  * 掛載管理頁與跨群組營運報表，沿用共用表格與表單元件，所有資料經受保護的 API。
