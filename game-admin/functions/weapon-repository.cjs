@@ -3,14 +3,17 @@
  * in private per-instance state documents; catalog/combat values are never copied into each instance.
  */
 const D=require('./domain.cjs'),Refinement=require('./refinement-core.cjs');
-const WEAPON_IDS=Object.freeze(['mace','battleaxe','ironhammer','katana','shortbow','huntingbow','paladinbow']);
-const RANGED=new Set(['shortbow','huntingbow','paladinbow']);
+const LEGACY_WEAPON_IDS=Object.freeze(['mace','battleaxe','ironhammer','katana','shortbow','huntingbow','paladinbow']);
+const WEAPON_IDS=Object.freeze([...LEGACY_WEAPON_IDS,'kingbow']);
+const RANGED=new Set(['shortbow','huntingbow','paladinbow','kingbow']);
 const BATCH_SIZE=1000;
 const scope=actor=>D.hash(JSON.stringify([actor.uid,actor.groupId,actor.accountId]));
 const ownerPath=actor=>'ops_weapon_owners/'+scope(actor);
 const statePath=(actor,id)=>ownerPath(actor)+'/states/'+D.id(id);
 const farmPath=actor=>`groups/${D.id(actor.groupId)}/users/${D.id(actor.accountId)}`;
-const counts=farm=>Object.fromEntries(WEAPON_IDS.map(id=>[id,D.integer(farm[id]??0,0,Number.MAX_SAFE_INTEGER)]));
+// Keep the exact seven-key fingerprint for every existing zero-kingbow farm.
+const counts=farm=>{const c=Object.fromEntries(LEGACY_WEAPON_IDS.map(id=>[id,D.integer(farm[id]??0,0,Number.MAX_SAFE_INTEGER)]));
+ const king=D.integer(farm.kingbow??0,0,Number.MAX_SAFE_INTEGER);if(king)c.kingbow=king;return c;};
 const signature=farm=>D.fingerprint({counts:counts(farm),melee:farm.equippedWeapon||'club',bow:farm.equippedBow||null});
 const clubId=actor=>'club_'+scope(actor);
 const isV2=farm=>farm?.weaponSchemaVersion===2;
@@ -24,7 +27,8 @@ function assertOwner(actor,owner){
  if(!owner||owner.ownerId!==scope(actor)||owner.profileId!==actor.uid||owner.groupId!==actor.groupId||owner.accountId!==actor.accountId)D.fail('permission-denied','武器不屬於目前農場');
 }
 function assertProjection(farm,owner){
- if(D.fingerprint(counts(farm))!==D.fingerprint(owner.counts)||farm.equippedWeapon!==owner.equippedWeapon|| (farm.equippedBow||null)!==owner.equippedBow)D.fail('failed-precondition','武器投影不一致，停止變更');
+ if(!owner.counts||Array.isArray(owner.counts)||LEGACY_WEAPON_IDS.some(id=>!Object.hasOwn(owner.counts,id))||Object.keys(owner.counts).some(id=>!WEAPON_IDS.includes(id)))D.fail('failed-precondition','武器投影不一致，停止變更');
+ if(D.fingerprint(counts(farm))!==D.fingerprint(counts(owner.counts))||farm.equippedWeapon!==owner.equippedWeapon|| (farm.equippedBow||null)!==owner.equippedBow)D.fail('failed-precondition','武器投影不一致，停止變更');
 }
 function dto(actor,owner,allocation,index){
  const id=allocation?instanceId(allocation.id,index):clubId(actor),weaponId=allocation?.weaponId||'club';
@@ -90,7 +94,7 @@ function createWeaponRepository({db,enabled=()=>false,allowRefinedSales=()=>true
  }
  async function prepareChange({t,actor,before,next,source,stamp,action,p={}}){
   if(!isV2(before)&&before.weaponMigrationState!=='staging')return()=>{};
-  const oldCounts=counts(before),newCounts=counts(next),changed=WEAPON_IDS.some(id=>oldCounts[id]!==newCounts[id]),equip=action==='equipWeapon';
+  const oldCounts=counts(before),newCounts=counts(next),changed=WEAPON_IDS.some(id=>(oldCounts[id]??0)!==(newCounts[id]??0)),equip=action==='equipWeapon';
   if(!changed&&!equip)return()=>{};
   if(before.weaponMigrationState==='staging')D.fail('failed-precondition','武器移轉中，請稍後重試原交易');
   if(!isV2(before))return()=>{};
@@ -104,7 +108,7 @@ function createWeaponRepository({db,enabled=()=>false,allowRefinedSales=()=>true
    if(p.currentlyEquipped!==was)D.fail('failed-precondition','裝備狀態已變更');
    updated[idSlot]=was?(ranged?null:clubId(actor)):selected.instanceId;updated[slot]=was?(ranged?null:'club'):selected.weaponId;next[slot]=updated[slot];
   }
-  const removed=WEAPON_IDS.reduce((n,id)=>n+Math.max(0,oldCounts[id]-newCounts[id]),0);
+  const removed=WEAPON_IDS.reduce((n,id)=>n+Math.max(0,(oldCounts[id]??0)-(newCounts[id]??0)),0);
   if(removed){
    const ids=action==='discardItem'?[p.instanceId]:p.instanceIds;
    if(!Array.isArray(ids)||ids.length!==removed||new Set(ids).size!==ids.length)D.fail('invalid-argument','請明確選擇要移除的武器個體');
@@ -112,10 +116,10 @@ function createWeaponRepository({db,enabled=()=>false,allowRefinedSales=()=>true
    const groups=new Map(),byType={};
    for(const id of ids){const item=await get(t,actor,before,id,header);if(item.refineLevel>0&&(action!=='sellItem'||!await allowRefinedSales(actor)||p.acknowledgeRefinementLoss!==true||ids.length!==1||p.expectedStateRevision!==item.stateRevision))D.fail('failed-precondition','精煉武器需確認原售價、永久失去能力且不退精煉成本；不可丟棄');if(item.equipped||item.bound)D.fail('failed-precondition','請先卸下武器，初始木棒不可移除');if(item.refineLevel>0){const state=await t.get(db.doc(statePath(actor,id)));writes.push(()=>t.update(db.doc(statePath(actor,id)),{...state.data(),soldAt:stamp,soldTransactionId:source,updatedAt:stamp}));}
     const key=parseId(id);if(!groups.has(key.allocation))groups.set(key.allocation,[]);groups.get(key.allocation).push(key.index);byType[item.weaponId]=(byType[item.weaponId]||0)+1;}
-   for(const id of WEAPON_IDS)if((byType[id]||0)!==Math.max(0,oldCounts[id]-newCounts[id]))D.fail('invalid-argument','移除的武器種類不符');
+   for(const id of WEAPON_IDS)if((byType[id]||0)!==Math.max(0,(oldCounts[id]??0)-(newCounts[id]??0)))D.fail('invalid-argument','移除的武器種類不符');
    for(const [id,indexes]of groups){const ref=db.doc(ownerPath(actor)+'/allocations/'+id),row=(await t.get(ref)).data();writes.push(()=>t.update(ref,{removed:[...row.removed,...indexes].sort((a,b)=>a-b),updatedAt:stamp}));}
   }
-  for(const id of WEAPON_IDS){const added=newCounts[id]-oldCounts[id];if(added>0)for(const row of allocations(actor,header,source,id,added,stamp))writes.push(()=>t.create(db.doc(ownerPath(actor)+'/allocations/'+row.id),row));}
+  for(const id of WEAPON_IDS){const added=(newCounts[id]??0)-(oldCounts[id]??0);if(added>0)for(const row of allocations(actor,header,source,id,added,stamp))writes.push(()=>t.create(db.doc(ownerPath(actor)+'/allocations/'+row.id),row));}
   // Defensive write budget, well above existing 20-box x 7 x 1000 rewards.
   if(writes.length>200)D.fail('resource-exhausted','單次武器交易過大，尚未變更資產');
   next.equippedWeapon=updated.equippedWeapon;next.equippedBow=updated.equippedBow;next.weaponInstanceRevision=updated.revision;

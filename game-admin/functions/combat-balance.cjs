@@ -3,7 +3,7 @@ const D=require('./domain.cjs');
 const MAX_HP=10000000,MAX_ATTACK=1000000;
 async function defaults(){
  const C=await import('./game/combat-rules.js');
- return {monsters:Object.fromEntries(Object.entries(C.ENEMY_HEALTH).map(([id,hp])=>[id,{hp}])),weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack,criticalRate:5,chainCriticalRate:5}]))};
+ return {monsters:Object.fromEntries(Object.entries(C.ENEMY_HEALTH).map(([id,hp])=>[id,{hp}])),weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack,criticalRate:C.WEAPON_RATES?.[id]?.criticalRate??5,chainCriticalRate:C.WEAPON_RATES?.[id]?.chainCriticalRate??5}]))};
 }
 function validate(type,value){
  if(!value||typeof value!=='object')D.fail('invalid-argument','缺少戰鬥數值');

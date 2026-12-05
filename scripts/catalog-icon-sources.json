@@ -161,5 +161,9 @@
     "type": "atlas",
     "image": "guard-mastiff-sheet.png",
     "json": "guard-mastiff-sheet.json"
+  },
+  "kingbow": {
+    "type": "image",
+    "image": "kingbow.png"
   }
 }

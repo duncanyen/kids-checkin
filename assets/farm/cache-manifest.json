@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "68d6857a505333d94fd6",
+  "revision": "a09268b24990b3e235f0",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -43,6 +43,7 @@
     "assets/farm/catalog/v1/huntingbow.webp": "3c74265daaaa2ba30b97",
     "assets/farm/catalog/v1/ironhammer.webp": "34e9553466a6225f3930",
     "assets/farm/catalog/v1/katana.webp": "e93cd48cedaf567bce4a",
+    "assets/farm/catalog/v1/kingbow.webp": "71df4e8a2e6b5fb6c6dd",
     "assets/farm/catalog/v1/mace.webp": "e3670bd5ed36c19e9208",
     "assets/farm/catalog/v1/onagadori.webp": "7e9f5b6b866ad6db904b",
     "assets/farm/catalog/v1/paladinbow.webp": "ac60c01a7fddb758ed9e",
@@ -163,6 +164,7 @@
     "assets/farm/hornet-sheet.png": "c0595a3144d6af2b7098",
     "assets/farm/huntingbow.png": "2ae246a3be34517a1457",
     "assets/farm/katana.png": "e90f3952fa7b7d6381b9",
+    "assets/farm/kingbow.png": "2e0fae39198a0db648ea",
     "assets/farm/leaderboard/leaderboard_calendar.png": "7dbf1727c60363fe52c6",
     "assets/farm/leaderboard/leaderboard_category.png": "942193ad457f8a1518d1",
     "assets/farm/leaderboard/leaderboard_close.png": "630160722bc37c99a9ef",

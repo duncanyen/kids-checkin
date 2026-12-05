@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {fixture,uid}=require('./fixture.cjs'),{createFarmTransactions}=require('../functions/farm-transactions.cjs'),D=require('../functions/domain.cjs'),E=require('../functions/encounters.cjs');
 const save=(f,type,id,config,expectedRevision=0)=>f.admin('saveCombatConfig',{type,id,config,expectedRevision,reason:'戰鬥數值測試'});
 test('balance defaults, permission, validation, revision, replay and audit protect configurable combat',async()=>{
- const f=await fixture(),base=(await f.admin('gameBalance')).combat;assert.equal(Object.keys(base.monsters).length,10);assert.equal(Object.keys(base.weapons).length,8);assert.ok(Object.values(base.weapons).every(w=>w.criticalRate===5&&w.chainCriticalRate===5));
+ const f=await fixture(),base=(await f.admin('gameBalance')).combat;assert.equal(Object.keys(base.monsters).length,10);assert.equal(Object.keys(base.weapons).length,9);assert.ok(Object.entries(base.weapons).every(([id,w])=>w.criticalRate===5&&w.chainCriticalRate===(id==='kingbow'?10:5)));
  await assert.rejects(f.admin('saveCombatConfig',{}, {auth:null}),{code:'unauthenticated'});
  await assert.rejects(f.admin('saveCombatConfig',{}, {auth:{uid:'alice',token:{role:'member'}}}),{code:'permission-denied'});
  for(const hp of [0,-1,1.5,'300',Infinity,10000001])await assert.rejects(save(f,'monsters','wolf',{hp}),{code:'invalid-argument'});

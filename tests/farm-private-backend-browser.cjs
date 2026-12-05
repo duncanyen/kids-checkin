@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const {MemoryDB}=require('../game-admin/tests/memory-db.cjs'),{createService}=require('../game-admin/functions/service.cjs'),I=require('../functions/identity-domain.cjs');
 const base=process.env.FARM_BASE_URL||'http://127.0.0.1:8032';
+const kingbowTests=process.env.KINGBOW_TESTS==='1';
 const presentationTests=process.env.PRESENTATION_TESTS==='1';
 const treatmentStockTests=process.env.TREATMENT_STOCK_TESTS==='1';let treatmentReplyGate=null;
 const completionTests=process.env.COMPLETED_COMBAT_TESTS==='1';
@@ -13,7 +14,7 @@ const verifiedInputTests=process.env.VERIFIED_INPUT_TESTS==='1';
 const refinementCombatTests=verifiedInputTests||process.env.REFINEMENT_COMBAT_TESTS==='1';
 const releasePlayerTests=process.env.REFINEMENT_RELEASE_TESTS==='1';
 const refinementAnimationTests=process.env.REFINEMENT_ANIMATION_TESTS==='1';
-const refinementUiTests=process.env.REFINEMENT_UI_TESTS==='1'||refinementAnimationTests;
+const refinementUiTests=kingbowTests||process.env.REFINEMENT_UI_TESTS==='1'||refinementAnimationTests;
 const weaponInstanceTests=releasePlayerTests||process.env.WEAPON_INSTANCE_TESTS==='1'||refinementUiTests||refinementCombatTests;
 const weaponAdmissionClosed=process.env.WEAPON_INSTANCE_ADMISSION_CLOSED==='1';
 const chestBatchTests=process.env.CHEST_BATCH_TESTS==='1';
@@ -190,6 +191,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(entryRecoveryMode){releaseSettlement();await require('./helpers/entry-recovery-browser.cjs').run({page,calls,db,errors,mode:entryRecoveryMode,alerts:entryAlerts});return;}
   if(!resumeMode&&!entryEncounterTests)await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').entryChecked===true);
   if(treatmentStockTests){releaseSettlement();await require('./helpers/treatment-stock-browser.cjs').run({page,calls,db,errors,setReplyGate:gate=>{treatmentReplyGate=gate;}});return;}
+  if(kingbowTests){releaseSettlement();await require('./helpers/kingbow-browser.cjs').run({page,calls,db,errors});return;}
   if(completionTests){releaseSettlement();await require('./helpers/completed-combat-browser.cjs').run({page,calls,db,errors,advance:async ms=>{backendNow+=ms;await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now())+ms));},loseReply:()=>{completionLostReply=true;completionReplyDelay=3500;}});return;}
   if(ravenTests){releaseSettlement();await require('./helpers/raven-browser.cjs').run({page,calls,db,errors});return;}
   if(pwaSafetyTests){releaseSettlement();await require('./helpers/pwa-safety-game-browser.cjs').run({page,calls,db,errors,setLoseReply:(unknownQueries=0)=>{pwaLoseReply=true;pwaUnknownQueries=unknownQueries;}});return;}

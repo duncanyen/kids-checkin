@@ -76,10 +76,10 @@ test('chest and gift allocations share transaction; staged gifts cannot consume 
  await service.adminAPI({auth:admin,data:{action:'saveGift',payload,requestId:crypto.randomUUID()}});const req={auth:{uid:'profile',token:{photoGroupId:'A',photoAccountId:'alice'}},data:{groupId:'A',code:'WEAPON2026',requestId:crypto.randomUUID()}};
  await service.redeem(req);await service.redeem(req);assert.equal((await f.list({weaponId:'shortbow'})).rows.length,2);await f.migration.verify(f.actor);
 });
-test('max existing batch reward (20 x 7 x 1000 weapons) fits allocation write budget without truncation',async()=>{
+test('max existing batch reward (20 x 8 x 1000 weapons) fits allocation write budget without truncation',async()=>{
  const f=fixture({count:0});await f.migrate();const next={...f.farm()};for(const id of W.WEAPON_IDS)next[id]=20000;
  await f.db.runTransaction(async t=>{const commit=await f.repository.prepareChange({t,actor:f.actor,before:f.farm(),next,source:'large-reward',stamp:f.stamp,action:'award'});commit();t.update(f.db.doc(W.farmPath(f.actor)),{farm:next});});
- assert.equal((await f.migration.verify(f.actor)).documents,140);assert.equal(f.farm().paladinbow,20000);
+ assert.equal((await f.migration.verify(f.actor)).documents,160);assert.equal(f.farm().paladinbow,20000);
 });
 test('all +0 weapon/enemy damage and critical sequences remain byte-identical to legacy combat input',async()=>{
  const f=fixture();for(const id of W.WEAPON_IDS)f.farm()[id]=1;await f.migrate();const C=await import('../../js/farm/combat-rules.js'),Damage=await import('../../js/farm/combat-damage.js');

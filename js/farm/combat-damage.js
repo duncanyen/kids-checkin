@@ -1,10 +1,10 @@
-import {WEAPON_ATTACK,ENEMY_HEALTH,LEGACY_ENEMY_HEALTH,WEAPONS_CONFIG,LEGACY_WEAPONS_CONFIG,weaponDamage,equippedWeapon,equippedBow} from './combat-rules.js';
+import {WEAPON_ATTACK,WEAPON_RATES,ENEMY_HEALTH,LEGACY_ENEMY_HEALTH,WEAPONS_CONFIG,LEGACY_WEAPONS_CONFIG,weaponDamage,equippedWeapon,equippedBow} from './combat-rules.js';
 export const COMBAT_VERSION=2;
 export const DAMAGE_SPREAD=10;
 export function weaponKey(weapon){return Object.keys(WEAPONS_CONFIG).find(key=>WEAPONS_CONFIG[key]===weapon||WEAPONS_CONFIG[key].icon===weapon?.icon)||'club';}
 export function makeCombatSnapshot(farm,kind,seed,balance){
  const melee=weaponKey(equippedWeapon(farm)),bow=equippedBow(farm),ranged=bow?weaponKey(bow):null;
- return {combatVersion:COMBAT_VERSION,damageVersion:4,balanceRevision:balance?.revision||0,maxHealth:balance?.monsters?.[kind]?.hp??ENEMY_HEALTH[kind],damageSeed:seed,weapons:{melee,ranged},baseDamage:{melee:weaponDamage(WEAPONS_CONFIG[melee],kind)>0?(balance?.weapons?.[melee]?.attack??WEAPON_ATTACK[melee]):0,ranged:ranged&&weaponDamage(WEAPONS_CONFIG[ranged],kind)>0?(balance?.weapons?.[ranged]?.attack??WEAPON_ATTACK[ranged]):0},chainCriticalRate:{melee:balance?.weapons?.[melee]?.chainCriticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.chainCriticalRate??5):0},criticalRate:{melee:balance?.weapons?.[melee]?.criticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.criticalRate??5):0}};
+ return {combatVersion:COMBAT_VERSION,damageVersion:4,balanceRevision:balance?.revision||0,maxHealth:balance?.monsters?.[kind]?.hp??ENEMY_HEALTH[kind],damageSeed:seed,weapons:{melee,ranged},baseDamage:{melee:weaponDamage(WEAPONS_CONFIG[melee],kind)>0?(balance?.weapons?.[melee]?.attack??WEAPON_ATTACK[melee]):0,ranged:ranged&&weaponDamage(WEAPONS_CONFIG[ranged],kind)>0?(balance?.weapons?.[ranged]?.attack??WEAPON_ATTACK[ranged]):0},chainCriticalRate:{melee:balance?.weapons?.[melee]?.chainCriticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.chainCriticalRate??WEAPON_RATES[ranged]?.chainCriticalRate??5):0},criticalRate:{melee:balance?.weapons?.[melee]?.criticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.criticalRate??5):0}};
 }
 function hash(value){let x=2166136261;for(let i=0;i<value.length;i++){x^=value.charCodeAt(i);x=Math.imul(x,16777619);}x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);return (x^(x>>>16))>>>0;}
 // Snapshots are immutable. Cache only reproducible per-weapon outcomes, never

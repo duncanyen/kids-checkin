@@ -8,11 +8,13 @@ export const LEGACY_WEAPONS_CONFIG = {
     katana: { name: '武士刀', damage: 0, damageByEnemy: { hornet: 0, wolf: 200, tiger: 200, mole: 12, cobra: 150, gorilla: 100, giant: 720, dragon: 0, eagle: 0 }, icon: 'katana', buyPrice: 30000, sellPrice: 15000, purchasable: true },
     shortbow: { name: '短弓', ranged: true, damage: 0, damageByEnemy: { hornet: 20, giant: 120, dragon: 30, eagle: 20, cobra: 100 }, icon: 'shortbow', buyPrice: 1000, sellPrice: 500 },
     huntingbow: { name: '獵弓', ranged: true, damage: 0, damageByEnemy: { hornet: 30, giant: 180, dragon: 60, eagle: 40, cobra: 150 }, icon: 'huntingbow', buyPrice: 5000, sellPrice: 2500 },
-    paladinbow: { name: '聖騎士弓', ranged: true, damage: 0, damageByEnemy: { hornet: 60, giant: 240, dragon: 120, eagle: 70, cobra: 300 }, icon: 'paladinbow', buyPrice: 10000, sellPrice: 5000 }
+    paladinbow: { name: '聖騎士弓', ranged: true, damage: 0, damageByEnemy: { hornet: 60, giant: 240, dragon: 120, eagle: 70, cobra: 300 }, icon: 'paladinbow', buyPrice: 10000, sellPrice: 5000 },
+    kingbow: { name: '王者之弓', ranged: true, damage: 0, damageByEnemy: { hornet: 500, giant: 500, dragon: 500, eagle: 500, cobra: 500 }, icon: 'kingbow', buyPrice: 50000, sellPrice: 25000, purchasable: true }
 };
 // Versioned balance: existing battle sessions retain the legacy snapshot.
 export const ENEMY_HEALTH=Object.freeze({wolf:300,tiger:400,eagle:800,dragon:1600,hornet:2400,gorilla:4000,mole:4000,cobra:6400,giant:12000,raven:50000});
-export const WEAPON_ATTACK=Object.freeze({club:20,mace:60,battleaxe:120,ironhammer:200,katana:400,shortbow:80,huntingbow:160,paladinbow:320});
+export const WEAPON_ATTACK=Object.freeze({club:20,mace:60,battleaxe:120,ironhammer:200,katana:400,shortbow:80,huntingbow:160,paladinbow:320,kingbow:500});
+export const WEAPON_RATES=Object.freeze({kingbow:Object.freeze({criticalRate:5,chainCriticalRate:10})});
 export const WEAPONS_CONFIG=Object.fromEntries(Object.entries(LEGACY_WEAPONS_CONFIG).map(([key,weapon])=>[key,{...weapon,damage:weapon.ranged?0:WEAPON_ATTACK[key],damageByEnemy:{...Object.fromEntries(Object.entries(weapon.damageByEnemy).map(([enemy,value])=>[enemy,value>0?WEAPON_ATTACK[key]:0])),...(weapon.ranged?Object.fromEntries(['wolf','tiger','gorilla','mole','raven'].map(enemy=>[enemy,WEAPON_ATTACK[key]])):{raven:0})}}]));
 export function weaponDamage(weapon, enemy) {
     return Math.max(0, Number(weapon.damageByEnemy?.[enemy] ?? weapon.damage) || 0);

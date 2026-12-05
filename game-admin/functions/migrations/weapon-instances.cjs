@@ -30,7 +30,7 @@ function createWeaponMigration({db,now=Date.now,testEnvironment=false,authorize=
    if(old.exists&&old.data().generation===generation)D.fail('failed-precondition','回復後請使用新的 generation');
    if(active.data()&&!active.data().result)D.fail('failed-precondition','請先結束戰鬥再移轉');
    const h={schemaVersion:2,instanceIdVersion:2,ownerId:W.scope(actor),profileId:actor.uid,groupId:actor.groupId,accountId:actor.accountId,generation,status:'staging',counts:plan.counts,revision:0,equippedWeapon:plan.equippedWeapon,equippedBow:plan.equippedBow,equippedMeleeInstanceId:plan.equippedWeapon==='club'?W.clubId(actor):W.instanceId(W.allocationId(generation,'migration',plan.equippedWeapon,0,W.scope(actor)),0),equippedBowInstanceId:plan.equippedBow?W.instanceId(W.allocationId(generation,'migration',plan.equippedBow,0,W.scope(actor)),0):null,createdAt:stamp,updatedAt:stamp};
-   t.set(headerRef(actor),h);t.set(journal(actor),{generation,instanceIdVersion:2,status:'staging',fingerprint:plan.fingerprint,sourceSnapshot:{counts:plan.counts,equippedWeapon:farm.equippedWeapon??null,equippedBow:farm.equippedBow??null,schemaVersion:farm.weaponSchemaVersion??null},counts:plan.counts,total:plan.total,allocationCount:plan.allocationCount,completed:0,validatedCounts:Object.fromEntries(W.WEAPON_IDS.map(id=>[id,0])),createdAt:stamp,updatedAt:stamp});
+   t.set(headerRef(actor),h);t.set(journal(actor),{generation,instanceIdVersion:2,status:'staging',fingerprint:plan.fingerprint,sourceSnapshot:{counts:plan.counts,equippedWeapon:farm.equippedWeapon??null,equippedBow:farm.equippedBow??null,schemaVersion:farm.weaponSchemaVersion??null},counts:plan.counts,total:plan.total,allocationCount:plan.allocationCount,completed:0,validatedCounts:Object.fromEntries(Object.keys(plan.counts).map(id=>[id,0])),createdAt:stamp,updatedAt:stamp});
    t.update(member(actor),{farm:{...farm,weaponMigrationState:'staging'}});
    return{status:'staging',total:plan.total,allocationCount:plan.allocationCount};
   });
@@ -46,8 +46,8 @@ function createWeaponMigration({db,now=Date.now,testEnvironment=false,authorize=
    D.integer(j.completed,0,j.allocationCount);D.integer(j.allocationCount,0,10000);if(D.fingerprint(j.counts)!==D.fingerprint(h.counts)||Object.values(j.counts).some(n=>!Number.isSafeInteger(n)||n<0)||inspect(farm).allocationCount!==j.allocationCount)D.fail('failed-precondition','移轉進度或數量摘要異常');
    const rows=[];let ordinal=0;
    for(const id of W.WEAPON_IDS){
-    const chunks=Math.ceil(j.counts[id]/W.BATCH_SIZE),first=Math.max(0,j.completed-ordinal),last=Math.min(chunks,first+batchSize-rows.length);
-    for(let chunk=first;chunk<last;chunk++){const start=chunk*W.BATCH_SIZE,aid=W.allocationId(h.generation,'migration',id,chunk,W.scope(actor));rows.push({id:aid,ownerId:W.scope(actor),generation:h.generation,weaponId:id,quantity:Math.min(W.BATCH_SIZE,j.counts[id]-start),removed:[],schemaVersion:2,createdAt:h.createdAt,updatedAt:h.createdAt,source:'migration'});}
+    const chunks=Math.ceil((j.counts[id]??0)/W.BATCH_SIZE),first=Math.max(0,j.completed-ordinal),last=Math.min(chunks,first+batchSize-rows.length);
+    for(let chunk=first;chunk<last;chunk++){const start=chunk*W.BATCH_SIZE,aid=W.allocationId(h.generation,'migration',id,chunk,W.scope(actor));rows.push({id:aid,ownerId:W.scope(actor),generation:h.generation,weaponId:id,quantity:Math.min(W.BATCH_SIZE,(j.counts[id]??0)-start),removed:[],schemaVersion:2,createdAt:h.createdAt,updatedAt:h.createdAt,source:'migration'});}
     ordinal+=chunks;if(rows.length===batchSize)break;
    }
    const previous=await Promise.all(rows.map(row=>t.get(db.doc(W.ownerPath(actor)+'/allocations/'+row.id))));
@@ -69,9 +69,9 @@ function createWeaponMigration({db,now=Date.now,testEnvironment=false,authorize=
    const [snap,hs,js]=await Promise.all([t.get(member(actor)),t.get(headerRef(actor)),t.get(journal(actor))]),farm=snap.data()?.farm,h=hs.data(),j=js.data();W.assertOwner(actor,h);
    let q=db.collection(W.ownerPath(actor)+'/allocations').orderBy('__name__'),allCounts=Object.fromEntries(W.WEAPON_IDS.map(id=>[id,0])),documents=0;
    while(true){const docs=(await t.get(q.limit(100))).docs;for(const doc of docs){const row=doc.data();if(row.generation!==h.generation)continue;if(row.id!==doc.id||row.ownerId!==h.ownerId||!W.WEAPON_IDS.includes(row.weaponId)||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>1000||new Set(row.removed).size!==row.removed.length||row.removed.some(i=>!Number.isInteger(i)||i<0||i>=row.quantity))D.fail('failed-precondition','批次資料異常');allCounts[row.weaponId]+=row.quantity-row.removed.length;documents++;}if(docs.length<100)break;q=q.startAfter(docs.at(-1));}
-   if(D.fingerprint(allCounts)!==D.fingerprint(h.counts))D.fail('failed-precondition','個體總量不一致');
+   if(D.fingerprint(W.counts(allCounts))!==D.fingerprint(W.counts(h.counts)))D.fail('failed-precondition','個體總量不一致');
    if(h.status==='active'){if(h.schemaVersion!==2||farm.weaponSchemaVersion!==2||farm.weaponGeneration!==h.generation||farm.weaponInstanceRevision!==h.revision)D.fail('failed-precondition','農場schema、世代或revision不一致');W.assertProjection(farm,h);const repo=W.createWeaponRepository({db});const melee=await repo.get(t,actor,farm,h.equippedMeleeInstanceId,h),bow=h.equippedBowInstanceId?await repo.get(t,actor,farm,h.equippedBowInstanceId,h):null;if(melee.weaponId!==h.equippedWeapon||(bow?.weaponId||null)!==h.equippedBow)D.fail('failed-precondition','裝備個體種類不一致');}
-   return{valid:true,status:h.status,counts:allCounts,documents,revision:h.revision,migrationCompleted:j?.completed};
+   return{valid:true,status:h.status,counts:W.counts(allCounts),documents,revision:h.revision,migrationCompleted:j?.completed};
   });
  }
  async function rollback(actor){

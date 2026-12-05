@@ -14,7 +14,7 @@ import { onSceneExit } from './scene-cleanup.js';
 import { ASSET_MANIFEST as manifest, CORE_ASSETS, ALL_ASSETS, SCENE_ASSETS } from './asset-manifest.js';
 export { CORE_ASSETS, ALL_ASSETS } from './asset-manifest.js';
 const bundles=SCENE_ASSETS;
-export function bossAssets(kind) { return [kind,...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','arrow','ui_wood']; }
+export function bossAssets(kind) { return [kind,...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','kingbow','arrow','ui_wood']; }
 export function queueAssets(scene, keys) {
     const missing = [...new Set(keys)].filter(key => !scene.textures.exists(key));
     for (const key of missing) {

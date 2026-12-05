@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "patchBaseCommit": "edbda5d781841511eeee72dcccfaed45fc206b9a",
+  "playerBase": "8414e7553f8d66e4e9c64e0e8fb37bccb6efdac7",
+  "playerFiles": {
+    "assets/farm/cache-manifest.json": "229a5d8a7745971188085cc47f21682e7aa710d9c6caf344c818e566d8b09d37",
+    "assets/farm/catalog/v1/kingbow.webp": "71df4e8a2e6b5fb6c6dd45b31cbb50728d6cb7a20168f316690a990e8d4e37ae",
+    "assets/farm/kingbow.png": "2e0fae39198a0db648eac7a7c99dfdfcddfc73df6754ad336ee7d0616773d943",
+    "js/farm/ShopScene.js": "42250cb12fcfd7ba09685354138cabe8a49b84dc7a96ff6d24070d337c0c9e0f",
+    "js/farm/art-cache-revision.js": "b5733a6612648ae192a5ee351d38b9687d07e857f5f52a9be911f88d6ce39671",
+    "js/farm/asset-manifest.js": "73c00835b8e4ee77f19bf5831f5261ad99494e9ff803377a806defd7aa552348",
+    "js/farm/assets.js": "4ec9ceac4924398107dfd8cf13faf73640fab386f8a068edfb170d9f0be26a65",
+    "js/farm/catalog-art.js": "5f5c287ee672eee43a5842965e9d6bf158efb663c9d70daeb565889befebe234",
+    "js/farm/client-release.js": "61edb8612031762267e8b374b67fe3c3bf5599a36f0e90d18e49296e90ad7d8e",
+    "js/farm/combat-damage.js": "59ba56ded853871fa8c546e7b1d0c7677587cd7ad5c4591776aff648b364708f",
+    "js/farm/combat-rules.js": "5419992e55fa2e2d5e43d6bda2a99a4ae78353658f7b20d383f98a9705e03aac",
+    "js/farm/inventory-core.js": "06d05f2569b442bd40a779be18dbcd2d548c7e637a59bd658590fd7518983f16",
+    "js/farm/operations-rewards.js": "3e3c366582ba57ade271ee4912f6623a54a8b9a8d2a9cf0fdb0d0bbe36bac696",
+    "js/farm/refinement-client.js": "280798cd84ae6e6bb613c75d76baa487a6bb1daae1f16e63c3a24bff87bd05c5",
+    "js/farm/save-core.js": "b9a5719750cc093782d031731004a933efe122c95bc78e82206b5115029a1fd8"
+  },
+  "patches": {
+    "domain.cjs": [
+      {
+        "before": "paladinbow:'聖騎士弓'",
+        "after": "paladinbow:'聖騎士弓',kingbow:'王者之弓'"
+      },
+      {
+        "before": "'paladinbow'",
+        "after": "'paladinbow','kingbow'"
+      }
+    ],
+    "weapon-repository.cjs": [
+      {
+        "before": "const D=require('./domain.cjs'),Refinement=require('./refinement-core.cjs');\nconst WEAPON_IDS=Object.freeze(['mace','battleaxe','ironhammer','katana','shortbow','huntingbow','paladinbow']);\nconst RANGED=new Set(['shortbow','huntingbow','paladinbow']);\nconst BATCH_SIZE=1000;\n",
+        "after": "const D=require('./domain.cjs'),Refinement=require('./refinement-core.cjs');\nconst LEGACY_WEAPON_IDS=Object.freeze(['mace','battleaxe','ironhammer','katana','shortbow','huntingbow','paladinbow']);\nconst WEAPON_IDS=Object.freeze([...LEGACY_WEAPON_IDS,'kingbow']);\nconst RANGED=new Set(['shortbow','huntingbow','paladinbow','kingbow']);\nconst BATCH_SIZE=1000;\n"
+      },
+      {
+        "before": "const farmPath=actor=>`groups/${D.id(actor.groupId)}/users/${D.id(actor.accountId)}`;\nconst counts=farm=>Object.fromEntries(WEAPON_IDS.map(id=>[id,D.integer(farm[id]??0,0,Number.MAX_SAFE_INTEGER)]));\nconst signature=farm=>D.fingerprint({counts:counts(farm),melee:farm.equippedWeapon||'club',bow:farm.equippedBow||null});\n",
+        "after": "const farmPath=actor=>`groups/${D.id(actor.groupId)}/users/${D.id(actor.accountId)}`;\n// Keep the exact seven-key fingerprint for every existing zero-kingbow farm.\nconst counts=farm=>{const c=Object.fromEntries(LEGACY_WEAPON_IDS.map(id=>[id,D.integer(farm[id]??0,0,Number.MAX_SAFE_INTEGER)]));\n const king=D.integer(farm.kingbow??0,0,Number.MAX_SAFE_INTEGER);if(king)c.kingbow=king;return c;};\nconst signature=farm=>D.fingerprint({counts:counts(farm),melee:farm.equippedWeapon||'club',bow:farm.equippedBow||null});\n"
+      },
+      {
+        "before": "function assertProjection(farm,owner){\n if(D.fingerprint(counts(farm))!==D.fingerprint(owner.counts)||farm.equippedWeapon!==owner.equippedWeapon|| (farm.equippedBow||null)!==owner.equippedBow)D.fail('failed-precondition','武器投影不一致，停止變更');\n}\n",
+        "after": "function assertProjection(farm,owner){\n if(!owner.counts||Array.isArray(owner.counts)||LEGACY_WEAPON_IDS.some(id=>!Object.hasOwn(owner.counts,id))||Object.keys(owner.counts).some(id=>!WEAPON_IDS.includes(id)))D.fail('failed-precondition','武器投影不一致，停止變更');\n if(D.fingerprint(counts(farm))!==D.fingerprint(counts(owner.counts))||farm.equippedWeapon!==owner.equippedWeapon|| (farm.equippedBow||null)!==owner.equippedBow)D.fail('failed-precondition','武器投影不一致，停止變更');\n}\n"
+      },
+      {
+        "before": "  if(!isV2(before)&&before.weaponMigrationState!=='staging')return()=>{};\n  const oldCounts=counts(before),newCounts=counts(next),changed=WEAPON_IDS.some(id=>oldCounts[id]!==newCounts[id]),equip=action==='equipWeapon';\n  if(!changed&&!equip)return()=>{};\n",
+        "after": "  if(!isV2(before)&&before.weaponMigrationState!=='staging')return()=>{};\n  const oldCounts=counts(before),newCounts=counts(next),changed=WEAPON_IDS.some(id=>(oldCounts[id]??0)!==(newCounts[id]??0)),equip=action==='equipWeapon';\n  if(!changed&&!equip)return()=>{};\n"
+      },
+      {
+        "before": "  }\n  const removed=WEAPON_IDS.reduce((n,id)=>n+Math.max(0,oldCounts[id]-newCounts[id]),0);\n  if(removed){\n",
+        "after": "  }\n  const removed=WEAPON_IDS.reduce((n,id)=>n+Math.max(0,(oldCounts[id]??0)-(newCounts[id]??0)),0);\n  if(removed){\n"
+      },
+      {
+        "before": "    const key=parseId(id);if(!groups.has(key.allocation))groups.set(key.allocation,[]);groups.get(key.allocation).push(key.index);byType[item.weaponId]=(byType[item.weaponId]||0)+1;}\n   for(const id of WEAPON_IDS)if((byType[id]||0)!==Math.max(0,oldCounts[id]-newCounts[id]))D.fail('invalid-argument','移除的武器種類不符');\n   for(const [id,indexes]of groups){const ref=db.doc(ownerPath(actor)+'/allocations/'+id),row=(await t.get(ref)).data();writes.push(()=>t.update(ref,{removed:[...row.removed,...indexes].sort((a,b)=>a-b),updatedAt:stamp}));}\n  }\n  for(const id of WEAPON_IDS){const added=newCounts[id]-oldCounts[id];if(added>0)for(const row of allocations(actor,header,source,id,added,stamp))writes.push(()=>t.create(db.doc(ownerPath(actor)+'/allocations/'+row.id),row));}\n  // Defensive write budget, well above existing 20-box x 7 x 1000 rewards.\n",
+        "after": "    const key=parseId(id);if(!groups.has(key.allocation))groups.set(key.allocation,[]);groups.get(key.allocation).push(key.index);byType[item.weaponId]=(byType[item.weaponId]||0)+1;}\n   for(const id of WEAPON_IDS)if((byType[id]||0)!==Math.max(0,(oldCounts[id]??0)-(newCounts[id]??0)))D.fail('invalid-argument','移除的武器種類不符');\n   for(const [id,indexes]of groups){const ref=db.doc(ownerPath(actor)+'/allocations/'+id),row=(await t.get(ref)).data();writes.push(()=>t.update(ref,{removed:[...row.removed,...indexes].sort((a,b)=>a-b),updatedAt:stamp}));}\n  }\n  for(const id of WEAPON_IDS){const added=(newCounts[id]??0)-(oldCounts[id]??0);if(added>0)for(const row of allocations(actor,header,source,id,added,stamp))writes.push(()=>t.create(db.doc(ownerPath(actor)+'/allocations/'+row.id),row));}\n  // Defensive write budget, well above existing 20-box x 7 x 1000 rewards.\n"
+      }
+    ],
+    "combat-balance.cjs": [
+      {
+        "before": " const C=await import('./game/combat-rules.js');\n return {monsters:Object.fromEntries(Object.entries(C.ENEMY_HEALTH).map(([id,hp])=>[id,{hp}])),weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack,criticalRate:5,chainCriticalRate:5}]))};\n}\n",
+        "after": " const C=await import('./game/combat-rules.js');\n return {monsters:Object.fromEntries(Object.entries(C.ENEMY_HEALTH).map(([id,hp])=>[id,{hp}])),weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack,criticalRate:C.WEAPON_RATES?.[id]?.criticalRate??5,chainCriticalRate:C.WEAPON_RATES?.[id]?.chainCriticalRate??5}]))};\n}\n"
+      }
+    ],
+    "migrations/weapon-instances.cjs": [
+      {
+        "before": "   const h={schemaVersion:2,instanceIdVersion:2,ownerId:W.scope(actor),profileId:actor.uid,groupId:actor.groupId,accountId:actor.accountId,generation,status:'staging',counts:plan.counts,revision:0,equippedWeapon:plan.equippedWeapon,equippedBow:plan.equippedBow,equippedMeleeInstanceId:plan.equippedWeapon==='club'?W.clubId(actor):W.instanceId(W.allocationId(generation,'migration',plan.equippedWeapon,0,W.scope(actor)),0),equippedBowInstanceId:plan.equippedBow?W.instanceId(W.allocationId(generation,'migration',plan.equippedBow,0,W.scope(actor)),0):null,createdAt:stamp,updatedAt:stamp};\n   t.set(headerRef(actor),h);t.set(journal(actor),{generation,instanceIdVersion:2,status:'staging',fingerprint:plan.fingerprint,sourceSnapshot:{counts:plan.counts,equippedWeapon:farm.equippedWeapon??null,equippedBow:farm.equippedBow??null,schemaVersion:farm.weaponSchemaVersion??null},counts:plan.counts,total:plan.total,allocationCount:plan.allocationCount,completed:0,validatedCounts:Object.fromEntries(W.WEAPON_IDS.map(id=>[id,0])),createdAt:stamp,updatedAt:stamp});\n   t.update(member(actor),{farm:{...farm,weaponMigrationState:'staging'}});\n",
+        "after": "   const h={schemaVersion:2,instanceIdVersion:2,ownerId:W.scope(actor),profileId:actor.uid,groupId:actor.groupId,accountId:actor.accountId,generation,status:'staging',counts:plan.counts,revision:0,equippedWeapon:plan.equippedWeapon,equippedBow:plan.equippedBow,equippedMeleeInstanceId:plan.equippedWeapon==='club'?W.clubId(actor):W.instanceId(W.allocationId(generation,'migration',plan.equippedWeapon,0,W.scope(actor)),0),equippedBowInstanceId:plan.equippedBow?W.instanceId(W.allocationId(generation,'migration',plan.equippedBow,0,W.scope(actor)),0):null,createdAt:stamp,updatedAt:stamp};\n   t.set(headerRef(actor),h);t.set(journal(actor),{generation,instanceIdVersion:2,status:'staging',fingerprint:plan.fingerprint,sourceSnapshot:{counts:plan.counts,equippedWeapon:farm.equippedWeapon??null,equippedBow:farm.equippedBow??null,schemaVersion:farm.weaponSchemaVersion??null},counts:plan.counts,total:plan.total,allocationCount:plan.allocationCount,completed:0,validatedCounts:Object.fromEntries(Object.keys(plan.counts).map(id=>[id,0])),createdAt:stamp,updatedAt:stamp});\n   t.update(member(actor),{farm:{...farm,weaponMigrationState:'staging'}});\n"
+      },
+      {
+        "before": "   for(const id of W.WEAPON_IDS){\n    const chunks=Math.ceil(j.counts[id]/W.BATCH_SIZE),first=Math.max(0,j.completed-ordinal),last=Math.min(chunks,first+batchSize-rows.length);\n    for(let chunk=first;chunk<last;chunk++){const start=chunk*W.BATCH_SIZE,aid=W.allocationId(h.generation,'migration',id,chunk,W.scope(actor));rows.push({id:aid,ownerId:W.scope(actor),generation:h.generation,weaponId:id,quantity:Math.min(W.BATCH_SIZE,j.counts[id]-start),removed:[],schemaVersion:2,createdAt:h.createdAt,updatedAt:h.createdAt,source:'migration'});}\n    ordinal+=chunks;if(rows.length===batchSize)break;\n",
+        "after": "   for(const id of W.WEAPON_IDS){\n    const chunks=Math.ceil((j.counts[id]??0)/W.BATCH_SIZE),first=Math.max(0,j.completed-ordinal),last=Math.min(chunks,first+batchSize-rows.length);\n    for(let chunk=first;chunk<last;chunk++){const start=chunk*W.BATCH_SIZE,aid=W.allocationId(h.generation,'migration',id,chunk,W.scope(actor));rows.push({id:aid,ownerId:W.scope(actor),generation:h.generation,weaponId:id,quantity:Math.min(W.BATCH_SIZE,(j.counts[id]??0)-start),removed:[],schemaVersion:2,createdAt:h.createdAt,updatedAt:h.createdAt,source:'migration'});}\n    ordinal+=chunks;if(rows.length===batchSize)break;\n"
+      },
+      {
+        "before": "   while(true){const docs=(await t.get(q.limit(100))).docs;for(const doc of docs){const row=doc.data();if(row.generation!==h.generation)continue;if(row.id!==doc.id||row.ownerId!==h.ownerId||!W.WEAPON_IDS.includes(row.weaponId)||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>1000||new Set(row.removed).size!==row.removed.length||row.removed.some(i=>!Number.isInteger(i)||i<0||i>=row.quantity))D.fail('failed-precondition','批次資料異常');allCounts[row.weaponId]+=row.quantity-row.removed.length;documents++;}if(docs.length<100)break;q=q.startAfter(docs.at(-1));}\n   if(D.fingerprint(allCounts)!==D.fingerprint(h.counts))D.fail('failed-precondition','個體總量不一致');\n   if(h.status==='active'){if(h.schemaVersion!==2||farm.weaponSchemaVersion!==2||farm.weaponGeneration!==h.generation||farm.weaponInstanceRevision!==h.revision)D.fail('failed-precondition','農場schema、世代或revision不一致');W.assertProjection(farm,h);const repo=W.createWeaponRepository({db});const melee=await repo.get(t,actor,farm,h.equippedMeleeInstanceId,h),bow=h.equippedBowInstanceId?await repo.get(t,actor,farm,h.equippedBowInstanceId,h):null;if(melee.weaponId!==h.equippedWeapon||(bow?.weaponId||null)!==h.equippedBow)D.fail('failed-precondition','裝備個體種類不一致');}\n   return{valid:true,status:h.status,counts:allCounts,documents,revision:h.revision,migrationCompleted:j?.completed};\n  });\n",
+        "after": "   while(true){const docs=(await t.get(q.limit(100))).docs;for(const doc of docs){const row=doc.data();if(row.generation!==h.generation)continue;if(row.id!==doc.id||row.ownerId!==h.ownerId||!W.WEAPON_IDS.includes(row.weaponId)||!Number.isInteger(row.quantity)||row.quantity<1||row.quantity>1000||new Set(row.removed).size!==row.removed.length||row.removed.some(i=>!Number.isInteger(i)||i<0||i>=row.quantity))D.fail('failed-precondition','批次資料異常');allCounts[row.weaponId]+=row.quantity-row.removed.length;documents++;}if(docs.length<100)break;q=q.startAfter(docs.at(-1));}\n   if(D.fingerprint(W.counts(allCounts))!==D.fingerprint(W.counts(h.counts)))D.fail('failed-precondition','個體總量不一致');\n   if(h.status==='active'){if(h.schemaVersion!==2||farm.weaponSchemaVersion!==2||farm.weaponGeneration!==h.generation||farm.weaponInstanceRevision!==h.revision)D.fail('failed-precondition','農場schema、世代或revision不一致');W.assertProjection(farm,h);const repo=W.createWeaponRepository({db});const melee=await repo.get(t,actor,farm,h.equippedMeleeInstanceId,h),bow=h.equippedBowInstanceId?await repo.get(t,actor,farm,h.equippedBowInstanceId,h):null;if(melee.weaponId!==h.equippedWeapon||(bow?.weaponId||null)!==h.equippedBow)D.fail('failed-precondition','裝備個體種類不一致');}\n   return{valid:true,status:h.status,counts:W.counts(allCounts),documents,revision:h.revision,migrationCompleted:j?.completed};\n  });\n"
+      }
+    ],
+    "game/combat-rules.js": [
+      {
+        "before": "    huntingbow: { name: '獵弓', ranged: true, damage: 0, damageByEnemy: { hornet: 30, giant: 180, dragon: 60, eagle: 40, cobra: 150 }, icon: 'huntingbow', buyPrice: 5000, sellPrice: 2500 },\n    paladinbow: { name: '聖騎士弓', ranged: true, damage: 0, damageByEnemy: { hornet: 60, giant: 240, dragon: 120, eagle: 70, cobra: 300 }, icon: 'paladinbow', buyPrice: 10000, sellPrice: 5000 }\n};\n",
+        "after": "    huntingbow: { name: '獵弓', ranged: true, damage: 0, damageByEnemy: { hornet: 30, giant: 180, dragon: 60, eagle: 40, cobra: 150 }, icon: 'huntingbow', buyPrice: 5000, sellPrice: 2500 },\n    paladinbow: { name: '聖騎士弓', ranged: true, damage: 0, damageByEnemy: { hornet: 60, giant: 240, dragon: 120, eagle: 70, cobra: 300 }, icon: 'paladinbow', buyPrice: 10000, sellPrice: 5000 },\n    kingbow: { name: '王者之弓', ranged: true, damage: 0, damageByEnemy: { hornet: 500, giant: 500, dragon: 500, eagle: 500, cobra: 500 }, icon: 'kingbow', buyPrice: 50000, sellPrice: 25000, purchasable: true }\n};\n"
+      },
+      {
+        "before": "export const ENEMY_HEALTH=Object.freeze({wolf:300,tiger:400,eagle:800,dragon:1600,hornet:2400,gorilla:4000,mole:4000,cobra:6400,giant:12000,raven:50000});\nexport const WEAPON_ATTACK=Object.freeze({club:20,mace:60,battleaxe:120,ironhammer:200,katana:400,shortbow:80,huntingbow:160,paladinbow:320});\nexport const WEAPONS_CONFIG=Object.fromEntries(Object.entries(LEGACY_WEAPONS_CONFIG).map(([key,weapon])=>[key,{...weapon,damage:weapon.ranged?0:WEAPON_ATTACK[key],damageByEnemy:{...Object.fromEntries(Object.entries(weapon.damageByEnemy).map(([enemy,value])=>[enemy,value>0?WEAPON_ATTACK[key]:0])),...(weapon.ranged?Object.fromEntries(['wolf','tiger','gorilla','mole','raven'].map(enemy=>[enemy,WEAPON_ATTACK[key]])):{raven:0})}}]));\n",
+        "after": "export const ENEMY_HEALTH=Object.freeze({wolf:300,tiger:400,eagle:800,dragon:1600,hornet:2400,gorilla:4000,mole:4000,cobra:6400,giant:12000,raven:50000});\nexport const WEAPON_ATTACK=Object.freeze({club:20,mace:60,battleaxe:120,ironhammer:200,katana:400,shortbow:80,huntingbow:160,paladinbow:320,kingbow:500});\nexport const WEAPON_RATES=Object.freeze({kingbow:Object.freeze({criticalRate:5,chainCriticalRate:10})});\nexport const WEAPONS_CONFIG=Object.fromEntries(Object.entries(LEGACY_WEAPONS_CONFIG).map(([key,weapon])=>[key,{...weapon,damage:weapon.ranged?0:WEAPON_ATTACK[key],damageByEnemy:{...Object.fromEntries(Object.entries(weapon.damageByEnemy).map(([enemy,value])=>[enemy,value>0?WEAPON_ATTACK[key]:0])),...(weapon.ranged?Object.fromEntries(['wolf','tiger','gorilla','mole','raven'].map(enemy=>[enemy,WEAPON_ATTACK[key]])):{raven:0})}}]));\n"
+      }
+    ],
+    "game/combat-damage.js": [
+      {
+        "before": "import {WEAPON_ATTACK,ENEMY_HEALTH,LEGACY_ENEMY_HEALTH,WEAPONS_CONFIG,LEGACY_WEAPONS_CONFIG,weaponDamage,equippedWeapon,equippedBow} from './combat-rules.js';\nexport const COMBAT_VERSION=2;\n",
+        "after": "import {WEAPON_ATTACK,WEAPON_RATES,ENEMY_HEALTH,LEGACY_ENEMY_HEALTH,WEAPONS_CONFIG,LEGACY_WEAPONS_CONFIG,weaponDamage,equippedWeapon,equippedBow} from './combat-rules.js';\nexport const COMBAT_VERSION=2;\n"
+      },
+      {
+        "before": " const melee=weaponKey(equippedWeapon(farm)),bow=equippedBow(farm),ranged=bow?weaponKey(bow):null;\n return {combatVersion:COMBAT_VERSION,damageVersion:4,balanceRevision:balance?.revision||0,maxHealth:balance?.monsters?.[kind]?.hp??ENEMY_HEALTH[kind],damageSeed:seed,weapons:{melee,ranged},baseDamage:{melee:weaponDamage(WEAPONS_CONFIG[melee],kind)>0?(balance?.weapons?.[melee]?.attack??WEAPON_ATTACK[melee]):0,ranged:ranged&&weaponDamage(WEAPONS_CONFIG[ranged],kind)>0?(balance?.weapons?.[ranged]?.attack??WEAPON_ATTACK[ranged]):0},chainCriticalRate:{melee:balance?.weapons?.[melee]?.chainCriticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.chainCriticalRate??5):0},criticalRate:{melee:balance?.weapons?.[melee]?.criticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.criticalRate??5):0}};\n}\n",
+        "after": " const melee=weaponKey(equippedWeapon(farm)),bow=equippedBow(farm),ranged=bow?weaponKey(bow):null;\n return {combatVersion:COMBAT_VERSION,damageVersion:4,balanceRevision:balance?.revision||0,maxHealth:balance?.monsters?.[kind]?.hp??ENEMY_HEALTH[kind],damageSeed:seed,weapons:{melee,ranged},baseDamage:{melee:weaponDamage(WEAPONS_CONFIG[melee],kind)>0?(balance?.weapons?.[melee]?.attack??WEAPON_ATTACK[melee]):0,ranged:ranged&&weaponDamage(WEAPONS_CONFIG[ranged],kind)>0?(balance?.weapons?.[ranged]?.attack??WEAPON_ATTACK[ranged]):0},chainCriticalRate:{melee:balance?.weapons?.[melee]?.chainCriticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.chainCriticalRate??WEAPON_RATES[ranged]?.chainCriticalRate??5):0},criticalRate:{melee:balance?.weapons?.[melee]?.criticalRate??5,ranged:ranged?(balance?.weapons?.[ranged]?.criticalRate??5):0}};\n}\n"
+      }
+    ],
+    "game/inventory-core.js": [
+      {
+        "before": "'paladinbow'",
+        "after": "'paladinbow','kingbow'"
+      }
+    ],
+    "game/save-core.js": [
+      {
+        "before": "'paladinbow'",
+        "after": "'paladinbow','kingbow'"
+      }
+    ]
+  },
+  "targetFiles": {
+    "gameOpsFarmTransaction": [
+      "domain.cjs",
+      "weapon-repository.cjs",
+      "combat-balance.cjs",
+      "migrations/weapon-instances.cjs",
+      "game/combat-rules.js",
+      "game/combat-damage.js",
+      "game/inventory-core.js",
+      "game/save-core.js"
+    ],
+    "gameOpsAdmin": [
+      "domain.cjs",
+      "weapon-repository.cjs",
+      "combat-balance.cjs",
+      "migrations/weapon-instances.cjs",
+      "game/combat-rules.js",
+      "game/combat-damage.js",
+      "game/inventory-core.js",
+      "game/save-core.js"
+    ],
+    "gameOpsRedeem": [
+      "domain.cjs",
+      "weapon-repository.cjs",
+      "migrations/weapon-instances.cjs",
+      "game/inventory-core.js"
+    ],
+    "gameOpsDailyChallenges": [
+      "domain.cjs",
+      "game/inventory-core.js"
+    ]
+  }
+}
