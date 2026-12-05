@@ -8,6 +8,17 @@ const THIRD=path.join(process.env.HOME||'', 'nexus-selected-third-entry.fqRhCo/r
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const fingerprint=v=>sha(JSON.stringify(canonical(v))),same=(a,b)=>fingerprint(a)===fingerprint(b);
+let progress={stage:'arguments',directory:null};
+function diagnostic(error,state=progress){
+ const redact=value=>String(value??'').replace(/Bearer\s+[^\s"']+/gi,'Bearer [REDACTED]')
+  .replace(/((?:access_token|refresh_token|id_token)["']?\s*[:=]\s*["']?)[^\s,"'&]+/gi,'$1[REDACTED]');
+ let completedFiles=[];try{completedFiles=fs.readdirSync(path.join(state.directory,'fresh-review')).filter(n=>n.endsWith('.json'));}catch{}
+ let freshReviewStatus=null,farmIssues=[];
+ try{const summary=json(path.join(state.directory,'fresh-review/summary.json'));freshReviewStatus=summary.status??null;farmIssues=summary.issues??[];}catch{}
+ return{stage:state.stage,code:error?.code??null,name:error?.name||'Error',message:redact(error?.message).slice(0,3000),details:redact(error?.details).slice(0,3000),
+  sourceFrames:String(error?.stack||'').split('\n').filter(s=>s.includes('/scripts/')||s.includes('/game-admin/')).slice(0,8).map(redact),
+  completedFiles,freshReviewStatus,farmIssues,productionWrites:false,publicationExecuted:false,automaticRetry:false};
+}
 function read(p){const s=fs.lstatSync(p);if(!s.isFile()||s.isSymbolicLink()||s.size>4194304)throw Error('BOUNDED_REGULAR_FILE_REQUIRED');return fs.readFileSync(p);}
 const json=p=>JSON.parse(read(p));
 function save(dir,name,value){fs.writeFileSync(path.join(dir,name),JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});}
@@ -72,22 +83,28 @@ async function auditFormPublished(db,p,oldEvidence,E){
  return{...result,requestId:actual.requestId,publicationRoute:receipt.fingerprint===formHash?'OPERATIONS_CENTER_FORM':'BOUND_PREPARED_PAYLOAD'};
 }
 async function main(args=process.argv.slice(2)){
+ progress={stage:'arguments',directory:null};
  process.umask(0o077);
  if(args.length!==5||!['prepare','postcheck','form','form-postcheck'].includes(args[0])||args[1]!=='--review-dir'||args[3]!=='--output')throw Error('PREPARE_FORM_OR_READ_ONLY_POSTCHECK_ONLY');
  if(process.env.FIRESTORE_EMULATOR_HOST||process.env.FIREBASE_AUTH_EMULATOR_HOST)throw Error('PRODUCTION_METADATA_REQUIRED');
- const mode=args[0],review=fs.realpathSync(args[2]),o=original(review),dir=output(args[4]);
+ progress.stage='verify-approved-local-review';
+ const mode=args[0],review=fs.realpathSync(args[2]),o=original(review),dir=output(args[4]);progress.directory=dir;
  if(mode==='prepare'||mode==='form'){
   console.log('重新唯讀核對七農場與現行設定；變更即停止，不發布');
   const log=console.log,lines=[];
+  progress.stage='fresh-seven-farm-read-only-review';
   try{console.log=(...a)=>lines.push(a.join(' '));await o.E.main(['--completed-third-dir',THIRD,'--output',path.join(dir,'fresh-review')]);}
   finally{console.log=log;save(dir,'fresh-review-log.private.json',{lines});}
+  progress.stage='compare-approved-evidence';
   const fresh=json(path.join(dir,'fresh-review/admission-proposal.private.json'));unchanged(o.raw.binding,fresh.binding);
   const p=packet(o.raw,o.evidence);
+  progress.stage='read-existing-publication-evidence';
   const {session}=await liveSession(o);try{
    const existing=await session.db.getAll(...['ops_refinement_release_requests/'+sha(OPERATOR+':'+p.requestId),'ops_refinement_release_versions/'+p.version,'ops_audit/'+p.version].map(n=>session.db.doc(n)));
    if(existing.some(s=>s.exists))throw Error('EXISTING_PUBLICATION_EVIDENCE_POSTCHECK_ONLY');
   }finally{await session.close();}
   if(mode==='form'){
+   progress.stage='write-local-form-fields';
    const Form=require('./lib/seven-admission-form.cjs'),data=Form.fields(p),instructions=Form.text(p,data),checkedAt=new Date().toISOString();
    save(dir,'form-fields.private.json',{reviewHash:APPROVED,checkedAt,...data});
    fs.writeFileSync(path.join(dir,'form-fields.private.txt'),instructions,{flag:'wx',mode:0o600});
@@ -104,9 +121,11 @@ async function main(args=process.argv.slice(2)){
    browserScript:path.join(dir,'publish.browser.js'),productionWrites:false,publicationExecuted:false,credentialsExported:false,
    automaticRetry:false,automaticPause:false,automaticRollback:false};save(dir,'summary.json',result);console.log(JSON.stringify(result,null,2));return;
  }
+ progress.stage='read-postcheck-runtime';
  const p=packet(o.raw,o.evidence),{c,session}=await liveSession(o);
  try{
   const db=o.E.readOnly(session.db),live=await c.Second.metadata(session,c.loaded.old),operator=await o.E.operator(session.token);
+  progress.stage='read-publication-postcheck';
   const result=mode==='form-postcheck'?await auditFormPublished(db,p,o.evidence,o.E):await auditPublished(db,p,o.evidence,o.E);if(live.runtimeHash!==p.binding.runtimeHash)result.issues.push('RUNTIME_CHANGED');if(!same(operator,p.binding.operator))result.issues.push('OPERATOR_CHANGED');
   save(dir,'runtime.private.json',live);save(dir,'postcheck.private.json',result);
   const summary={status:result.issues.length?'SEVEN_ADMISSION_POSTCHECK_REQUIRED_NO_RESUBMIT':'SEVEN_ADMISSION_PUBLICATION_VERIFIED',
@@ -115,5 +134,6 @@ async function main(args=process.argv.slice(2)){
   save(dir,'summary.json',summary);console.log(JSON.stringify(summary,null,2));
  }finally{await session.close();}
 }
-if(require.main===module)main().catch(e=>{console.error('已核准七農場入口停止；不重送發布：'+(e.code||e.message));process.exitCode=2;});
-module.exports={APPROVED,REVIEW_SOURCE,OPERATOR,sha,fingerprint,same,semantic,unchanged,packet,browserScript,auditPublished,auditFormPublished,main};
+if(require.main===module)main().catch(e=>{const result=diagnostic(e);try{if(progress.directory)save(progress.directory,'failure.private.json',result);}catch{}
+ console.error('READ_ONLY_DIAGNOSTIC_JSON:'+JSON.stringify(result));process.exitCode=2;});
+module.exports={APPROVED,REVIEW_SOURCE,OPERATOR,sha,fingerprint,same,semantic,unchanged,packet,browserScript,auditPublished,auditFormPublished,diagnostic,main};

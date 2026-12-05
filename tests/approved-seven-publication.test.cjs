@@ -71,3 +71,13 @@ test('form preserves existing first row, lists selected seven in review order, a
  const text=Form.text(f.packet,data);assert.match(text,/不是程式碼/);assert.match(text,/確認白名單發布/);assert.doesNotMatch(text,/F12|Console|async\(\)|<script/);
  const bad=structuredClone(f.packet);bad.binding.selectedAssets[0].scopeHash='wrong';assert.throws(()=>Form.fields(bad),/EXACT_SELECTED_SCOPE/);
 });
+test('read-only diagnostics preserve numeric gRPC code AND message/details, identify completed stages, and redact tokens',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'seven-diagnostic-'));
+ try{
+  fs.mkdirSync(path.join(dir,'fresh-review'));fs.writeFileSync(path.join(dir,'fresh-review/runtime.private.json'),'{}');
+  const error=Object.assign(Error('10 ABORTED: transaction aborted Bearer secret-token'),{code:10,details:'read aborted access_token=private-token'});
+  const r=P.diagnostic(error,{stage:'fresh-seven-farm-read-only-review',directory:dir});
+  assert.equal(r.code,10);assert.match(r.message,/transaction aborted/);assert.match(r.details,/read aborted/);assert.doesNotMatch(JSON.stringify(r),/secret-token|private-token/);
+  assert.deepEqual(r.completedFiles,['runtime.private.json']);assert.equal(r.productionWrites,false);assert.equal(r.automaticRetry,false);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

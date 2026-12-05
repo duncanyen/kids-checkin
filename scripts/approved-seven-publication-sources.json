@@ -13,7 +13,7 @@
     "game-admin/functions/transaction-reads.cjs": "208318a95d4cc8f365ad07109ca3c3619196a0f599f39691eda8637f34b74a61",
     "game-admin/functions/chests.cjs": "b096d72395d3b0a1e744445e102a4049d0f9741f9e0f0139ac967fed64843348",
     "game-admin/functions/combat-balance.cjs": "918b893f4a9e9205a9c26253e215719275cb0fed8a73554f9b15ab13c52ea3b3",
-    "scripts/prepare-approved-seven-publication.cjs": "d1edca15c90994e4900de5fb288d2201a382a1da6caf7a419a60cd768af5865a",
+    "scripts/prepare-approved-seven-publication.cjs": "3bd400c8ba26b98504ad876734d413b0e0da801565eac9a859079e6a357488cb",
     "scripts/lib/seven-admission-browser.cjs": "931522db54af032eb4436c99c240319b2f1e794305d10c097d6b2056b557ff12",
     "scripts/lib/seven-admission-form.cjs": "097bba19381769557ff12e8b28202076e7304903277cdf398427e97c334da4af"
   }

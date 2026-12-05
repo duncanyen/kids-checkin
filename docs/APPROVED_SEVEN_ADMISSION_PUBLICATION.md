@@ -16,6 +16,8 @@
 
 只有出現 `SEVEN_ADMISSION_PUBLICATION_VERIFIED` 才表示正式後檢完成。發布之後不再使用 `form`；結果不明直接使用 `form-postcheck`。以下舊 Console 流程僅保留歷史說明。
 
+前檢失敗診斷會同時保留 code、message、details、停止階段、來源 stack frame 及已完成的唯讀檔案，不再用 `code || message` 丟失數字 gRPC 錯誤的訊息。診斷會遮蔽 Bearer／access_token／refresh_token／id_token，寫入私人 `failure.private.json` 並由 launcher 顯示安全欄位。數字 10 本身不能用來判定是哪份資產改變；先取得詳情，不加自動重試，也不放寬資產或發布檢查。
+
 此工具不部署網站、Functions、Rules 或索引，不移轉／補發玩家資產，不修改 IAM／claims。公開 Git 分支只放工具與假資料測試；實際八個 Profile scope 僅放私人作業目錄。
 
 ## 為何分成 Cloud Shell 與營運中心

@@ -54,6 +54,9 @@ def main():
         'sourceCommit': a.source_commit}, ensure_ascii=False, indent=2) + '\n')
     print(result.stdout, end='')
     if result.returncode:
+        for line in result.stderr.splitlines():
+            if line.startswith('READ_ONLY_DIAGNOSTIC_JSON:'):
+                print(json.dumps(json.loads(line.partition(':')[2]), ensure_ascii=False, indent=2))
         print('入口停止；診斷：' + str(root / 'execution.private.json'))
         raise SystemExit(result.returncode)
     if a.operation == 'prepare':
