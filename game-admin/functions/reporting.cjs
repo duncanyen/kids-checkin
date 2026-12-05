@@ -1,5 +1,5 @@
 const D=require('./domain.cjs');
-const MONSTERS=Object.freeze({wolf:'野狼',tiger:'老虎',eagle:'巨飛鷹',dragon:'飛龍',gorilla:'大猩猩',cobra:'眼鏡蛇',mole:'地鼠',giant:'遠古巨人',hornet:'虎頭蜂'});
+const MONSTERS=Object.freeze({wolf:'野狼',tiger:'老虎',eagle:'巨飛鷹',dragon:'飛龍',gorilla:'大猩猩',cobra:'眼鏡蛇',mole:'地鼠',giant:'遠古巨人',hornet:'虎頭蜂',raven:'蝕月烏鴉'});
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 const empty=()=>({collectedEggs:0,stolenEggs:0,coinsAdded:0,coinsSpent:0,coinsNet:0,monsters:Object.fromEntries(Object.keys(MONSTERS).map(key=>[key,0]))});
 /** 只供 Firestore 觸發器呼叫：保存已提交存檔的變化，不將前端存檔當作防作弊驗證。 */
@@ -13,7 +13,7 @@ function createReporting({db,now=Date.now}){
   metrics.collectedEggs=increase(before.reportHarvestedEggs,after.reportHarvestedEggs,'收蛋');
   metrics.stolenEggs=increase(before.reportStolenEggs,after.reportStolenEggs,'偷蛋');
   for(const key of ['wolf','tiger'])metrics.monsters[key]=increase(before.combatKills?.[key],after.combatKills?.[key],key);
-  for(const key of ['eagle','dragon','gorilla','cobra','mole','giant','hornet']){
+  for(const key of ['eagle','dragon','gorilla','cobra','mole','giant','hornet','raven']){
    const list=farm=>{const value=farm[key+'Results'];if(value!==undefined&&!Array.isArray(value)&&JSON.stringify(before[key+'Results'])!==JSON.stringify(after[key+'Results']))warnings.push(key+'：戰鬥紀錄格式無效');return Array.isArray(value)?value:[];};
    const previous=new Set(list(before).map(row=>row?.id));
    metrics.monsters[key]=new Set(list(after).filter(row=>row?.id&&row.outcome==='win'&&!previous.has(row.id)).map(row=>row.id)).size;
@@ -53,7 +53,7 @@ function createReporting({db,now=Date.now}){
   rows.sort((a,b)=>a.groupName.localeCompare(b.groupName,'zh-Hant')||a.accountId.localeCompare(b.accountId));
   const firstObservedAt=meta.data()?.firstObservedAt??null;
   return{startAt,endAt,asOf:now(),firstObservedAt,coverage:firstObservedAt===null?'not-started':endAt<=firstObservedAt?'unavailable':startAt<firstObservedAt?'partial':'observed',rows,groupCount:groups.size,monsters:MONSTERS,eventCount:events.size,
-   notes:[...(invalidGroups?[`${invalidGroups} 個群組的 members 格式無效，無法列出，請先檢查群組資料。`]:[]),'區間採開始含、結束不含；使用存檔提交的伺服器時間。','資料收集開始前無法還原歷史；收蛋及偷蛋需先確認正式 Rules，開啟新版累計開關後才會收集；未開啟或舊版玩家可能缺漏。','金幣增加／減少為每筆餘額淨變化的正負部分，含禮包及管理調整，不是逐項毛收入／消費流水。','雞數與金幣餘額為目前數值，並非所選區間結束時的存檔。','此報表是後端觀測的遊戲存檔變化，原始遊戲動作仍有前端寫入，非防作弊驗證；觸發器可能延遲，勿作為即時結算依據。']};
+   notes:['蝕月烏鴉僅彙整新版報表觀測器上線後收集到的勝利紀錄，先前未收集的歷史不補算。',...(invalidGroups?[`${invalidGroups} 個群組的 members 格式無效，無法列出，請先檢查群組資料。`]:[]),'區間採開始含、結束不含；使用存檔提交的伺服器時間。','資料收集開始前無法還原歷史；收蛋及偷蛋需先確認正式 Rules，開啟新版累計開關後才會收集；未開啟或舊版玩家可能缺漏。','金幣增加／減少為每筆餘額淨變化的正負部分，含禮包及管理調整，不是逐項毛收入／消費流水。','雞數與金幣餘額為目前數值，並非所選區間結束時的存檔。','此報表是後端觀測的遊戲存檔變化，原始遊戲動作仍有前端寫入，非防作弊驗證；觸發器可能延遲，勿作為即時結算依據。']};
  }
  return{capture,report};
 }

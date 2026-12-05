@@ -27,7 +27,7 @@ const {fixture}=require('./fixture.cjs'),{createReporting}=require('../functions
   assert.equal(await page.locator('th[aria-sort=none]').count(),totalHeaders-1,'only selected header has a sort direction');
   await heading('區間收蛋（顆）').click();assert.deepEqual(await cells('區間收蛋（顆）'),['無歷史資料','無歷史資料','無歷史資料','無歷史資料']);
   assert.equal(calls.filter(r=>r.action==='farmReport').length,queryCount,'sorting never reloads the report');
-  await createReporting({db:f.db,now:f.now}).capture({id:'report-browser',groupId:'A',accountId:'alice',occurredAt:now-60000,before:{coins:100},after:{coins:150,reportHarvestedEggs:12,reportStolenEggs:2,combatKills:{wolf:1,tiger:2},dragonResults:[{id:'dragon-1',outcome:'win'}]}});
+  await createReporting({db:f.db,now:f.now}).capture({id:'report-browser',groupId:'A',accountId:'alice',occurredAt:now-60000,before:{coins:100},after:{coins:150,reportHarvestedEggs:12,reportStolenEggs:2,combatKills:{wolf:1,tiger:2},dragonResults:[{id:'dragon-1',outcome:'win'}],ravenResults:[{id:'raven-1',outcome:'win'},{id:'raven-loss',outcome:'loss'}]}});
   await createReporting({db:f.db,now:f.now}).capture({id:'report-browser-negative',groupId:'A',accountId:'bob',occurredAt:now-60000,before:{coins:200},after:{coins:100,reportHarvestedEggs:2,reportStolenEggs:12,combatKills:{wolf:10}}});
   await page.locator('[name=startAt]').fill(new Date(now-120000+8*3600000).toISOString().slice(0,19));await run();assert.match(await page.locator('#managementView').innerText(),/部分紀錄/);
   const alice=page.locator('#managementView tbody tr').filter({hasText:'測試甲村'}).filter({hasText:'新玩家名稱'});assert.equal(await alice.locator('td').nth(3).innerText(),'12');assert.equal(await alice.locator('td').nth(4).innerText(),'2');assert.ok((await alice.innerText()).includes('50'));
@@ -36,6 +36,8 @@ const {fixture}=require('./fixture.cjs'),{createReporting}=require('../functions
   await heading('金幣淨變化').click();assert.deepEqual(await cells('金幣淨變化'),['50','0','0','-100']);
   await heading('擊敗野狼').click();assert.deepEqual(await cells('擊敗野狼'),['0','0','1','10']);
   await heading('擊敗野狼').click();assert.deepEqual(await cells('擊敗野狼'),['10','1','0','0']);
+  await heading('擊敗蝕月烏鴉').click();assert.deepEqual(await cells('擊敗蝕月烏鴉'),['0','0','0','1']);
+  await heading('擊敗蝕月烏鴉').click();assert.deepEqual(await cells('擊敗蝕月烏鴉'),['1','0','0','0']);
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.ok(await page.locator('.farm-report-table').evaluate(el=>el.scrollWidth>el.clientWidth));await page.screenshot({path:`/tmp/farm-report-${width}.png`,fullPage:true});}
   const before=calls.filter(r=>r.action==='farmReport').length;await page.locator('[name=startAt]').fill(new Date(now+8*3600000).toISOString().slice(0,19));await page.locator('[name=endAt]').fill(new Date(now-120000+8*3600000).toISOString().slice(0,19));await page.getByRole('button',{name:'查詢報表',exact:true}).click();assert.match(await page.locator('#status').textContent(),/早於/);assert.equal(calls.filter(r=>r.action==='farmReport').length,before);
   await page.click('[data-view=players]');await page.waitForSelector('#managementView tbody tr');assert.deepEqual(errors,[]);console.log('PASS report UI: separate navigation, date-only filters, actual service fixture, absent/partial history, current names, all-group rows, error validation, responsive scroll and existing player navigation.');

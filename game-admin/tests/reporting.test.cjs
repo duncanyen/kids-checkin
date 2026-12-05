@@ -3,7 +3,7 @@ const {fixture}=require('./fixture.cjs');
 const {createReporting,MONSTERS}=require('../functions/reporting.cjs');
 const {MemoryDB}=require('./memory-db.cjs');
 const baseline=()=>({coins:100,hens:3,combatKills:{wolf:0,tiger:0}});
-async function setup(){const f=await fixture(),capture=createReporting({db:f.db,now:f.now}).capture,base=f.now();f.clock(base+1000);return{...f,capture,base,event:(patch={})=>({id:'event-1',groupId:'A',accountId:'alice',before:baseline(),after:{...baseline(),coins:150,reportHarvestedEggs:5,reportStolenEggs:1,combatKills:{wolf:2,tiger:1},...Object.fromEntries(['eagle','dragon','gorilla','cobra','mole','giant','hornet'].map(key=>[key+'Results',[{id:key+'-win',outcome:'win'},{id:key+'-loss',outcome:'loss'}]]))},occurredAt:base,...patch})};}
+async function setup(){const f=await fixture(),capture=createReporting({db:f.db,now:f.now}).capture,base=f.now();f.clock(base+1000);return{...f,capture,base,event:(patch={})=>({id:'event-1',groupId:'A',accountId:'alice',before:baseline(),after:{...baseline(),coins:150,reportHarvestedEggs:5,reportStolenEggs:1,combatKills:{wolf:2,tiger:1},...Object.fromEntries(['eagle','dragon','gorilla','cobra','mole','giant','hornet','raven'].map(key=>[key+'Results',[{id:key+'-win',outcome:'win'},{id:key+'-loss',outcome:'loss'}]]))},occurredAt:base,...patch})};}
 test('reports require current server admin claims; absent history is explicit and no secrets escape',async()=>{
  const f=await setup();await assert.rejects(f.service.adminAPI({data:{action:'farmReport',payload:{}}}),{code:'unauthenticated'});
  await assert.rejects(f.service.adminAPI({auth:{uid:'alice',token:{}},data:{action:'farmReport',payload:{}}}),{code:'permission-denied'});
@@ -36,4 +36,19 @@ test('failed capture rolls back event and coverage together, retry remains possi
 });
 test('safety limits fail explicitly rather than silently returning only the first groups',async()=>{
  const f=await setup();for(let i=0;i<500;i++)await f.db.doc('groups/extra'+i).set({members:[]});await assert.rejects(f.admin('farmReport',{startAt:f.base,endAt:f.base+500}),{code:'resource-exhausted'});
+});
+
+test('raven wins count once, ignore losses and old settlements, and older report events remain readable',async()=>{
+ const f=await setup();
+ const before={...baseline(),ravenResults:[{id:'old',outcome:'win'}]};
+ const after={...before,ravenResults:[...before.ravenResults,{id:'new',outcome:'win'},{id:'new',outcome:'win'},{id:'loss',outcome:'loss'}]};
+ const event=f.event({id:'raven-win',before,after});
+ assert.equal((await f.capture(event)).recorded,true);assert.equal((await f.capture(event)).replayed,true);
+ assert.equal((await f.capture({...event,id:'no-new-win',before:after,after:{...after,cleanliness:20}})).ignored,true);
+ await f.db.doc('ops_farm_report_events/old-nine-monsters').set({groupId:'A',accountId:'alice',occurredAt:f.base+10,metrics:{collectedEggs:0,stolenEggs:0,coinsAdded:0,coinsSpent:0,coinsNet:0,monsters:{wolf:2}},warnings:[]});
+ const report=await f.admin('farmReport',{startAt:f.base,endAt:f.base+500});
+ assert.equal(report.monsters.raven,'蝕月烏鴉');
+ assert.equal(report.rows.find(r=>r.groupId==='A'&&r.accountId==='alice').metrics.monsters.raven,1);
+ assert.equal(report.rows.find(r=>r.groupId==='B').metrics.monsters.raven,0);
+ assert.ok(report.notes.some(note=>note.includes('蝕月烏鴉')&&note.includes('歷史不補算')));
 });
