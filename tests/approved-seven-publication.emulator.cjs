@@ -1,0 +1,43 @@
+const{test,after}=require('node:test'),assert=require('node:assert/strict');
+if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8095'||process.env.GOOGLE_CLOUD_PROJECT!=='demo-nexus-private-farm')throw Error('EXACT_DEMO_EMULATOR_REQUIRED');
+const sdk=require('../scripts/firebase-admin-sdk.cjs'),{initializeApp,deleteApp}=sdk('firebase-admin/app'),{getFirestore}=sdk('firebase-admin/firestore');
+const{fixture,D,W}=require('./helpers/selected-third-fixture.cjs'),Core=require('../scripts/lib/selected-third-executor.cjs'),P=require('../scripts/prepare-approved-seven-publication.cjs'),E=require('../scripts/review-seven-farm-admission.cjs'),Release=require('../game-admin/functions/refinement-release.cjs'),Service=require('../game-admin/functions/service.cjs');
+const app=initializeApp({projectId:'demo-nexus-private-farm'},'approved-seven-tests'),db=getFirestore(app);after(()=>deleteApp(app));
+async function setup(){
+ const f=await fixture(db);assert.equal((await Core.createExecutor(f).run({attemptId:'third-approved-publication'})).complete,true);
+ await db.doc('ops_refinement_release/current').update({updatedAt:Date.now()});
+ const release=await Release.createReleaseControl({db}).current({get:ref=>ref.get()}),original=release.config.allowlist[0],rows=[...f.rows,f.priorRows[0],f.priorRows[5]],source=rows[0];
+ const farm=(await db.doc(source.farmPath).get()).data().farm,h=(await db.doc(W.ownerPath(source.actor)).get()).data();
+ await db.doc('users/'+original.uid).set({accountId:original.accountId});await db.doc('groups/'+original.groupId).set({members:[original.accountId]});await db.doc(W.farmPath(original)).set({farm});
+ await db.doc(W.ownerPath(original)).set({...h,ownerId:W.scope(original),profileId:original.uid,accountId:original.accountId,groupId:original.groupId});
+ for(const[pointer,collection,config]of [
+  ['refining','ops_refinement_versions',require('../game-admin/functions/refinement-core.cjs').defaults('approved-config')],
+  ['refinement-stones','ops_refinement_stone_versions',require('../game-admin/functions/refinement-stone-rewards.cjs').defaults('approved-config')],
+  ['refinement-reset','ops_refinement_reset_versions',require('../game-admin/functions/refinement-reset-config.cjs').defaults('approved-config')]]){
+  await db.doc('ops_game_config/'+pointer).set({schemaVersion:1,revision:1,activeVersion:config.version});await db.doc(collection+'/'+config.version).set({...config,contentHash:D.fingerprint(config)});
+ }
+ await db.doc('ops_game_config/combat').set({revision:1,weapons:{katana:{attack:100,criticalRate:5,chainCriticalRate:5}}});
+ const evidence=await db.runTransaction(async t=>{const config={};for(const[k,m]of [['refining','refinement-config'],['stones','refinement-stone-rewards'],['reset','refinement-reset-config']])config[k]=await require('../game-admin/functions/'+m+'.cjs').active(db,t,Date.now());return{config,combat:(await t.get(db.doc('ops_game_config/combat'))).data()};},{readOnly:true});
+ const payload=E.proposal({release},rows.map(r=>r.actor)),preview=await E.preview(E.readOnly(db),payload),receipts=[];
+ for(const r of [...f.priorReceipts,{batchPlanHash:f.design.batch.batchPlanHash}]){const data=(await db.doc('ops_weapon_migration_batch_runs/'+r.batchPlanHash).get()).data();receipts.push({batchPlanHash:r.batchPlanHash,receiptHash:D.fingerprint(data)});}
+ const binding={currentRelease:release,receipts,publication:{payload:{...payload,confirmationHash:preview.confirmationHash,confirm:true}}},packet=P.packet({binding},evidence);
+ packet.requestId='demo-seven-'+f.design.planHash.slice(0,32);packet.version='release-'+D.hash(P.OPERATOR+':'+packet.requestId);
+ const claims={role:'admin',refinementPermissions:['read','edit','publish','risk']};let disabled=false;
+ const service=Service.createService({db,auth:{getUser:async uid=>({uid,disabled,customClaims:claims})},refinementReleaseControlEnabled:()=>true});
+ const call=(action,p={},requestId)=>service.adminAPI({auth:{uid:P.OPERATOR,token:{role:'admin'}},data:{action,payload:p,requestId}});
+ return{f,rows,evidence,packet,call,claims,disable:()=>disabled=true};
+}
+test('actual admin service and Firestore: authenticated publish writes one release/receipt/audit, keeps eight scopes and assets; same request is idempotent',async()=>{
+ const f=await setup(),p=f.packet,before=(await Promise.all(f.rows.map(r=>db.doc(r.farmPath).get()))).map(s=>s.data());
+ assert.equal((await f.call('refinementPreviewRelease',{config:p.binding.publication.payload.config,reason:p.binding.publication.payload.reason,expectedRevision:4},'official-preview-demo')).confirmationHash,p.binding.publication.payload.confirmationHash);
+ const result=await f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId);assert.equal(result.version,p.version);assert.equal(result.revision,5);
+ const replay=await f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId);assert.equal(replay.replayed,true);assert.equal(replay.version,p.version);
+ const checked=await P.auditPublished(E.readOnly(db),p,f.evidence,E);assert.deepEqual(checked.issues,[]);assert.equal(checked.allowlistCount,8);assert.equal(checked.flags.reset,false);
+ assert.deepEqual((await Promise.all(f.rows.map(r=>db.doc(r.farmPath).get()))).map(s=>s.data()),before);
+ await db.doc('ops_refinement_release_requests/'+D.hash(P.OPERATOR+':'+p.requestId)).update({fingerprint:'changed'});assert.ok((await P.auditPublished(E.readOnly(db),p,f.evidence,E)).issues.includes('REQUEST_RECEIPT_NOT_VERIFIED'));
+});
+test('actual admin service: live risk permission revoked or admin disabled blocks release even with old token',async()=>{
+ const f=await setup(),p=f.packet;f.claims.refinementPermissions=['read','edit','publish'];await assert.rejects(f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId),/risk/);
+ f.claims.refinementPermissions.push('risk');f.disable();await assert.rejects(f.call('refinementPublishRelease',p.binding.publication.payload,p.requestId),/撤銷/);
+ assert.equal((await db.doc('ops_refinement_release/current').get()).data().revision,4);
+});
