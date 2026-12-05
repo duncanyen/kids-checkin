@@ -18,6 +18,10 @@
 
 前檢失敗診斷會同時保留 code、message、details、停止階段、來源 stack frame 及已完成的唯讀檔案，不再用 `code || message` 丟失數字 gRPC 錯誤的訊息。診斷會遮蔽 Bearer／access_token／refresh_token／id_token，寫入私人 `failure.private.json` 並由 launcher 顯示安全欄位。數字 10 本身不能用來判定是哪份資產改變；先取得詳情，不加自動重試，也不放寬資產或發布檢查。
 
+若正式 current 已超過預期 revision 5，舊 `form-postcheck` 的 early-return 不代表正式收據不存在。改用 `history-postcheck`：只讀取從核准 baseline revision 4 至 current 的最多 11 個版本（額外查詢上限 12），核對基準、每版 before／after、管理員與 requestId 派生版本、request fingerprint／response、時間、現行不可變版本與參數／移轉收據。發布與暫停分別重建 payload；顯示各版旗標與農場 scope，不以白名單八個就推論精煉已開啟。
+
+此模式固定回報 `SEVEN_ADMISSION_HISTORY_REVIEW_ONLY`，即使歷史完整且當前設定符合，也列出 `additionalPublicationCount` 及 `singlePublicationApprovalSatisfied`。revision 6 不會被當成原單次發布的自動核准；不會重送、暫停、回復或清除任何證據。baseline 的收據不重查，會標示 `requestReceiptChecked: false`；revision 5 起才實際查 request 收據。完整金流與玩家後續資產操作不包含在此次歷史查核。
+
 此工具不部署網站、Functions、Rules 或索引，不移轉／補發玩家資產，不修改 IAM／claims。公開 Git 分支只放工具與假資料測試；實際八個 Profile scope 僅放私人作業目錄。
 
 ## 為何分成 Cloud Shell 與營運中心

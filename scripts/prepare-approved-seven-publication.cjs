@@ -85,7 +85,7 @@ async function auditFormPublished(db,p,oldEvidence,E){
 async function main(args=process.argv.slice(2)){
  progress={stage:'arguments',directory:null};
  process.umask(0o077);
- if(args.length!==5||!['prepare','postcheck','form','form-postcheck'].includes(args[0])||args[1]!=='--review-dir'||args[3]!=='--output')throw Error('PREPARE_FORM_OR_READ_ONLY_POSTCHECK_ONLY');
+ if(args.length!==5||!['prepare','postcheck','form','form-postcheck','history-postcheck'].includes(args[0])||args[1]!=='--review-dir'||args[3]!=='--output')throw Error('PREPARE_FORM_OR_READ_ONLY_POSTCHECK_ONLY');
  if(process.env.FIRESTORE_EMULATOR_HOST||process.env.FIREBASE_AUTH_EMULATOR_HOST)throw Error('PRODUCTION_METADATA_REQUIRED');
  progress.stage='verify-approved-local-review';
  const mode=args[0],review=fs.realpathSync(args[2]),o=original(review),dir=output(args[4]);progress.directory=dir;
@@ -126,9 +126,10 @@ async function main(args=process.argv.slice(2)){
  try{
   const db=o.E.readOnly(session.db),live=await c.Second.metadata(session,c.loaded.old),operator=await o.E.operator(session.token);
   progress.stage='read-publication-postcheck';
-  const result=mode==='form-postcheck'?await auditFormPublished(db,p,o.evidence,o.E):await auditPublished(db,p,o.evidence,o.E);if(live.runtimeHash!==p.binding.runtimeHash)result.issues.push('RUNTIME_CHANGED');if(!same(operator,p.binding.operator))result.issues.push('OPERATOR_CHANGED');
+  const result=mode==='history-postcheck'?await require('./lib/seven-admission-history.cjs').audit(db,p,o.evidence):mode==='form-postcheck'?await auditFormPublished(db,p,o.evidence,o.E):await auditPublished(db,p,o.evidence,o.E);if(live.runtimeHash!==p.binding.runtimeHash)result.issues.push('RUNTIME_CHANGED');if(!same(operator,p.binding.operator))result.issues.push('OPERATOR_CHANGED');
+  if(mode==='history-postcheck'&&result.issues.length)result.singlePublicationApprovalSatisfied=false;
   save(dir,'runtime.private.json',live);save(dir,'postcheck.private.json',result);
-  const summary={status:result.issues.length?'SEVEN_ADMISSION_POSTCHECK_REQUIRED_NO_RESUBMIT':'SEVEN_ADMISSION_PUBLICATION_VERIFIED',
+  const summary={status:mode==='history-postcheck'?'SEVEN_ADMISSION_HISTORY_REVIEW_ONLY':result.issues.length?'SEVEN_ADMISSION_POSTCHECK_REQUIRED_NO_RESUBMIT':'SEVEN_ADMISSION_PUBLICATION_VERIFIED',
    reviewHash:APPROVED,requestId:mode==='form-postcheck'?(result.requestId??null):p.requestId,...result,statisticsAllEightClosed:live.statistics.length===8,
    productionWrites:false,migrationExecuted:false,publicationExecuted:false,automaticRetry:false,automaticPause:false,automaticRollback:false,output:dir};
   save(dir,'summary.json',summary);console.log(JSON.stringify(summary,null,2));

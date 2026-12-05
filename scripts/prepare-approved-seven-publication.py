@@ -13,7 +13,7 @@ import urllib.request
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('operation', choices=['prepare', 'postcheck', 'form', 'form-postcheck'])
+    p.add_argument('operation', choices=['prepare', 'postcheck', 'form', 'form-postcheck', 'history-postcheck'])
     p.add_argument('--source-commit', required=True)
     p.add_argument('--review-dir', required=True)
     p.add_argument('--output', required=True)
@@ -29,7 +29,7 @@ def main():
     with urllib.request.urlopen(base + 'scripts/approved-seven-publication-sources.json', timeout=40) as response:
         manifest = json.load(response)
     files = manifest.get('files', {})
-    if manifest.get('schema') != 1 or len(files) != 15:
+    if manifest.get('schema') != 1 or len(files) != 16:
         raise ValueError('EXACT_PUBLICATION_KIT_REQUIRED')
     for name, expected in files.items():
         if (str(PurePosixPath(name)) != name or not name.startswith(('scripts/', 'game-admin/')) or
@@ -43,7 +43,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         dest.write_bytes(data)
     (root / 'source-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print('固定 15 檔核對通過；Cloud Shell 僅唯讀重檢／對帳', flush=True)
+    print('固定 16 檔核對通過；Cloud Shell 僅唯讀重檢／對帳', flush=True)
     result = subprocess.run([
         str(Path.home() / '.nexus-test-tools/node_modules/node/bin/node'),
         str(root / 'source/scripts/prepare-approved-seven-publication.cjs'), a.operation,

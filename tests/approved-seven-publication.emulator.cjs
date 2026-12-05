@@ -5,6 +5,7 @@ const{fixture,D,W}=require('./helpers/selected-third-fixture.cjs'),Core=require(
 const app=initializeApp({projectId:'demo-nexus-private-farm'},'approved-seven-tests'),db=getFirestore(app);after(()=>deleteApp(app));
 async function setup(){
  const f=await fixture(db);assert.equal((await Core.createExecutor(f).run({attemptId:'third-approved-publication'})).complete,true);
+ for(const s of (await db.collection('ops_refinement_release_versions').get()).docs)await s.ref.delete();
  await db.doc('ops_refinement_release/current').update({updatedAt:Date.now()});
  const release=await Release.createReleaseControl({db}).current({get:ref=>ref.get()}),original=release.config.allowlist[0],rows=[...f.rows,f.priorRows[0],f.priorRows[5]],source=rows[0];
  const farm=(await db.doc(source.farmPath).get()).data().farm,h=(await db.doc(W.ownerPath(source.actor)).get()).data();
@@ -48,4 +49,28 @@ test('actual UI-shaped publish with random requestId and unsorted form rows is d
  const checked=await P.auditFormPublished(E.readOnly(db),p,f.evidence,E);assert.deepEqual(checked.issues,[]);assert.equal(checked.requestId,requestId);assert.equal(checked.publicationRoute,'OPERATIONS_CENTER_FORM');assert.equal(checked.allowlistCount,8);
  await db.doc('ops_audit/'+published.version).update({requestId:'wrong-request-id'});
  assert.ok((await P.auditFormPublished(E.readOnly(db),p,f.evidence,E)).issues.includes('EXACT_FORM_PUBLICATION_NOT_FOUND_POSTCHECK_ONLY'));
+});
+test('read-only history proves revisions 5 and 6 separately without treating the second publication as authorized; tampered receipt is detected',async()=>{
+ const f=await setup(),H=require('../scripts/lib/seven-admission-history.cjs'),Form=require('../scripts/lib/seven-admission-form.cjs'),p=f.packet;
+ const base=(await db.doc('ops_refinement_release/current').get()).data();await db.doc('ops_refinement_release_versions/'+base.version).set({...base,before:{}});
+ const payload5=Form.fields(p).payload,first=await f.call('refinementPublishRelease',payload5,require('node:crypto').randomUUID());
+ const initial=await H.audit(E.readOnly(db),p,f.evidence);assert.equal(initial.revision,5);assert.equal(initial.singlePublicationApprovalSatisfied,true);
+ const draft={config:p.binding.publication.payload.config,reason:p.binding.publication.payload.reason,expectedRevision:5},preview=await f.call('refinementPreviewRelease',draft,'history-preview-demo');
+ const secondId=require('node:crypto').randomUUID(),second=await f.call('refinementPublishRelease',{...draft,confirmationHash:preview.confirmationHash,confirm:true},secondId);
+ assert.equal(first.revision,5);assert.equal(second.revision,6);
+ const before=(await db.doc('ops_refinement_release/current').get()).data(),r=await H.audit(E.readOnly(db),p,f.evidence);
+ assert.equal(r.revision,6);assert.equal(r.currentAdmissionMatchesApproved,true);assert.equal(r.historyIntegrityVerified,true);assert.equal(r.additionalPublicationCount,1);
+ assert.equal(r.singlePublicationApprovalSatisfied,false);assert.equal(r.requestId,secondId);assert.equal(r.requestReceiptFound,true);assert.deepEqual(r.issues,[]);
+ assert.deepEqual(r.history.map(v=>v.revision),[4,5,6]);assert.ok(r.history.slice(1).every(v=>v.integrityVerified));assert.equal(new Set(r.history.slice(1).map(v=>v.requestId)).size,2);
+ assert.deepEqual((await db.doc('ops_refinement_release/current').get()).data(),before);
+ await db.doc('ops_refinement_release_requests/'+D.hash(P.OPERATOR+':'+secondId)).update({fingerprint:'not-proven'});
+ const bad=await H.audit(E.readOnly(db),p,f.evidence);assert.equal(bad.historyIntegrityVerified,false);assert.ok(bad.issues.includes('REVISION_6:RAW_REQUEST_FINGERPRINT_NOT_VERIFIED'));
+});
+test('history reports an actual pause at revision 6 and does not call eight preserved scopes an active approved admission',async()=>{
+ const f=await setup(),H=require('../scripts/lib/seven-admission-history.cjs'),Form=require('../scripts/lib/seven-admission-form.cjs'),p=f.packet;
+ const base=(await db.doc('ops_refinement_release/current').get()).data();await db.doc('ops_refinement_release_versions/'+base.version).set({...base,before:{}});
+ await f.call('refinementPublishRelease',Form.fields(p).payload,require('node:crypto').randomUUID());
+ await f.call('refinementPauseRelease',{reason:'demo isolated pause',expectedRevision:5,confirm:true,pauseStoneSources:false},require('node:crypto').randomUUID());
+ const r=await H.audit(E.readOnly(db),p,f.evidence);assert.equal(r.revision,6);assert.equal(r.allowlistCount,8);assert.equal(r.flags.refinement,false);assert.equal(r.flags.combat,true);
+ assert.equal(r.currentAdmissionMatchesApproved,false);assert.equal(r.historyIntegrityVerified,true);assert.equal(r.history[2].action,'refinementPauseRelease');assert.equal(r.singlePublicationApprovalSatisfied,false);
 });
