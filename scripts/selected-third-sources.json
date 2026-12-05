@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "files": {
+    "game-admin/functions/domain.cjs": "dc0b86c3ee865e383449222824f9e4af7ba283cc4257801d32f3f59558c355f8",
+    "game-admin/functions/migrations/weapon-instances.cjs": "6443ceb4563b6d143565372bfdf594720afece3682ed8bc51aa99daba241b3fe",
+    "game-admin/functions/refinement-core.cjs": "b046b238e63e6c9c5d33d7e3069ab394cba37d7b5f4f438866ae880360196185",
+    "game-admin/functions/refinement-release.cjs": "c59d57c21da0fa7de728d27d5e75b47f2a977f9e9898e11322dae472b5683d32",
+    "game-admin/functions/weapon-repository.cjs": "43e6e37c3405c2d51f065eb669c82f7964f10fed589846729f7f02452ecf3518",
+    "scripts/lib/selected-third-executor.cjs": "85f940bb48fa7d4fda1b9ee6e79737640eb3563d02e6809417f72584896fd34b",
+    "scripts/lib/selected-third-policy.cjs": "0839a5e9c08f86a1b3ab84b630c891d5ec8af0b0b46258eb5e8bbf6fbc49defa",
+    "scripts/lib/single-farm-migration-guard.cjs": "aefce9d676c0319e5880be0254be837ba84298fa7633aebc539f33b8002970c6",
+    "scripts/lib/weapon-migration-plan.cjs": "b2724e04ac488abdd4ec8b34578e47081c98b02edf0717878100deea7209c6b8",
+    "scripts/prepare-rebased-second-batch.cjs": "fa6f96accd49cd2a36a25d29040eebb0ed2e94283a78129e8dfa82783a1bfdca",
+    "scripts/run-selected-third-entry.cjs": "5a02d50a6740fa5b3fa69f88a7c9e93d774a779d9f024954101649afb3cba899",
+    "scripts/selected-third-packets.cjs": "c2c3430d536fdc621b6669814122d41c330951c65ff0a0bfd7a6340965ee77ee"
+  }
+}
