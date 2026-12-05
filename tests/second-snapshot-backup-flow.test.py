@@ -99,6 +99,9 @@ class FlowTests(unittest.TestCase):
             def upload_once(self, prepared, package):
                 calls.append('upload')
 
+            def prepare_toolkit(self, toolkit, parent, prepared):
+                self.node_operation(toolkit, 'prepare', '--parent-prepared', parent, '--output', prepared)
+
             def node_operation(self, prepared, operation, *args):
                 calls.append(operation)
                 if operation not in F.READ_MODES:
@@ -126,8 +129,8 @@ class FlowTests(unittest.TestCase):
             _, _, p = proposal(root)
             calls = []
             work = root / 'flow'
-            args = types.SimpleNamespace(verify_only=False, output=work, seed_prepared=root)
-            with mock.patch.object(F, 'verify_source', return_value={'parentPrepared': str(root / 'parent')}), mock.patch.object(F, 'Runner', self.fake_runner(p, calls)):
+            args = types.SimpleNamespace(verify_only=False, output=work, seed_prepared=root, source_commit='f' * 40)
+            with mock.patch.object(F, 'verify_source', return_value={'parentPrepared': str(root / 'parent')}), mock.patch.object(F, 'download_toolkit', return_value=root / 'fixed-toolkit'), mock.patch.object(F, 'Runner', self.fake_runner(p, calls)):
                 report = F.workflow(args)
             self.assertEqual(calls, ['prepare', 'capture', 'upload', 'verify-upload', 'bind', 'review'])
             self.assertEqual(report['status'], 'REFRESHED_SECOND_FINAL_READY_FOR_SEPARATE_APPROVAL')
@@ -174,10 +177,42 @@ class FlowTests(unittest.TestCase):
                 file.write_bytes((repo / name).read_bytes())
             F.save(root, 'operation.private.json', {'mode': 'REFRESHED_SECOND_WRITE_KIT', 'project': 'homebasedb',
                    'database': '(default)', 'planHash': F.SEED_PLAN, 'sourceSha256': pins})
-            self.assertEqual(F.verify_source(root, seed=True)['sourceSha256'], pins)
+            self.assertEqual(F.verify_source(root)['sourceSha256'], pins)
+            with self.assertRaisesRegex(ValueError, 'EXACT_REVIEWED_SECOND_SOURCE_REQUIRED'):
+                F.verify_source(root, seed=True)
             (root / 'source/scripts/refresh-second-batch-entry.cjs').write_text('modified')
             with self.assertRaisesRegex(ValueError, 'PINNED_ENTRY_SOURCE_CHANGED'):
-                F.verify_source(root, seed=True)
+                F.verify_source(root)
+
+    def test_fixed_toolkit_download_is_pinned_and_not_copied_from_old_seed(self):
+        repo = Path(__file__).resolve().parents[1]
+        commit = 'f' * 40
+        urls = []
+
+        class Response:
+            def __init__(self, data):
+                self.data = data
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, limit):
+                return self.data[:limit]
+
+        class Opener:
+            def open(self, url, **kwargs):
+                urls.append(url)
+                prefix = 'https://raw.githubusercontent.com/duncanyen/kids-checkin/' + commit + '/'
+                self_case.assertTrue(url.startswith(prefix))
+                return Response((repo / url[len(prefix):]).read_bytes())
+
+        self_case = self
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(F.urllib.request, 'build_opener', return_value=Opener()):
+            root = Path(tmp)
+            toolkit = F.download_toolkit(root, commit)
+            self.assertEqual(len(urls), 15)
+            self.assertTrue((toolkit / 'scripts/refresh-second-batch-entry.cjs').is_file())
+            self.assertEqual(F.fingerprint(F.read_json(toolkit / 'scripts/refreshed-second-sources.json')['files']), F.SOURCE_HASH)
 
 
 if __name__ == '__main__':

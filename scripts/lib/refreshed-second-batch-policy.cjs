@@ -14,6 +14,10 @@ const SCOPES = Object.freeze([
 ]);
 const permits = new WeakMap();
 const hex = v => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+function attemptId(batchHash) {
+ if(!hex(batchHash))throw Error('VALID_BATCH_HASH_REQUIRED');
+ return D.requestId('second-v2-' + batchHash);
+}
 function environment(env) {
  if (env.FIRESTORE_EMULATOR_HOST || env.FIREBASE_AUTH_EMULATOR_HOST) throw Error('PRODUCTION_REJECTS_EMULATOR');
  for (const k of ['GOOGLE_CLOUD_PROJECT', 'GCLOUD_PROJECT']) if (env[k] && env[k] !== 'homebasedb') throw Error('ENV_PROJECT_MISMATCH');
@@ -61,10 +65,11 @@ function approval(env, bindingHash, operation) {
 }
 function admit({binding, entryBindingHash, design, live, operation, env = process.env, now = Date.now()}) {
  environment(env); validate(design); approval(env, entryBindingHash, operation);
+ D.requestId(binding.attemptId);
  if (!['migrate', 'resume'].includes(operation) || D.fingerprint(binding) !== entryBindingHash ||
      binding.mode !== 'REFRESHED_SECOND_FINAL_ENTRY' || binding.planHash !== design.planHash ||
      binding.batchPlanHash !== design.batch.batchPlanHash || binding.farmCount !== 5 ||
-     binding.attemptId !== 'refreshed-second-' + design.batch.batchPlanHash ||
+     binding.attemptId !== attemptId(design.batch.batchPlanHash) ||
      binding.operatorPrincipalSha256 !== live.operatorPrincipalSha256 || binding.runtimeHash !== live.runtimeHash ||
      binding.operatorPrincipalSha256 !== design.plan.operatorPrincipalSha256 || binding.runtimeHash !== design.plan.runtimeHash ||
      binding.sourceManifestHash !== D.fingerprint(design.plan.sourceHashes) ||
@@ -88,4 +93,4 @@ function check(permit, {design, batchNumber, project, db, operation = 'migrate',
      design.plan.previousBatchReceiptHash !== p.previousBatchReceiptHash) throw Error('TRUSTED_REFRESHED_PERMIT_REQUIRED');
  return p;
 }
-module.exports = {PLAN, BATCH, SCOPES, environment, validate, renew, admit, check, approval};
+module.exports = {PLAN, BATCH, SCOPES, environment, validate, renew, admit, check, approval, attemptId};

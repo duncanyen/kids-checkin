@@ -3,6 +3,15 @@ if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8095'||process.env.GOOGLE_CL
 const sdk=require('../scripts/firebase-admin-sdk.cjs'),{initializeApp,deleteApp}=sdk('firebase-admin/app'),{getFirestore,Timestamp}=sdk('firebase-admin/firestore'),{setup,W,D}=require('./helpers/rebased-batch-fixture.cjs'),Core=require('../scripts/lib/refreshed-second-batch-executor.cjs');
 const app=initializeApp({projectId:'demo-nexus-private-farm'},'rebased-write-tests'),db=getFirestore(app);after(()=>deleteApp(app));
 const executor=f=>Core.createExecutor(f);
+test('actual Firestore: run uses the attempt ID produced by the reviewed entry binding, not a short fixture ID',async()=>{
+ const Entry=require('../scripts/refresh-second-batch-entry.cjs'),f=await setup(db);
+ const bound=Entry.binding({design:f.design,op:{sourceSha256:{}}});
+ assert.equal(bound.attemptId.length,74);assert.equal(D.requestId(bound.attemptId),bound.attemptId);
+ const result=await executor(f).run({attemptId:bound.attemptId});assert.equal(result.complete,true);
+ const receipt=(await db.doc('ops_weapon_migration_batch_runs/'+f.design.batch.batchPlanHash).get()).data();
+ assert.equal(receipt.attemptId,bound.attemptId);assert.equal(receipt.status,'complete');
+ const check=await executor(f).postcheck();assert.equal(check.complete,true);
+});
 test('actual Firestore: exact new five migrate once under concurrent workers; new katana and newest nonweapon assets survive; old first receipt/assets untouched',async()=>{
  const f=await setup(db),firstBefore=await Promise.all(f.firstRows.map(r=>db.doc(r.farmPath).get())),receiptRef=db.doc('ops_weapon_migration_batch_runs/'+f.design.batches[0].batchPlanHash),beforeReceipt=(await receiptRef.get()).data(),row=f.rows[0];await db.doc(row.farmPath).update({'farm.coins':654321,'farm.refinementStones':17,'farm.eggs':99,'farm.timestamp':Timestamp.fromMillis(1700000000000)});
  const results=await Promise.allSettled([executor(f).run({attemptId:'concurrent-a'}),executor(f).run({attemptId:'concurrent-b'})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);const result=results.find(r=>r.status==='fulfilled').value;assert.equal(result.complete,true);assert.equal(result.assetAudit.filter(a=>a.writes.some(w=>w.kind==='farm')).length,10);assert.equal(result.assetAudit.flatMap(a=>a.writes).filter(w=>w.kind==='farm').every(w=>w.unchanged),true);

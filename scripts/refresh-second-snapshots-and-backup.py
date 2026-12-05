@@ -14,9 +14,11 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import uuid
+import urllib.request
 from zoneinfo import ZoneInfo
 
-SOURCE_HASH = 'df15b5713c41206dee18317cdb5fc15d5e93e32c6be62749259739933e451916'
+SOURCE_HASH = '36226cd0f03b6f55f51b2b00fbc5efe9ef34f57e80f099b726112b969f5336e0'
+SEED_SOURCE_HASH = 'df15b5713c41206dee18317cdb5fc15d5e93e32c6be62749259739933e451916'
 SEED_PLAN = 'd557bf4e892d9fde42952c81d33b71956edeb6e0be544111d57a638a3de0d784'
 PREFIX = 'gs://homebasedb-refinement-backup-476832900272/weapon-migration-snapshots/'
 READ_MODES = {'prepare', 'capture', 'verify-upload', 'bind', 'review'}
@@ -60,7 +62,7 @@ def verify_source(prepared, seed=False):
     spec = read_json(prepared / 'operation.private.json')
     if (spec.get('mode') != 'REFRESHED_SECOND_WRITE_KIT' or spec.get('project') != 'homebasedb' or
             spec.get('database') != '(default)' or (seed and spec.get('planHash') != SEED_PLAN) or
-            len(spec.get('sourceSha256', {})) != 14 or fingerprint(spec['sourceSha256']) != SOURCE_HASH):
+            len(spec.get('sourceSha256', {})) != 14 or fingerprint(spec['sourceSha256']) != (SEED_SOURCE_HASH if seed else SOURCE_HASH)):
         raise ValueError('EXACT_REVIEWED_SECOND_SOURCE_REQUIRED')
     for name, expected in spec['sourceSha256'].items():
         if (str(PurePosixPath(name)) != name or not name.startswith(('scripts/', 'game-admin/')) or
@@ -82,6 +84,15 @@ class Runner:
             raise ValueError('MIGRATION_AND_OTHER_WRITE_ENTRY_OPERATIONS_FORBIDDEN')
         verify_source(prepared)
         entry = prepared / 'source/scripts/refresh-second-batch-entry.cjs'
+        self._invoke(entry, operation, *args)
+
+    def prepare_toolkit(self, toolkit, parent, prepared):
+        entry = toolkit / 'scripts/refresh-second-batch-entry.cjs'
+        self._invoke(entry, 'prepare', '--parent-prepared', parent, '--output', prepared)
+
+    def _invoke(self, entry, operation, *args):
+        if operation not in READ_MODES:
+            raise ValueError('MIGRATION_AND_OTHER_WRITE_ENTRY_OPERATIONS_FORBIDDEN')
         result = subprocess.run([str(self.node), str(entry), operation, *map(str, args)],
                                 capture_output=True, text=True)
         tag = operation + '-' + uuid.uuid4().hex
@@ -136,6 +147,45 @@ def validate_proposal(prepared, package):
             hashlib.sha256(archive.read_bytes()).hexdigest() != p['archiveSha256']):
         raise ValueError('PRIVATE_ARCHIVE_OR_DESTINATION_MISMATCH')
     return p
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def download_toolkit(work, commit):
+    if not re.fullmatch('[a-f0-9]{40}', commit or ''):
+        raise ValueError('EXACT_FIXED_SOURCE_COMMIT_REQUIRED')
+    base = 'https://raw.githubusercontent.com/duncanyen/kids-checkin/' + commit
+    opener = urllib.request.build_opener(NoRedirect())
+
+    def fetch(name, limit):
+        with opener.open(base + '/' + name, timeout=45) as response:
+            data = response.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError('PUBLISHED_SOURCE_TOO_LARGE')
+        return data
+
+    raw = fetch('scripts/refreshed-second-sources.json', 65536)
+    manifest = json.loads(raw)
+    files = manifest.get('files', {})
+    if manifest.get('schema') != 1 or len(files) != 14 or fingerprint(files) != SOURCE_HASH:
+        raise ValueError('EXACT_FIXED_SOURCE_MANIFEST_REQUIRED')
+    toolkit = work / 'fixed-toolkit'
+    for name, expected in files.items():
+        if (str(PurePosixPath(name)) != name or not name.startswith(('scripts/', 'game-admin/')) or
+                any(part in ('', '.', '..') for part in name.split('/'))):
+            raise ValueError('SAFE_PUBLISHED_SOURCE_PATH_REQUIRED')
+        data = fetch(name, 4 * 1024 * 1024)
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError('FIXED_SOURCE_HASH_MISMATCH')
+        target = toolkit / name
+        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with target.open('xb') as out:
+            out.write(data)
+    (toolkit / 'scripts/refreshed-second-sources.json').write_bytes(raw)
+    return toolkit
 
 
 def finish(runner, work, prepared, package, allow_historical=False):
@@ -215,8 +265,9 @@ def workflow(args):
     print('私人作業目錄：' + str(work), flush=True)
     runner = Runner(work)
     prepared, package = work / 'base-prepared', work / 'package'
+    toolkit = download_toolkit(work, args.source_commit)
     print('重新核對現況並建立新計畫；過期舊包保留，不延長其日期', flush=True)
-    runner.node_operation(seed, 'prepare', '--parent-prepared', spec['parentPrepared'], '--output', prepared)
+    runner.prepare_toolkit(toolkit, spec['parentPrepared'], prepared)
     runner.node_operation(prepared, 'capture', '--prepared-dir', prepared, '--output', package)
     p = runner.validate_package(prepared, package)
     save(work, 'flow.private.json', {'preparedDirectory': str(prepared), 'packageDirectory': str(package),
@@ -231,10 +282,11 @@ def main():
     mode.add_argument('--refresh-and-backup', action='store_true')
     mode.add_argument('--verify-only', action='store_true')
     parser.add_argument('--seed-prepared', type=Path)
+    parser.add_argument('--source-commit')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if args.refresh_and_backup and args.seed_prepared is None:
-        parser.error('--seed-prepared is required for --refresh-and-backup')
+    if args.refresh_and_backup and (args.seed_prepared is None or args.source_commit is None):
+        parser.error('--seed-prepared and --source-commit are required for --refresh-and-backup')
     os.umask(0o077)
     workflow(args)
 

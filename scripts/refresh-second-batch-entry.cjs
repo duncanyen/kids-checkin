@@ -175,7 +175,7 @@ function binding(loaded, proof=null) {
  return {mode:'REFRESHED_SECOND_FINAL_ENTRY', project:'homebasedb', database:'(default)', farmCount:5,
   planHash:design.planHash,batchPlanHash:design.batch.batchPlanHash,operationSpecHash:D.fingerprint(op),
   sourceManifestHash:D.fingerprint(op.sourceSha256),runtimeHash:design.plan.runtimeHash,operatorPrincipalSha256:design.plan.operatorPrincipalSha256,
-  previousBatchReceiptHash:design.plan.previousBatchReceiptHash,attemptId:'refreshed-second-'+design.batch.batchPlanHash,
+  previousBatchReceiptHash:design.plan.previousBatchReceiptHash,attemptId:Policy.attemptId(design.batch.batchPlanHash),
   scopes:design.plan.farms.map(r=>({scopeHash:r.scopeHash,farmPlanHash:r.farmPlanHash,sourceFingerprint:r.sourceFingerprint})),
   preflightHash:proof?.proposal.preflightHash ?? null,snapshotProofHash:proof?.proofHash ?? null,
   snapshotArchiveSha256:proof?.proposal.archiveSha256 ?? null,snapshotGeneration:proof?.generation ?? null,
@@ -215,6 +215,7 @@ async function main(args=process.argv.slice(2)) {
     entryBindingHash:review.entryBindingHash,sourceManifestHash:D.fingerprint(pins),farmCount:5,
     expectedPaidWeapons:design.plan.farms.reduce((n,r)=>n+r.expectedPaidWeapons,0),planExpiresAt:new Date(design.plan.expiresAt).toISOString(),
     firstBatchCurrentAssetsVerified:true,secondBatchLegacyChecksPassed:true,credentialMode:evidence.live.credentialMode,
+    historicalLocalAttemptMarkerPreserved:fs.existsSync(path.join(require('node:os').homedir(),'.nexus-refreshed-second-attempt-'+Policy.BATCH+'.json')),
     statisticsAllEightClosed:true,writeExecutorPrepared:true,blockers:review.blockers,freshSnapshotsCreated:false,
     cloudWrites:false,productionWrites:false,migrationAuthorized:false,migrationExecuted:false,featureActivation:false,preparedDirectory:dir};
    save(dir,'summary.json',report);console.log(JSON.stringify(report,null,2));return report;
@@ -400,7 +401,8 @@ async function laterOperations(operation,opts){
     migrationExecuted:false,featureActivation:false,runDirectory:run};save(run,'summary.json',report);console.log(JSON.stringify(report,null,2));return report;
   }
   const permit=Policy.admit({binding:reviewed.binding,entryBindingHash:reviewed.entryBindingHash,design:loaded.design,live:evidence.live,operation});
-  const marker=path.join(require('node:os').homedir(),'.nexus-refreshed-second-attempt-'+Policy.BATCH+'.json');
+  D.requestId(reviewed.binding.attemptId); // Validate before reserving any local attempt or invoking the writer.
+  const marker=path.join(require('node:os').homedir(),'.nexus-refreshed-second-v2-attempt-'+Policy.BATCH+'.json');
   if(operation==='migrate')G.reserveAttempt(marker,{entryBindingHash:reviewed.entryBindingHash,attemptId:reviewed.binding.attemptId,runDirectory:run});
   else{const old=json(marker);if(old.entryBindingHash!==reviewed.entryBindingHash||old.attemptId!==reviewed.binding.attemptId)throw Error('EXACT_ORIGINAL_ATTEMPT_REQUIRED');}
   save(run,'approval.private.json',{operation,entryBindingHash:reviewed.entryBindingHash,attemptId:reviewed.binding.attemptId});
