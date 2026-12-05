@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "files": {
+    "scripts/review-seven-farm-admission.cjs": "1c65356d5b6795bc2b84a124b5b4bfad67e52a5bff1e6709e9fbcee081ee4cd4",
+    "scripts/review-current-batch-weapon-assets.cjs": "c230e9fbe4c89d6609ab8dd2b04b0c9266c9c064d2138e390558f1f122837797",
+    "game-admin/functions/domain.cjs": "dc0b86c3ee865e383449222824f9e4af7ba283cc4257801d32f3f59558c355f8",
+    "game-admin/functions/weapon-repository.cjs": "43e6e37c3405c2d51f065eb669c82f7964f10fed589846729f7f02452ecf3518",
+    "game-admin/functions/refinement-core.cjs": "b046b238e63e6c9c5d33d7e3069ab394cba37d7b5f4f438866ae880360196185",
+    "game-admin/functions/refinement-release.cjs": "c59d57c21da0fa7de728d27d5e75b47f2a977f9e9898e11322dae472b5683d32",
+    "game-admin/functions/refinement-config.cjs": "03e5dbfcfb632747a17e630303860adda0e7799134b0fec4f27e44c71092a688",
+    "game-admin/functions/refinement-reset-config.cjs": "d766ae899559734ccd4f4b397760f3395ff1803fc2a1bd3ccf323721dd0f1eaa",
+    "game-admin/functions/refinement-stone-rewards.cjs": "c9a4fd317729f288a45c7ebdf65ccc89c94fdabe3473e434cbeea4953a8f0c80",
+    "game-admin/functions/transaction-reads.cjs": "208318a95d4cc8f365ad07109ca3c3619196a0f599f39691eda8637f34b74a61",
+    "game-admin/functions/chests.cjs": "b096d72395d3b0a1e744445e102a4049d0f9741f9e0f0139ac967fed64843348",
+    "game-admin/functions/combat-balance.cjs": "918b893f4a9e9205a9c26253e215719275cb0fed8a73554f9b15ab13c52ea3b3"
+  }
+}
