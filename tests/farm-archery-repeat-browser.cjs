@@ -11,12 +11,12 @@ const html=`<!doctype html><html><body style="margin:0"><script src="/phaser.js"
 import {ArcheryControls} from '/js/farm/archery.js';
 import {configureFarmViewport} from '/js/farm/viewport.js';
 class Scene extends Phaser.Scene {
- preload(){for(const key of ['shortbow','huntingbow','paladinbow','arrow'])this.load.image(key,'/assets/farm/'+key+'.png');this.load.image('ui_wood','/assets/farm/ui-wood.webp');}
+ preload(){for(const key of ['shortbow','huntingbow','paladinbow','kingbow','arrow'])this.load.image(key,'/assets/farm/'+key+'.png');this.load.image('ui_wood','/assets/farm/ui-wood.webp');}
  create(){
   configureFarmViewport(this);
   window.clock=1000;Object.defineProperty(this.time,'now',{get:()=>window.clock,set:()=>{},configurable:true});
   this.registry.set('farmLoadState',{phase:'ready'});
-  this.farmData={shortbow:1,huntingbow:1,paladinbow:1,equippedBow:'shortbow',equippedWeapon:'club'};
+  this.farmData={shortbow:1,huntingbow:1,paladinbow:1,kingbow:1,equippedBow:'shortbow',equippedWeapon:'club'};
   this.gardenBounds={left:0,right:390,top:600,bottom:800};
   const addImage=this.add.image.bind(this.add);this.add.image=(x,y,key,...args)=>{if(key==='arrow')window.shots++;return addImage(x,y,key,...args);};
   window.scene=this;window.shots=0;window.hits=0;window.attackReady=true;
@@ -61,10 +61,17 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
   async function up(kind,cancel=false){if(kind==='mouse')await page.mouse.up();else await touch.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});}
   const count=()=>page.evaluate(()=>shots);
   const results=[];
-  for(const verified of [false,true])for(const weapon of ['shortbow','huntingbow','paladinbow'])for(const kind of ['mouse','touch']){
+  for(const verified of [false,true])for(const weapon of ['shortbow','huntingbow','paladinbow','kingbow'])for(const kind of ['mouse','touch']){
    await page.evaluate(({weapon,verified})=>{scene.scale.resize(390,844);clock=1000;shots=0;start(weapon,verified);}, {weapon,verified});
    const geometry=await page.evaluate(()=>({width:controls.bow.displayWidth,height:controls.bow.displayHeight,hitWidth:controls.bow.input.hitArea.width,frameWidth:controls.bow.width}));assert.equal(geometry.width,88);assert.equal(geometry.height,88);assert.equal(geometry.hitWidth,geometry.frameWidth,'touch target covers the current bow texture');
-   await down(kind);await move(kind);await up(kind);assert.equal(await count(),1,'first arrow');
+   const pose=await page.evaluate(()=>({flip:controls.bow.flipX,rotation:controls.bow.rotation}));
+   assert.equal(pose.flip,weapon==='kingbow','only kingbow combat art is mirrored');
+   assert.ok(Math.abs(pose.rotation-(-Math.PI/2+(weapon==='kingbow'?Math.PI/8:0)))<1e-9,'idle bow faces the same shooting direction');
+   await down(kind);await move(kind);
+   if(!verified){const aim=await page.evaluate(()=>({rotation:controls.bow.rotation,angle:Math.atan2(controls.velocity.y,controls.velocity.x)}));assert.ok(Math.abs(aim.rotation-aim.angle-(weapon==='kingbow'?Math.PI/8:0))<1e-9,'draw tracks aim with only the artwork correction');}
+   if(weapon==='kingbow'&&kind==='mouse'&&!verified)await page.screenshot({path:'/tmp/kingbow-corrected-draw.png'});
+   await up(kind);assert.equal(await count(),1,'first arrow');
+   assert.ok(Math.abs((await page.evaluate(()=>controls.bow.rotation))-pose.rotation)<1e-9,'release restores corrected idle orientation');
    // Begin the next draw just 10ms after release, hold through the cooldown, then fire.
    await page.evaluate(()=>clock=1010);await down(kind);
    assert.ok(await page.evaluate(()=>!!controls.drag),`${weapon}/${kind}/${verified}: cooldown must not discard the next draw`);
@@ -101,6 +108,9 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    await page.evaluate(()=>encounter.result='clear');await page.waitForFunction(()=>controls.destroyed);
    results.push({weapon,kind,verified,passed:true});
   }
+  await page.evaluate(()=>{start('kingbow',false);scene.farmData.equippedBow='paladinbow';controls.refresh();});
+  assert.equal(await page.evaluate(()=>controls.bow.flipX),false,'switching to another bow clears kingbow mirroring');
+  assert.ok(Math.abs((await page.evaluate(()=>controls.bow.rotation))+Math.PI/2)<1e-9);
   // A finger may leave the canvas into the surrounding document while drawing.
   await page.setViewportSize({width:390,height:940});
   for(const verified of [false,true])for(const kind of ['mouse','touch']){
@@ -118,7 +128,7 @@ new Phaser.Game({type:Phaser.CANVAS,width:390,height:844,scene:Scene,audio:{noAu
    const {inputSnapshot,evaluateInputs}=await import('/js/farm/verified-combat.js');
    const {makeCombatSnapshot}=await import('/js/farm/combat-damage.js');
    clock=110000;shots=0;window.inputIds=[];window.inputAttempt=0;
-   let server=inputSnapshot({...makeCombatSnapshot({paladinbow:1,equippedBow:'paladinbow'},'raven','isolated'),id:'isolated',kind:'raven',health:50000,attacks:{melee:0,ranged:0},startedAt:100000,approachEndsAt:100000,deadline:220000});
+   let server=inputSnapshot({...makeCombatSnapshot({paladinbow:1,kingbow:1,equippedBow:'paladinbow'},'raven','isolated'),id:'isolated',kind:'raven',health:50000,attacks:{melee:0,ranged:0},startedAt:100000,approachEndsAt:100000,deadline:220000});
    const receipts=new Map();window.realInput=createVerifiedInputClient(server,{now:()=>clock,request:async(p,id)=>{
     inputIds.push(id);inputAttempt++;
     if(inputAttempt===2)throw Object.assign(Error('pending receipt'),{code:'ops/recovery-pending'});

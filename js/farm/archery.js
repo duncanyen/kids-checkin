@@ -28,7 +28,7 @@ export class ArcheryControls {
             this.meleeLabel.setPosition(melee.x,melee.y+labelGap);
             const verified=this.encounter.battle?.inputProtocol===1?arenaProjection(s).to(ARENA.bow):bow;this.bow.setPosition(verified.x,verified.y);this.button.setPosition(button.x,button.y);this.label.setPosition(button.x,button.y+labelGap);this.help.setPosition(help.x,help.y);
             // Parent/visual viewport notifications must not discard a held gesture.
-            if(this.drag){this.drag.origin={x:this.bow.x,y:this.bow.y};this.aim(this.drag.pointer);}else this.bow.setRotation(-Math.PI/2);
+            if(this.drag){this.drag.origin={x:this.bow.x,y:this.bow.y};this.aim(this.drag.pointer);}else this.pointBow(-Math.PI/2);
         };
         s.events.on('farm-viewport-resize',this.layout);this.layout();
         const select=ranged=>{if(!ranged&&this.encounter.spec.flying||ranged&&!this.getBow())return;if(this.selected===ranged)return;this.selected=ranged;this.cancel();if(this.encounter.battle)recordBattleModeSwitch(this.encounter.battle.id,ranged?'ranged':'melee',this.encounter.battle);this.refresh();};
@@ -52,15 +52,21 @@ export class ArcheryControls {
     }
     ready(){return this.scene.registry.get('farmLoadState')?.phase==='ready'&&(!this.encounter.battle||canAttackBackendBattle(this.encounter.battle));}
     getBow(){return equippedBow(this.scene.myFarmData||this.scene.farmData);}
+    pointBow(rotation){
+        // Other bow art faces right. King's bow faces left with a 22.5° tilt;
+        // normalize only its combat image before applying the shared aim angle.
+        const king=this.getBow()?.icon==='kingbow';
+        this.bow.setFlipX(king).setRotation(rotation+(king?Math.PI/8:0));
+    }
     aim(pointer){
         const p=pointer.positionToCamera(this.scene.cameras.main);
         if(this.encounter.battle?.inputProtocol===1){const projection=arenaProjection(this.scene);this.verifiedPull=boundedArenaPull(projection.from(p),ARENA);this.velocity=this.verifiedPull?launchVelocity(ARENA.bow,this.verifiedPull):null;this.path.clear();if(this.velocity)for(let t=0;t<1.5;t+=.055){const point=projection.to(arrowPoint(ARENA.bow,this.velocity,t));this.path.fillStyle(0xffedb2,.8).fillCircle(point.x,point.y,2);}return;}
         this.velocity=launchVelocity(this.drag.origin,p);this.path.clear();
         if(!this.velocity)return;
-        this.bow.setRotation(Math.atan2(this.velocity.y,this.velocity.x));
+        this.pointBow(Math.atan2(this.velocity.y,this.velocity.x));
         for(let t=0;t<1.5;t+=.055){const p=arrowPoint(this.drag.origin,this.velocity,t);this.path.fillStyle(0xffedb2,.8).fillCircle(p.x,p.y,2);}
     }
-    cancel(){this.drag=null;this.velocity=null;this.verifiedPull=null;this.path.clear();this.bow.setRotation(-Math.PI/2);}
+    cancel(){this.drag=null;this.velocity=null;this.verifiedPull=null;this.path.clear();this.pointBow(-Math.PI/2);}
     release(pointer){
         if(!this.drag||this.drag.id!==pointer.id)return;
         this.aim(pointer);const origin=this.drag.origin,velocity=this.velocity,pull=this.verifiedPull,bow=this.getBow();this.cancel();
@@ -92,6 +98,7 @@ export class ArcheryControls {
         if(bow&&this.bow.texture.key!==bow.icon){
             this.bow.setTexture(bow.icon).setDisplaySize(88,88);
             this.bow.input?.hitArea?.setTo(0,0,this.bow.width,this.bow.height);
+            if(this.drag)this.aim(this.drag.pointer);else this.pointBow(-Math.PI/2);
         }
         this.encounter.rangedWeapon=this.selected?bow:null;
     }
