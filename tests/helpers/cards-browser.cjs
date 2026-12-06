@@ -54,7 +54,7 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  const chest=page.locator('[data-result-kind=chest]');await chest.getByRole('button',{name:'開啟',exact:true}).waitFor();assert.match(await chest.innerText(),/豐收母雞卡 100%/);
  await chest.getByRole('button',{name:'開啟',exact:true}).tap();await chest.locator('.farm-chest-reward').filter({hasText:'豐收母雞卡・普卡'}).waitFor();
  assert.deepEqual(db.data.get(path).cards.harvest_hen,[1,2,0,0,0]);assert.equal(own().chestCount,0);await page.screenshot({path:'/tmp/gugu-cards-chest.png'});await chest.getByRole('button',{name:'確定',exact:true}).tap();
- seed([1,1,1,1,1]);await page.setViewportSize({width:1280,height:1000});await launch.tap();await panel.locator('.collection-grid img[alt="梵天雞"]').waitFor();
+ seed([6,3,3,2,1]);await page.setViewportSize({width:1280,height:1000});await launch.tap();await panel.locator('.collection-grid img[alt="梵天雞"]').waitFor();
  const images=await panel.locator('.collection-grid img').evaluateAll(nodes=>nodes.map(n=>({alt:n.alt,src:n.getAttribute('src')})));
  assert.deepEqual(images.map(n=>n.alt),['母雞','烏骨雞','布雷斯雞','日本長尾雞','梵天雞']);
  assert.equal(new Set(images.map(n=>n.src)).size,5);
