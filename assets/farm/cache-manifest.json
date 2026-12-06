@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "a09268b24990b3e235f0",
+  "revision": "cd7f13f7aa535c356c7f",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -18,6 +18,7 @@
     "assets/farm/bresse-sheet.json": "f27e2fb1c28c89e6e898",
     "assets/farm/bresse-sheet.png": "39287ec51122658871ba",
     "assets/farm/cabbage.webp": "e0afdec89fb254255abd",
+    "assets/farm/cards/v1/harvest-hen.webp": "3f1280ecca73bf5b70e7",
     "assets/farm/catalog/v1/ancient_stone.webp": "cb3e8c2a2860ed3b16b6",
     "assets/farm/catalog/v1/battleaxe.webp": "d515fce9240c8625b63c",
     "assets/farm/catalog/v1/bresse.webp": "54d0490ec3c8307974b1",

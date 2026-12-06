@@ -10,6 +10,9 @@ export const BREEDS = Object.freeze({
 });
 export const breedOf = hen => BREEDS[hen?.breed] ? hen.breed : 'hen';
 export const coopCapacity = level => level >= 3 ? 20 : level >= 2 ? 10 : 3;
+// UI uses the server projection; authoritative transactions replace it from protected card ownership.
+export const productionSpeedBp=farm=>Number.isInteger(farm.cardProductionSpeedBp)&&farm.cardProductionSpeedBp>=0&&farm.cardProductionSpeedBp<=1000?farm.cardProductionSpeedBp:0;
+export const productionInterval=(farm,breed)=>BREEDS[breed].interval*10000/(10000+productionSpeedBp(farm));
 const count = n => Math.max(0, Math.floor(Number(n) || 0));
 export function poultryState(farm, now = Date.now()) {
     const legacy = farm.poultryVersion !== 2;
@@ -39,10 +42,11 @@ export function settlePoultry(farm, now = Date.now()) {
         const config = BREEDS[breed], capacity = birds.length * config.daily;
         for (const h of birds) {
             if (h.isSick || h.pausedFull) continue;
-            const ticks = Math.max(0, Math.floor((now - h.laidAt) / config.interval));
+            const interval=productionInterval(farm,breed);
+            const ticks = Math.max(0, Math.floor((now - h.laidAt) / interval));
             const added = Math.min(ticks, Math.max(0, capacity - state.ready[breed]));
             state.ready[breed] += added; produced += added;
-            h.laidAt += ticks * config.interval;
+            h.laidAt += ticks * interval;
         }
         if (birds.length && state.ready[breed] >= capacity) {
             for (const h of birds) if (!h.pausedFull) { h.laidAt = now; h.pausedFull = true; }
@@ -65,7 +69,7 @@ export function productionChanged(farm, now) {
 export function nextEggStatus(farm, now = Date.now()) {
     const state = poultryState(farm, now);
     const active = state.hens.filter(h => !h.isSick && !h.pausedFull);
-    const next = active.map(h => ({ id: h.id, breed: h.breed, dueAt: h.laidAt + BREEDS[h.breed].interval, ms: Math.max(0, BREEDS[h.breed].interval - (now - h.laidAt)) })).sort((a, b) => a.dueAt - b.dueAt)[0];
+    const next = active.map(h => ({ id: h.id, breed: h.breed, dueAt: h.laidAt + productionInterval(farm,h.breed), ms: Math.max(0, productionInterval(farm,h.breed) - (now - h.laidAt)) })).sort((a, b) => a.dueAt - b.dueAt)[0];
     return { next, hens: state.hens.length, eggs: Object.values(state.ready).reduce((a, b) => a + b, 0), full: state.hens.length > 0 && state.hens.every(h => h.pausedFull) };
 }
 export function releaseFullClocks(state, now) {
@@ -139,4 +143,16 @@ export function feedPoultry(farm, item, breed, now = Date.now()) {
     for (const h of healthy) h.laidAt -= (item === 'worms' ? 30 : 60) * 60000;
     const accelerated = settlePoultry({ ...farm, ...Object.fromEntries(Object.entries(poultryPatch(state)).map(([key, value]) => [key.slice(5), value])) }, now);
     return { ...poultryPatch(accelerated), [`farm.${item}`]: farm[item] - 1 };
+}
+
+/** Settle with the old rate; preserve each healthy bird's fractional progress at activation time. */
+export function changeProductionSpeed(farm,newRate,now){
+ if(!Number.isInteger(newRate)||newRate<0||newRate>1000)throw Error('產蛋加成超出範圍');
+ const state=settlePoultry(farm,now),next={...farm,cardProductionSpeedBp:newRate};
+ for(const hen of state.hens){
+  if(hen.isSick||hen.pausedFull)continue;
+  const progress=Math.min(1,Math.max(0,(now-hen.laidAt)/productionInterval(farm,hen.breed)));
+  hen.laidAt=now-progress*productionInterval(next,hen.breed);
+ }
+ return{...poultryPatch(state),'farm.cardProductionSpeedBp':newRate};
 }
