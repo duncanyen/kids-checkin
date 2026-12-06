@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "cd7f13f7aa535c356c7f",
+  "revision": "b00059aa681836d87885",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -19,6 +19,10 @@
     "assets/farm/bresse-sheet.png": "39287ec51122658871ba",
     "assets/farm/cabbage.webp": "e0afdec89fb254255abd",
     "assets/farm/cards/v1/harvest-hen.webp": "3f1280ecca73bf5b70e7",
+    "assets/farm/cards/v2/harvest-brahma.webp": "f52009686c59f184d4bf",
+    "assets/farm/cards/v2/harvest-bresse.webp": "45de107692923ab02a19",
+    "assets/farm/cards/v2/harvest-onagadori.webp": "0e8ac33c96e60488c2bc",
+    "assets/farm/cards/v2/harvest-silkie.webp": "3a11e251f167240f4768",
     "assets/farm/catalog/v1/ancient_stone.webp": "cb3e8c2a2860ed3b16b6",
     "assets/farm/catalog/v1/battleaxe.webp": "d515fce9240c8625b63c",
     "assets/farm/catalog/v1/bresse.webp": "54d0490ec3c8307974b1",
