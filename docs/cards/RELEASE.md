@@ -41,3 +41,12 @@
 暫停僅將「新寶箱卡片掉落」改為關閉並填原因。已取得寶箱沿用快照，既有卡片與產蛋加成保留。正式資料尚無卡片時，保存的原始 ZIP、Hosting version 及 main 父提交可作經審查的回復基準；已有卡片後不得盲目退回忽略倍率的舊後端，應保留相容結算並向前修復。
 
 本次發布工具隔離測試為 mock 雲端 API，不是正式部署或 Firestore Emulator；卡片功能的瀏覽器與服務測試限制見 VALIDATION.md。
+
+
+## 卡面與村落介面獨立發布
+
+UI v3 來源 `111b2b6ac6d52d59b31a76fcd9ae562a187117d5`。發布以已完成初版的 `434e7fc4313e84a60901e4f1ff6bb39a4d0e9337` 為父提交，隔離加入 11 個玩家檔案，發布提交 `3fa29131fcaf05360bc5a06af4f3bb1fb606cb10`。不合併開發分支，不更新 Functions、Admin Hosting、掉卡設定、精煉或玩家資料。
+
+`scripts/verify-card-village-ui-publication.py` 是此版本的唯讀公開檔案後檢，無須 GCP 登入。不應以初版工具要求 main 仍等於舊提交的結果判定這次 UI 更新失敗，也不可重跑初版 execute。
+
+本環境 GitHub Pages 連線遭 proxy 403 阻擋，main 推送與 Git 內容可核對；Pages 公開內容仍須在可連線的 Cloud Shell 執行新版後檢，不宣稱已完成公開驗證。人工驗收須確認 PWA 更新後的雞種卡圖、未知階級問號、木框及按鈕樣式。
