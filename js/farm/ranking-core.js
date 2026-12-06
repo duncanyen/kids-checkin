@@ -1,8 +1,8 @@
 // Each contest uses new fields so archived scores remain intact.
-export const THEFT_RANKING_START = Date.parse('2026-11-30T06:00:00+08:00');
-export const THEFT_RANKING_END = Date.parse('2026-12-07T00:00:00+08:00');
-export const THEFT_RANKING_FIELD = 'stolenEggs20261130';
-export const MONSTER_RANKING_FIELD = 'monsterKills20261130';
+export const THEFT_RANKING_START = Date.parse('2026-12-07T06:00:00+08:00');
+export const THEFT_RANKING_END = Date.parse('2026-12-14T00:00:00+08:00');
+export const THEFT_RANKING_FIELD = 'stolenEggs20261207';
+export const MONSTER_RANKING_FIELD = 'monsterKills20261207';
 export const RANKING_MONSTERS = Object.freeze(['wolf','tiger','mole','dragon','eagle','cobra','gorilla','giant','hornet','raven']);
 function scorePatch(farm, field, {now = Date.now(), publicVillage = false} = {}) {
     if (!publicVillage || !Number.isFinite(now) || now < THEFT_RANKING_START || now >= THEFT_RANKING_END) return {};
@@ -20,7 +20,7 @@ export function monsterRankingPatch(farm, options = {}) {
 export function theftRankingStatus(now = Date.now()) {
     return now < THEFT_RANKING_START ? '尚未開始' : now >= THEFT_RANKING_END ? '已截止' : '記錄中';
 }
-const period = '記錄期間：2026/11/30 06:00:00～2026/12/07 00:00:00（台灣時間）';
+const period = '記錄期間：2026/12/07 06:00:00～2026/12/14 00:00:00（台灣時間）';
 export const FARM_RANKINGS = Object.freeze({
     stolenEggs: { label: '偷蛋王', field: THEFT_RANKING_FIELD, unit: '顆', period,
         empty: '本期成功偷蛋紀錄',
