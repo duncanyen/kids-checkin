@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),crypto=requ
 const {MemoryDB}=require('./memory-db.cjs'),{createFarmTransactions}=require('../functions/farm-transactions.cjs'),D=require('../functions/domain.cjs'),E=require('../functions/encounters.cjs'),{CONFIG}=require('../functions/farm-combat.cjs');
 async function fixture(kind,{melee='ironhammer',bow='paladinbow',protocol=4}={}){
  const C=await import('../../js/farm/combat-rules.js'),M=await import('../../js/farm/combat-damage.js');
- const db=new MemoryDB();let stamp=Date.parse('2026-12-01T12:00:00+08:00');const actor={uid:'combat-test',accountId:'alice',groupId:'A'},pageId=crypto.randomUUID();
+ const db=new MemoryDB();let stamp=Date.parse('2026-12-08T12:00:00+08:00');const actor={uid:'combat-test',accountId:'alice',groupId:'A'},pageId=crypto.randomUUID();
  const farm={coins:1000,hens:1,hensState:[{id:'h',breed:'hen',laidAt:stamp}],poultryVersion:2,readyEggs:{hen:0,silkie:0,bresse:0,onagadori:0},eggsReady:0,lastLayTime:stamp,warehouseLimit:100,coopLevel:3,cleanliness:0,combatKills:{wolf:1},gardenCatchCount:1,equippedWeapon:melee,equippedBow:bow,[melee]:1,[bow]:1};
  db.data.set('groups/A',{members:['alice','bob'],farmVillageVisibility:'public'});for(const id of ['alice','bob'])db.data.set('groups/A/users/'+id,{farm:structuredClone(farm)});
  const monsters=structuredClone(E.DEFAULTS);for(const value of Object.values(monsters))value.enabled=false;monsters[kind].enabled=true;monsters[kind].visit={enabled:true,minLevel:1,rate:100};if(['mole','cobra','giant'].includes(kind))monsters[kind].interval=1;
@@ -46,7 +46,7 @@ test('variable-damage final hit grants one original loot/event/ranking result, e
   const f=await fixture(kind),battle=await f.start(),mode=['dragon','eagle','hornet'].includes(kind)?'ranged':'melee';let count=0,sum=0;while(sum<battle.health)sum+=f.M.hitDamage(battle,mode,count++);f.advance(battle.approachEndsAt-battle.startedAt+6000);
   if(count>1){const partial=await f.api.handle(f.req('battleAttack',{battleId:battle.id,mode,count:count-1,firstHit:0,combatVersion:2,damageVersion:4}));assert.ok(partial.result.health>0);await assert.rejects(f.api.handle(f.req('battleSettle',{battleId:battle.id})),/戰鬥尚未結束/);}
   await f.api.handle(f.req('battleAttack',{battleId:battle.id,mode,count:1,firstHit:count-1,combatVersion:2,damageVersion:4}));
-  const request=f.req('battleSettle',{battleId:battle.id}),first=await f.api.handle(request),again=await f.api.handle(request);assert.equal(first.result.outcome,'win');assert.deepEqual(first.result,again.result);assert.equal(f.own()[CONFIG[kind].item],1);assert.equal(f.own().monsterKills20261130,1);assert.equal((await f.db.collection('ops_verified_farm_events').get()).size,1);
+  const request=f.req('battleSettle',{battleId:battle.id}),first=await f.api.handle(request),again=await f.api.handle(request);assert.equal(first.result.outcome,'win');assert.deepEqual(first.result,again.result);assert.equal(f.own()[CONFIG[kind].item],1);assert.equal(f.own().monsterKills20261207,1);assert.equal((await f.db.collection('ops_verified_farm_events').get()).size,1);
  }
 });
 test('old pages receive a reload instruction before spawning a new incompatible fight',async()=>{
