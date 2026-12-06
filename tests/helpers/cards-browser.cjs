@@ -6,6 +6,12 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  assert.equal(calls.filter(c=>c.action==='listCards').length,0,'no collection request during entry or update loop');
  await launch.tap();await panel.locator('.collection-entry').first().waitFor();
  assert.equal(await panel.locator('.collection-card').count(),5);assert.equal(await panel.getByRole('button',{name:'合成銀卡',exact:true}).isDisabled(),true);assert.match(await panel.innerText(),/不占物品倉庫/);
+ assert.equal(await panel.locator('.collection-card.is-locked').count(),5);
+ assert.equal(await panel.locator('.collection-card img').count(),0,'unknown tiers never reveal or load breed artwork');
+ assert.equal(await panel.locator('.collection-card-question').count(),5);
+ assert.match(await panel.locator('.collection-card-mystery').first().evaluate(n=>getComputedStyle(n).backgroundImage),/conic-gradient/);
+ assert.equal(await panel.locator('.collection-card.is-locked').first().getAttribute('aria-label'),'普卡・未知圖鑑卡・尚未收集');
+ await page.screenshot({path:'/tmp/gugu-cards-mystery.png'});
  assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').input.enabled),false);
  await panel.getByRole('button',{name:'關閉',exact:true}).tap();assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').input.enabled),true);
  seed([3,0,0,0,0]);await launch.tap();await panel.getByRole('button',{name:'合成銀卡',exact:true}).waitFor();
@@ -13,6 +19,11 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  await page.waitForFunction(()=>document.querySelector('.collection-status')?.textContent.includes('合成成功'));
  assert.deepEqual(db.data.get(path).cards.harvest_hen,[0,1,0,0,0]);assert.equal(own().coins,coins);assert.equal(own().cardProductionSpeedBp,200);assert.equal(calls.filter(c=>c.action==='mergeCards').length,1);
  assert.match(await panel.locator('.collection-summary').innerText(),/銀卡.*2%/);
+ assert.equal(await panel.locator('.collection-grid img').count(),2,'consumed normal tier stays revealed after synthesis');
+ assert.equal(await panel.locator('.collection-grid img[alt="母雞"]').count(),1);
+ assert.equal(await panel.locator('.collection-grid img[alt="烏骨雞"]').count(),1);
+ assert.equal(await panel.locator('.collection-card.is-locked').count(),3,'higher tiers stay unknown');
+
  await panel.getByRole('button',{name:'繼續收藏',exact:true}).tap();
  for(const width of [320,390,768,1280]){
   await page.setViewportSize({width,height:width===320?640:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -43,5 +54,15 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  const chest=page.locator('[data-result-kind=chest]');await chest.getByRole('button',{name:'開啟',exact:true}).waitFor();assert.match(await chest.innerText(),/豐收母雞卡 100%/);
  await chest.getByRole('button',{name:'開啟',exact:true}).tap();await chest.locator('.farm-chest-reward').filter({hasText:'豐收母雞卡・普卡'}).waitFor();
  assert.deepEqual(db.data.get(path).cards.harvest_hen,[1,2,0,0,0]);assert.equal(own().chestCount,0);await page.screenshot({path:'/tmp/gugu-cards-chest.png'});await chest.getByRole('button',{name:'確定',exact:true}).tap();
+ seed([1,1,1,1,1]);await page.setViewportSize({width:1280,height:1000});await launch.tap();await panel.locator('.collection-grid img[alt="梵天雞"]').waitFor();
+ const images=await panel.locator('.collection-grid img').evaluateAll(nodes=>nodes.map(n=>({alt:n.alt,src:n.getAttribute('src')})));
+ assert.deepEqual(images.map(n=>n.alt),['母雞','烏骨雞','布雷斯雞','日本長尾雞','梵天雞']);
+ assert.equal(new Set(images.map(n=>n.src)).size,5);
+ await panel.locator('.collection-grid img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
+ await panel.screenshot({path:'/tmp/gugu-cards-breed-tiers.png'});
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await panel.locator('.collection-body').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+ await page.screenshot({path:'/tmp/gugu-cards-breed-mobile.png'});
+ await panel.getByRole('button',{name:'關閉',exact:true}).tap();
  assert.deepEqual(errors,[]);console.log('PASS cards: real Phaser fourth dock, five frames, disabled insufficient material, guaranteed merge, highest-only production, 320/390/768 layout and lost committed reply recovery; zero production requests');
 };

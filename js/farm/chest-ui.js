@@ -1,4 +1,5 @@
 import {CARD_TYPES,CARD_RARITIES} from './card-catalog.js';
+import {cardArtwork} from './card-art.js';
 import { catalogTexture } from './catalog-art.js';
 import { REFINEMENT_STONE } from './refinement-material.js';
 import { createFarmDialog } from './farm-dialog.js';
@@ -47,7 +48,7 @@ export function openChestInventory(scene){
         const row=(name,quantity,src)=>{const n=el('div','farm-chest-reward');if(src)n.append(image(src,''));n.append(el('span','',name),el('strong','','× '+quantity.toLocaleString('zh-TW')));rows.append(n);};
         if(result.coins>0||!result.items?.length)row('金幣',result.coins||0,icon(scene,{icon:'coin'}));
         for(const item of result.items||[])row(item.name,item.quantity,icon(scene,item));
-        for(const card of result.cards||[]){const type=CARD_TYPES[card.cardId];if(type)row(`${type.name}・${CARD_RARITIES[card.tier].name}`,card.quantity,type.image);}
+        for(const card of result.cards||[]){const type=CARD_TYPES[card.cardId];if(type)row(`${type.name}・${CARD_RARITIES[card.tier].name}`,card.quantity,cardArtwork(type,card.tier).image);}
         const notices=[];if(result.cards?.length)notices.push('圖鑑卡已加入收藏');if(result.coins>0)notices.push('金幣已加入餘額');if(result.items?.some(item=>item.kind==='stock'))notices.push('物品已放入倉庫');if(result.items?.some(item=>item.kind==='chicken'))notices.push('雞隻已送入雞舍');
         const note=el('p','farm-chest-note',notices.join('，')||'已完成開箱，本次金幣為 0');note.hidden=animate;
         const footer=el('footer','farm-chest-footer'),skip=button('跳過動畫',()=>{if(animation)animation.skip();sprite.src=BASE+'chest_open_static.png';reveal();}),confirm=button('確定',close);

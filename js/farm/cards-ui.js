@@ -3,16 +3,23 @@ import {farmCommand} from './backend-client.js';
 import {uncertainTransaction} from './transaction-journal.js';
 import {readGameContext} from '../game-context.js';
 import {CARD_RARITIES,CARD_TYPES,highestCardTier,cardEffectText} from './card-catalog.js';
+import {cardArtwork} from './card-art.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const button=(text,action,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=action;return b;};
 const scope=c=>JSON.stringify([c.user?.docId||null,c.groupId,c.accountId]);
 const uncertain=e=>uncertainTransaction(e)||e?.code==='ops/recovery-pending';
 export function cardFace(type,tier,{locked=false,compact=false}={}){
  const rarity=CARD_RARITIES[tier],card=el('article',`collection-card frame-${rarity.frame}${locked?' is-locked':''}${compact?' is-compact':''}`);
- card.setAttribute('aria-label',`${type.name}・${rarity.name}・${cardEffectText(type,tier)}${locked?'・尚未收集':''}`);
- const title=el('h3','collection-card-title',type.name),badge=el('span','collection-card-rarity',rarity.name),image=el('img','collection-card-art');
- image.src=type.image;image.alt=type.name;image.draggable=false;image.decoding='async';image.loading='lazy';
- card.append(title,badge,image,el('p','collection-card-effect','🥚 '+cardEffectText(type,tier)));
+ const art=cardArtwork(type,tier);
+ card.setAttribute('aria-label',locked?`${rarity.name}・未知圖鑑卡・尚未收集`:`${type.name}・${rarity.name}・${art.breed}・${cardEffectText(type,tier)}`);
+ const title=el('h3','collection-card-title',locked?'未知圖鑑卡':type.name),badge=el('span','collection-card-rarity',rarity.name);
+ let image;
+ if(locked){
+  image=el('div','collection-card-art collection-card-mystery');image.setAttribute('aria-hidden','true');image.append(el('span','collection-card-question','？'));
+ }else{
+  image=el('img','collection-card-art');image.src=art.image;image.alt=art.breed;image.draggable=false;image.decoding='async';image.loading='lazy';
+ }
+ card.append(title,badge,image,el('p','collection-card-effect',locked?'取得後解鎖':'🥚 '+cardEffectText(type,tier)));
  if(locked)card.append(el('span','collection-card-lock','尚未收集'));
  return card;
 }
@@ -37,7 +44,7 @@ export function openFarmCards(scene,{request=farmCommand,context=readGameContext
   if(types.length>1){const tabs=el('nav','collection-tabs');tabs.setAttribute('aria-label','圖鑑卡種類');for(const item of types){const tab=button(item.name,()=>{selected=item.id;render();});tab.setAttribute('aria-pressed',String(item.id===selected));tabs.append(tab);}body.append(tabs);}
   const grid=el('div','collection-grid');
   for(let tier=0;tier<5;tier++){
-   const rarity=CARD_RARITIES[tier],entry=el('section','collection-entry'),known=!!data.unlocked[type.id]?.[tier];entry.append(cardFace(type,tier,{locked:!known}),el('p','collection-owned',`持有 ${counts[tier].toLocaleString('zh-TW')} 張${tier===best?'・生效中':''}`));
+   const rarity=CARD_RARITIES[tier],entry=el('section','collection-entry'),known=counts[tier]>0||!!data.unlocked[type.id]?.[tier];entry.append(cardFace(type,tier,{locked:!known}),el('p','collection-owned',`持有 ${counts[tier].toLocaleString('zh-TW')} 張${tier===best?'・生效中':''}`));
    if(rarity.mergeCost){
     const cost=rarity.mergeCost,action=button(`合成${CARD_RARITIES[tier+1].name}`,()=>confirmMerge(type,tier),'collection-primary');action.disabled=busy||!!pending||counts[tier]<cost;
     entry.append(el('p','collection-recipe',`${counts[tier]}／${cost} 張${rarity.name} → 1 張${CARD_RARITIES[tier+1].name}`),action);

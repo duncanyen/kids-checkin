@@ -10,3 +10,12 @@
 交易測試使用 MemoryDB 測試庫；瀏覽器為 Chromium 手機尺寸與觸控模擬，沒有實體 iOS／Android 裝置或 Firestore Emulator 驗證，不代表正式區後檢。
 
 驗收圖保存在工作區 `/workspace/card-collection-review/`：`mobile.png`、`five-tiers.png`、`chest-reward.png`、`admin-settings.png`。截圖帳號與資產均為隔離 fixture；後台圖的 7.5% 為輸入修改驗證範例，不是正式設定。
+
+
+## 卡面 v2 與未知卡揭露
+
+- 四張新生成雞種插畫，普卡原圖保持不變。
+- 真實 Phaser／Chromium 隔離服務測試通過：零卡時五張均為問號棋盤、無插畫 img；普卡合成銀卡後兩階已解鎖，即使普卡為 0 仍顯示；更高三階仍隱藏。
+- 五階全解鎖時依序驗證母雞、烏骨雞、布雷斯雞、日本長尾雞、梵天雞及五個不同插畫路徑，圖片解碼成功；390px 與既有 320／768／1280px 排版無橫向溢出。
+- 原合成扣卡、無金幣扣款、最高階加成、跨重新開啟、逾時原請求恢復與開箱流程皆通過。卡片／養殖／交易安全 40 項 Node 測試通過。
+- 未讀寫正式玩家資料，未改機率、配方、加成或發布到正式區。畫面留存於工作區 `/workspace/card-collection-review/breed-v2/`。
