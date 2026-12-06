@@ -8,7 +8,7 @@ import {createFarmReportUI} from './report.js?v=20261205-sort';
  * @description 操作識別碼按管理員與內容雜湊保存至 sessionStorage，確認成功才移除。
  */
 export function createManagementUI({root,api,node,button,table,formatTime,wallTime,utc,status,getAdminUid}){
-    const views=['refinement','players','balance','combat','events','settings','reports'];
+    const views=['refinement','players','balance','combat','events','settings','reports','cards'];
     const refinement=createRefinementUI({root,api,node,button,table,formatTime,status,getAdminUid});
     const report=createFarmReportUI({root,api,node,button,table,formatTime,status});
     const names={draft:'草稿',scheduled:'排程',active:'進行中',ended:'已結束',cancelled:'已取消'};
@@ -227,13 +227,30 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
             try{await write('saveSettings',payload);await load();status('系統設定已儲存');}catch(e){status(e.message||'儲存失敗',true);}finally{busy=false;save.disabled=false;}
         };
     }
+    function cards(){
+        const card=section('圖鑑卡掉落管理','僅影響儲存後新取得的怪物寶箱；既有寶箱沿用原快照。無保底，合成固定必成，最高階自動生效。');
+        card.append(node('p',`設定版本 ${data.revision} · 新寶箱圖鑑卡掉落：${data.enabled?'開放':'關閉'}`,'muted'));
+        const wrap=node('div',undefined,'table-wrap');
+        wrap.append(table(['圖鑑卡','單箱取得本卡','普卡占比','銀卡占比','金卡占比','白金／鑽石'],data.types.map(type=>{const rule=data.drops[type.id];return[type.name,`${rule.chanceBp/100}%`,...rule.tierWeights.slice(0,3).map(n=>`${n/100}%`),'僅合成取得'];})));card.append(wrap);
+        card.append(node('p','例如總掉落 5%、階級占比 90%／9%／1%，每箱實際機率為普卡 4.50%、銀卡 0.45%、金卡 0.05%。各卡種獨立抽選，同一箱可取得不同種類卡。','muted'));
+        card.append(button('編輯圖鑑卡掉落',()=>edit('圖鑑卡掉落設定',fields=>{
+            input(fields,'enabled','新寶箱卡片掉落','select',String(data.enabled),true,{false:'關閉',true:'開放'});
+            for(const type of data.types){
+                fields.append(node('h3',type.name,'full'));const rule=data.drops[type.id];
+                const chance=input(fields,type.id+'-chance','取得本卡機率（%）','number',rule.chanceBp/100);chance.min=0;chance.max=100;chance.step='.01';
+                for(let tier=0;tier<3;tier++){const field=input(fields,type.id+'-'+tier,data.rarities[tier].name+'占比（%）','number',rule.tierWeights[tier]/100);field.min=0;field.max=100;field.step='.01';}
+            }
+            fields.append(node('p','每種卡的階級占比須合計 100%。白金／鑽石不得直接掉落。關閉只停止新寶箱附帶卡片機會，不移除既有卡片或已取得寶箱的獎勵。','full muted'));
+            input(fields,'reason','調整原因','textarea','');
+        },v=>({action:'saveCardConfig',value:{expectedRevision:data.revision,reason:v.reason,config:{enabled:v.enabled==='true',drops:Object.fromEntries(data.types.map(type=>[type.id,{chanceBp:Math.round(Number(v[type.id+'-chance'])*100),tierWeights:[0,1,2].map(tier=>Math.round(Number(v[type.id+'-'+tier])*100)).concat([0,0])}]))}}}),'確認儲存？僅影響之後新取得的寶箱，舊寶箱及現有卡片不變。'),'primary'));
+    }
     async function load(){
         const token=++version,selected=view;status('正在讀取管理資料…');
         try{
-            const action={players:'listPlayers',balance:'gameBalance',combat:'combatBalance',events:'listEvents',settings:'getSettings'}[selected];
+            const action={players:'listPlayers',balance:'gameBalance',combat:'combatBalance',events:'listEvents',settings:'getSettings',cards:'cardConfig'}[selected];
             const payload=selected==='players'?{accountId:search,cursor:pages[page]}:selected==='events'?{search,status:filter,cursor:pages[page]}:{};
             const result=await api(action,payload);if(token!==version||view!==selected)return;
-            data=result;next=result.nextCursor||null;root.replaceChildren();({players,balance,combat,events,settings})[selected]();status('');
+            data=result;next=result.nextCursor||null;root.replaceChildren();({players,balance,combat,events,settings,cards})[selected]();status('');
         }catch(e){if(token===version){root.replaceChildren(node('p',e.message||'管理資料讀取失敗','empty'),button('重試',()=>load()));status(e.message||'讀取失敗',true);}}
     }
     return{has:key=>views.includes(key),isBusy:()=>busy||report.isBusy()||refinement.isBusy(),open:async key=>{report.deactivate();refinement.deactivate();view=key;if(key==='refinement'){version++;return refinement.open();}if(key==='reports'){version++;return report.open();}search='';filter='';pages=[null];page=0;return load();},deactivate:()=>{refinement.deactivate();report.deactivate();view=null;version++;if(dialog.open&&!busy)dialog.close();}};

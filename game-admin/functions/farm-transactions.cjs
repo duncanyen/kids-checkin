@@ -2,10 +2,11 @@
 const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
+const Cards=require('./cards.cjs');
 const {reuseTransactionReads}=require('./transaction-reads.cjs');
 const {assertBattlePage,changeBattlePage}=require('./battle-page.cjs');
 const pendingBattleOf=session=>session&&!session.result?{...session}:null;
-function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Date.now,random=Math.random,enabled=()=>false,prepareProgress=null,weaponInstanceEnabled=()=>false,stoneRewards=null,allowRefinedSales=()=>true}){
+function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Date.now,random=Math.random,enabled=()=>false,prepareProgress=null,cardRandomInt,weaponInstanceEnabled=()=>false,stoneRewards=null,allowRefinedSales=()=>true}){
  const weapons=require('./weapon-repository.cjs').createWeaponRepository({db,enabled:weaponInstanceEnabled,allowRefinedSales});
  let models;
  const load=()=>models||=Promise.all([import('./game/poultry.js'),import('./game/inventory-core.js'),import('./game/combat-rules.js'),import('./game/poultry-housing.js'),import('./game/gorilla-rules.js'),import('./game/giant-rules.js'),import('./game/cobra-rules.js'),import('./game/mole-rules.js'),import('./game/combat-progress.js'),import('./game/garden-core.js'),import('./game/guard-dog-core.js'),import('./game/ranking-core.js'),import('./game/save-core.js'),import('./game/farm-scenes-core.js'),import('./game/combat-damage.js')]);
@@ -13,7 +14,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
  const requireFarm=farm=>{if(!farm||typeof farm!=='object'||!Number.isSafeInteger(farm.coins)||farm.coins<0)D.fail('failed-precondition','農場存檔未確認');return farm;};
  async function handle(request,{admit}={}){
   let admission;
-  const p=request.data||{},action=D.enumValue(p.action,['listWeapons','getWeapon','openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
+  const p=request.data||{},action=D.enumValue(p.action,['listCards','mergeCards','listWeapons','getWeapon','openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
   if(action==='buySceneAtPrice')D.integer(p.expectedPrice,0,Number.MAX_SAFE_INTEGER);
   if(action==='homeEncounter'&&p.collectWhenClear!==undefined&&typeof p.collectWhenClear!=='boolean')D.fail('invalid-argument','收蛋模式格式不正確');
   if(action==='visitEncounter'&&p.stealWhenClear!==undefined&&typeof p.stealWhenClear!=='boolean')D.fail('invalid-argument','偷蛋模式格式不正確');
@@ -24,6 +25,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
   const qty=['tradePoultry','buyWeapon','buyMedicine','sellItem','expandWarehouse'].includes(action)?positive(p.quantity):null;
   // 交易重試沿用相同雞隻 ID／疾病亂數，避免 Firestore 重試重新抽獎。
   const ids=qty&&qty<=20?Array.from({length:qty},()=>crypto.randomUUID()):[];
+  const cardRolls=await Cards.randomRolls(action==='openChest'?1:action==='openChests'?20:0,cardRandomInt);
   const rolls=Array.from({length:20},()=>random()),damageSeed=crypto.randomBytes(16).toString('hex');
   const stoneDraw=stoneRewards?.sampler();
   return db.runTransaction(async transaction=>{
@@ -43,7 +45,7 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     if(!(action==='battleSettle'&&p.completionProtocol===1)&&['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'].includes(action)&&!response.result?.harvest&&!response.result?.steal){const current=(await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data();assertBattlePage(current,p.battlePageId);if(response.result?.challenge&&current?.id!==response.result.challenge.id)D.fail('failed-precondition','舊戰鬥已作廢，請重新進入村落');}
     // 通知準備的收據仍防重；戰鬥提示須讀取目前狀態，不能重播已結束的舊挑戰。
     if(action==='ensureWelcome')response.result={...response.result,pendingBattle:pendingBattleOf((await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data())};
-    if(['openChest','openChests'].includes(action))response.result={...response.result,farm:(await t.get(db.doc(`groups/${actor.groupId}/users/${actor.accountId}`))).data()?.farm};
+    if(['openChest','openChests','mergeCards'].includes(action))response.result={...response.result,farm:(await t.get(db.doc(`groups/${actor.groupId}/users/${actor.accountId}`))).data()?.farm};
     return response;
    }
    const farmRef=db.doc(`groups/${actor.groupId}/users/${actor.accountId}`),sessionRef=db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId));
@@ -71,14 +73,15 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     const creation=db.doc(farmRef.path+'/farm_meta/creation');if(p.canCreate===false||(await t.get(creation)).exists)D.fail('failed-precondition','原有存檔遺失，禁止重建');
     const fresh=save.initialFarm(stamp),response={result:fresh,serverNow:stamp};t.create(farmRef,{farm:fresh});t.create(creation,{groupId:actor.groupId,accountId:actor.accountId,createdAt:stamp});t.create(receiptRef,{fingerprint,response,createdAt:stamp});return response;
    }
-   const farm=requireFarm(owner.data()?.farm),session=sessionSnapshot.data()||null;
+   const farm=await Cards.trustedFarm(t,db,actor,requireFarm(owner.data()?.farm)),session=sessionSnapshot.data()||null;
    if(['listWeapons','getWeapon'].includes(action)){const result=action==='listWeapons'?await weapons.list(t,actor,farm,{cursor:p.cursor,weaponId:p.weaponId||null,pageSize:p.pageSize??20}):await weapons.get(t,actor,farm,p.instanceId);return{serverNow:stamp,result};}
-   if(farm.weaponMigrationState==='staging'&&['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','equipWeapon','buyWeapon','sellItem','discardItem','openChest','openChests'].includes(action))D.fail('failed-precondition','武器移轉中，請稍後以原交易重試');
+   if(farm.weaponMigrationState==='staging'&&['mergeCards','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','equipWeapon','buyWeapon','sellItem','discardItem','openChest','openChests'].includes(action))D.fail('failed-precondition','武器移轉中，請稍後以原交易重試');
+   if(action==='listCards')return{serverNow:stamp,result:await Cards.list(t,db,actor)};
    if(action==='listChests')return{serverNow:stamp,result:await Chests.list({db,t,actor,status:p.status,cursor:p.cursor})};
-   if(!['openChest','openChests'].includes(action))assertBattlePage(session,p.battlePageId);
+   if(!['openChest','openChests','mergeCards'].includes(action))assertBattlePage(session,p.battlePageId);
    if(!save.isFarmSave(farm))D.fail('failed-precondition','存檔資料不完整，停止交易');
    let patch={},result={},event=null,targetRef=null,targetPatch=null,targetFarm=null,nextSession=session;
-   const mailWrites=[];
+   const mailWrites=[];let cardAwards=[];
    const apply=(old,changes)=>{const value=structuredClone(old);for(const [path,next]of Object.entries(changes)){const keys=path.split('.').slice(1);let at=value;for(const key of keys.slice(0,-1))at=at[key]||=( {} );at[keys.at(-1)]=next;}return value;};
    const combatActions=['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'];
    if(session&&!session.result&&!combatActions.includes(action)&&!['openChest','openChests','settlePoultry','settleTarget','ensureWelcome','readMail','deleteMail'].includes(action))D.fail('failed-precondition','請先完成怪物戰鬥結算');
@@ -91,7 +94,13 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     // 自家目標名稱已由 player 驗證取得，不需要再做 accountId 查詢。
     let name=actor.name||accountId;
     if(profiles)name=profiles.size===1?profiles.docs[0].data().name:accountId;
-    const targetFarm=battle&&!allowed?null:requireFarm(data.data()?.farm);if(targetFarm&&!save.isFarmSave(targetFarm))D.fail('failed-precondition','目標存檔資料不完整');
+    let targetFarm=battle&&!allowed?null:requireFarm(data.data()?.farm);
+    if(targetFarm){
+     const uid=accountId===actor.accountId?actor.uid:profiles?.size===1?profiles.docs[0].id:null;
+     if(uid)targetFarm=await Cards.trustedFarm(t,db,{uid,groupId,accountId},targetFarm);
+     else if(targetFarm.cardProductionSpeedBp)D.fail('failed-precondition','目標農場個人檔案不唯一或遺失，無法安全核對圖鑑加成');
+    }
+    if(targetFarm&&!save.isFarmSave(targetFarm))D.fail('failed-precondition','目標存檔資料不完整');
     return{groupId,accountId,name,group,actorGroup:own,ref,allowed,farm:targetFarm};
    };
    const spend=amount=>{if(!Number.isSafeInteger(amount)||amount<0||farm.coins<amount)D.fail('failed-precondition','金幣不足');patch['farm.coins']=farm.coins-amount;};
@@ -130,9 +139,11 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     return result;
    };
    if(action==='openChest'){
-    const opened=await Chests.open({db,t,actor,farm,id:p.chestId,stamp,roll:rolls[19],stoneRewards,stoneDraw,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
+    const opened=await Chests.open({db,t,actor,farm,id:p.chestId,stamp,roll:rolls[19],cardRolls:cardRolls[0],stoneRewards,stoneDraw,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;cardAwards=opened.newCards||[];mailWrites.push(opened.commit);
    }else if(action==='openChests'){
-    const opened=await Chests.openMany({db,t,actor,farm,ids:p.chestIds,stamp,rolls,stoneRewards,stoneDraw,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
+    const opened=await Chests.openMany({db,t,actor,farm,ids:p.chestIds,stamp,rolls,cardRolls,stoneRewards,stoneDraw,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;cardAwards=opened.newCards||[];mailWrites.push(opened.commit);
+   }else if(action==='mergeCards'){
+    const changed=await Cards.change({db,t,actor,farm,stamp,merge:{cardId:p.cardId,tier:p.tier,expectedRevision:p.expectedRevision}});patch=changed.patch;result={...changed.result,merged:{cardId:p.cardId,fromTier:p.tier,toTier:p.tier+1}};mailWrites.push(changed.commit);
    }else if(combatActions.includes(action)){
     if(session?.inputProtocol===1&&session.inputClientProtocol!==1)D.fail('failed-precondition','請更新遊戲後再開始戰鬥；原經濟交易仍可確認');
     if(await verifiedInputEnabled(t,actor)&&session?.inputProtocol!==1)D.fail('failed-precondition','請重新進入遊戲以啟用新版戰鬥輸入');
@@ -236,15 +247,16 @@ function createFarmTransactions({db,player,verifiedInputEnabled=()=>false,now=Da
     if(!(farm[item]>0))D.fail('failed-precondition','物品不足');patch['farm.'+item]=farm[item]-1;
     if(farm[item]===1){if(farm.equippedWeapon===item)patch['farm.equippedWeapon']='club';if(farm.equippedBow===item)patch['farm.equippedBow']=null;}
    }
+   if(cardAwards.length){const changed=await Cards.change({db,t,actor,farm:apply(farm,patch),stamp,rewards:cardAwards});Object.assign(patch,changed.patch);mailWrites.push(changed.commit);}
    const chestWrite=await Chests.drop({db,t,actor,farm,patch,session:nextSession,event,stamp,roll:rolls[18],stoneRewards});if(chestWrite)mailWrites.push(chestWrite);
    const response={transactionId:receiptRef.id,action,serverNow:stamp,result};
-   if(['openChest','openChests'].includes(action))response.result={...result,farm:apply(farm,patch)};
+   if(['openChest','openChests','mergeCards'].includes(action))response.result={...result,farm:apply(farm,patch)};
    const progressWrite=event&&prepareProgress?await prepareProgress(t,actor,{...event,id:receiptRef.id,producer:'farm-transactions-v1',occurredAt:stamp},stamp):null;
    if(progressWrite?.dailyProgress)response.dailyProgress=progressWrite.dailyProgress;
    const next=apply(farm,patch);
    const weaponWrite=await weapons.prepareChange({t,actor,before:farm,next,source:receiptRef.id,stamp,action,p});
    if(Object.keys(patch).length){if(!Number.isSafeInteger(next.coins)||next.coins<0||inventory.INVENTORY_KEYS.some(key=>key in next&&(!Number.isSafeInteger(next[key])||next[key]<0)))D.fail('failed-precondition','存檔數值不正確，未變更資源');t.update(farmRef,{farm:next});}if(targetRef)t.update(targetRef,{farm:apply(targetFarm,targetPatch)});
-   if(['openChest','openChests'].includes(action))response.result={...result,farm:next};
+   if(['openChest','openChests','mergeCards'].includes(action))response.result={...result,farm:next};
    weaponWrite();
    if(nextSession!==session)t.set(sessionRef,nextSession);for(const write of mailWrites)write();progressWrite?.();
    t.create(receiptRef,{uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,fingerprint,createdAt:stamp,response});

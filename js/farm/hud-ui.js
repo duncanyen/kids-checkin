@@ -65,7 +65,8 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
     const mail = document.querySelector('.farm-mail-launcher') || button('mail','通知',true);
     mail.classList.add('farm-hud-button'); mail.querySelector('svg')?.remove();
     mail.querySelectorAll('.farm-hud-art,.farm-hud-label').forEach(node=>node.remove());
-    bottom.append(village, shop, warehouse, button('guide','圖鑑',true), mail);
+    const guide=button('guide','圖鑑');
+    bottom.append(village, shop, warehouse, guide, mail);
     bottom.classList.add('farm-hud-bottom--v2');
     const dockImage = document.createElement('img');
     dockImage.className = 'farm-hud-dock-art'; dockImage.src = assetV2('bottom_dock_no_badge.png');
@@ -203,6 +204,14 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
         try{const {openSceneSettings}=await import('./farm-scene-ui.js');if(!occupied()&&scene.sys.isActive())openSceneSettings(scene);}
         catch(error){toast.textContent='場景設定載入失敗，請重試';toast.hidden=false;}
     });
+    guide.addEventListener('click',async()=>{
+        if(occupied()||game.registry.get('farmLoadState')?.phase!=='ready')return;
+        const scene=game.scene.getScene('MyFarmScene');if(!scene?.sys.isActive())return;
+        guide.disabled=true;
+        try{const {openFarmCards}=await import('./cards-ui.js');if(!occupied()&&scene.sys.isActive())openFarmCards(scene);}
+        catch(error){toast.textContent='圖鑑載入失敗，請重試';toast.hidden=false;}
+        finally{guide.disabled=false;}
+    });
     const routes = [[village,'LobbyScene'],[shop,'ShopScene'],[warehouse,'WarehouseScene']];
     for (const [node,key] of routes) node.addEventListener('click', () => {
         if (occupied() || game.registry.get('farmLoadState')?.phase !== 'ready') return;
@@ -235,7 +244,7 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
         if (!side.hidden && sideWasHidden) positionSide();
         const disabled = !scene || game.registry.get('farmLoadState')?.phase !== 'ready' || occupied();
         for (const [node] of routes) node.disabled = disabled;
-        settings.disabled = disabled;
+        settings.disabled = disabled;guide.disabled=disabled;
         const mailOpen = document.querySelector('.farm-mail-overlay')?.hidden === false;
         if (mailWasOpen && !mailOpen && selectedDock === mail) selectedDock = null;
         mailWasOpen = mailOpen;

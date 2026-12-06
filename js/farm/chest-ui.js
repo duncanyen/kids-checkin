@@ -1,3 +1,4 @@
+import {CARD_TYPES,CARD_RARITIES} from './card-catalog.js';
 import { catalogTexture } from './catalog-art.js';
 import { REFINEMENT_STONE } from './refinement-material.js';
 import { createFarmDialog } from './farm-dialog.js';
@@ -46,7 +47,8 @@ export function openChestInventory(scene){
         const row=(name,quantity,src)=>{const n=el('div','farm-chest-reward');if(src)n.append(image(src,''));n.append(el('span','',name),el('strong','','× '+quantity.toLocaleString('zh-TW')));rows.append(n);};
         if(result.coins>0||!result.items?.length)row('金幣',result.coins||0,icon(scene,{icon:'coin'}));
         for(const item of result.items||[])row(item.name,item.quantity,icon(scene,item));
-        const notices=[];if(result.coins>0)notices.push('金幣已加入餘額');if(result.items?.some(item=>item.kind==='stock'))notices.push('物品已放入倉庫');if(result.items?.some(item=>item.kind==='chicken'))notices.push('雞隻已送入雞舍');
+        for(const card of result.cards||[]){const type=CARD_TYPES[card.cardId];if(type)row(`${type.name}・${CARD_RARITIES[card.tier].name}`,card.quantity,type.image);}
+        const notices=[];if(result.cards?.length)notices.push('圖鑑卡已加入收藏');if(result.coins>0)notices.push('金幣已加入餘額');if(result.items?.some(item=>item.kind==='stock'))notices.push('物品已放入倉庫');if(result.items?.some(item=>item.kind==='chicken'))notices.push('雞隻已送入雞舍');
         const note=el('p','farm-chest-note',notices.join('，')||'已完成開箱，本次金幣為 0');note.hidden=animate;
         const footer=el('footer','farm-chest-footer'),skip=button('跳過動畫',()=>{if(animation)animation.skip();sprite.src=BASE+'chest_open_static.png';reveal();}),confirm=button('確定',close);
         footer.append(skip,confirm,button('返回寶箱',()=>{cursor=null;void list();},'secondary'));panel.append(rows,note,footer);
@@ -106,7 +108,8 @@ export function openChestInventory(scene){
             for(const [index,chest]of result.rows.entries()){
                 const row=el('article','farm-chest-box'),input=el('input','farm-chest-check');input.type='checkbox';input.value=chest.id;input.setAttribute('aria-label',`選取寶箱 ${index+1}（${NAMES[chest.monster]||chest.monster}）`);
                 input.onchange=()=>{if(input.checked)selected.add(chest.id);else selected.delete(chest.id);updateSelection();};checkboxes.push(input);
-                row.append(input,image(BASE+'chest_inventory_icon.png','','未開啟寶箱'));const label=el('div','');label.append(el('strong','','寶箱'),el('span','',NAMES[chest.monster]||chest.monster));row.append(label,button('開啟',event=>void open([chest],event.currentTarget)));rows.append(row);
+                row.append(input,image(BASE+'chest_inventory_icon.png','','未開啟寶箱'));const label=el('div','');label.append(el('strong','','寶箱'),el('span','',NAMES[chest.monster]||chest.monster));
+                if(chest.cardDrops?.length)for(const drop of chest.cardDrops)label.append(el('span','',`${CARD_TYPES[drop.cardId]?.name||'圖鑑卡'} ${drop.chanceBp/100}%`));row.append(label,button('開啟',event=>void open([chest],event.currentTarget)));rows.append(row);
             }
             all.disabled=!result.rows.length;
             if(!result.rows.length){rows.append(el('p','','目前沒有待開啟寶箱'));tools.hidden=true;hint.hidden=true;}

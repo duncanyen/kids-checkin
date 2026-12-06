@@ -1,5 +1,6 @@
 /** Chest configuration and fulfilment. No client outcomes, prices or random values are accepted. */
 const crypto=require('node:crypto'),D=require('./domain.cjs');
+const Cards=require('./cards.cjs');
 const MONSTERS=Object.freeze({raven:'蝕月烏鴉',wolf:'大野狼',tiger:'老虎',gorilla:'金剛',mole:'地鼠',dragon:'烈火龍',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',hornet:'虎頭蜂'});
 const MAX_COINS=1000000000;
 const DEFAULTS=Object.freeze(Object.fromEntries(Object.keys(MONSTERS).map(kind=>{
@@ -53,7 +54,7 @@ async function config(db,t){
 const unit=value=>{if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>=1)D.fail('internal','寶箱亂數來源無效');return value;};
 const drops=(rate,roll)=>rate===100||rate!==0&&unit(roll)*100<rate;
 const coinAmount=(coins,roll)=>coins.enabled?coins.min+Math.floor(unit(roll)*(coins.max-coins.min+1)):0;
-async function drop({db,t,actor,farm,patch,session,event,stamp,roll,stoneRewards=null}){
+async function drop({db,t,actor,farm,patch,session,event,stamp,roll,cardRolls,stoneRewards=null}){
  if(event?.type!=='DEFEAT_MONSTER'||session?.result?.outcome!=='win')return null;
  const settings=await config(db,t),kind=D.enumValue(event.monster,Object.keys(MONSTERS)),snapshot=settings.monsters[kind];
  // Materialize defaults only if absent. This read/create shares the battle transaction,
@@ -62,7 +63,8 @@ async function drop({db,t,actor,farm,patch,session,event,stamp,roll,stoneRewards
  if(!drops(snapshot.dropRate,roll))return initialize;
  const id=D.hash('chest:'+actor.uid+':'+actor.groupId+':'+event.battleId),ref=db.doc(ownerPath(actor)+'/'+id),previous=await t.get(ref);
  if(previous.exists)D.fail('failed-precondition','寶箱來源戰鬥已結算，請重新讀取原紀錄');
- const chest={id,uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,monster:kind,battleId:event.battleId,droppedAt:stamp,status:'unopened',configRevision:settings.revision,snapshot:structuredClone(snapshot)};
+ const cardDropSnapshot=await Cards.dropSnapshot(db,t);
+ const chest={...(cardDropSnapshot?{cardDropSnapshot}:{}),id,uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,monster:kind,battleId:event.battleId,droppedAt:stamp,status:'unopened',configRevision:settings.revision,snapshot:structuredClone(snapshot)};
  const stoneSnapshot=stoneRewards?await stoneRewards.captureChest(t,kind,stamp,actor):null;if(stoneSnapshot)chest.refinementStoneReward=stoneSnapshot;
  const count=farm.chestCount??0;D.integer(count,0,Number.MAX_SAFE_INTEGER-1);patch['farm.chestCount']=count+1;
  // Same settlement object is persisted in the active session and original battle history.
@@ -70,11 +72,11 @@ async function drop({db,t,actor,farm,patch,session,event,stamp,roll,stoneRewards
  result.rewards=[...(result.rewards||[]),{itemId:'unopenedChest',itemName:'寶箱',quantity:1,chestId:id}];result.inventoryUpdated=true;
  return()=>{initialize?.();t.create(ref,chest);};
 }
-async function open({db,t,actor,farm,id,stamp,roll,blocked=false,stoneRewards=null,stoneDraw=null}){
+async function open({db,t,actor,farm,id,stamp,roll,cardRolls,blocked=false,stoneRewards=null,stoneDraw=null}){
  D.id(id);const ref=db.doc(ownerPath(actor)+'/'+id),snap=await t.get(ref),chest=snap.data();
  if(!chest)D.fail('not-found','找不到這個寶箱');
  if(chest.uid!==actor.uid||chest.accountId!==actor.accountId||chest.groupId!==actor.groupId)D.fail('permission-denied','這個寶箱不屬於目前玩家');
- if(chest.status==='opened'){if(!chest.result)D.fail('failed-precondition','寶箱結果紀錄異常');return{patch:{},result:{...chest.result,replayed:true},commit:()=>{}};}
+ if(chest.status==='opened'){if(!chest.result)D.fail('failed-precondition','寶箱結果紀錄異常');return{patch:{},result:{...chest.result,replayed:true},newCards:[],commit:()=>{}};}
  if(blocked)D.fail('failed-precondition','請先完成怪物戰鬥結算');
  if(chest.status!=='unopened')D.fail('failed-precondition','寶箱狀態無法開啟');
  if(chest.refinementStoneReward&&!stoneRewards)D.fail('failed-precondition','此寶箱需要新版材料結算服務，寶箱保留');
@@ -100,29 +102,32 @@ async function open({db,t,actor,farm,id,stamp,roll,blocked=false,stoneRewards=nu
  if(material?.quantity>0){next=await D.award(next,[{kind:'item',itemKey:'refinement_stone',amount:material.quantity}],stamp,{allowRefinementStones:true});awarded.push({itemId:'refinement_stone',name:'精煉石',quantity:material.quantity,kind:'material',icon:'refinement_stone'});}
  const count=farm.chestCount??0;D.integer(count,1,Number.MAX_SAFE_INTEGER);next.chestCount=count-1;
  const patch=Object.fromEntries(Object.entries(next).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(farm[key])).map(([key,value])=>['farm.'+key,value]));
- const result={chestId:id,monster:chest.monster,coins,items:awarded,openedAt:stamp,configRevision:chest.configRevision,...(material?{refinementStoneReward:material}:{})};
- return{patch,result,commit:()=>t.update(ref,{...chest,status:'opened',openedAt:stamp,result})};
+ const cardRewards=await Cards.draw(chest.cardDropSnapshot,cardRolls);
+ const result={cards:cardRewards,chestId:id,monster:chest.monster,coins,items:awarded,openedAt:stamp,configRevision:chest.configRevision,...(material?{refinementStoneReward:material}:{})};
+ return{patch,result,newCards:cardRewards,commit:()=>t.update(ref,{...chest,status:'opened',openedAt:stamp,result})};
 }
 // Prepare every box against the cumulative farm, then commit all awards atomically.
 // Each box keeps its original snapshot/result, including when batches overlap.
-async function openMany({db,t,actor,farm,ids,stamp,rolls,blocked=false,stoneRewards=null,stoneDraw=null}){
+async function openMany({db,t,actor,farm,ids,stamp,rolls,cardRolls,blocked=false,stoneRewards=null,stoneDraw=null}){
  if(!Array.isArray(ids)||!ids.length||ids.length>20||new Set(ids).size!==ids.length)D.fail('invalid-argument','每次請選擇 1–20 個不同寶箱');
  for(const id of ids)D.id(id);
- let next=structuredClone(farm);const commits=[],items=new Map();let coins=0,replayed=true;
+ let next=structuredClone(farm);const commits=[],items=new Map(),cardItems=new Map(),newCards=[];let coins=0,replayed=true;
  for(let index=0;index<ids.length;index++){
-  const opened=await open({db,t,actor,farm:next,id:ids[index],stamp,roll:rolls[index],blocked,stoneRewards,stoneDraw});
+  const opened=await open({db,t,actor,farm:next,id:ids[index],stamp,roll:rolls[index],cardRolls:cardRolls?.[index],blocked,stoneRewards,stoneDraw});
   for(const [key,value]of Object.entries(opened.patch))next[key.slice(5)]=value;
+  newCards.push(...(opened.newCards||[]));
+  for(const card of opened.result.cards||[]){const key=card.cardId+':'+card.tier,prior=cardItems.get(key);cardItems.set(key,{...card,quantity:(prior?.quantity||0)+card.quantity});}
   commits.push(opened.commit);coins+=opened.result.coins;replayed&&=!!opened.result.replayed;
   for(const item of opened.result.items){const existing=items.get(item.itemId);items.set(item.itemId,{...item,quantity:(existing?.quantity||0)+item.quantity});}
  }
  const patch=Object.fromEntries(Object.entries(next).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(farm[key])).map(([key,value])=>['farm.'+key,value]));
- return{patch,result:{chestIds:[...ids],chestCount:ids.length,coins,items:[...items.values()],openedAt:stamp,replayed},commit:()=>{for(const commit of commits)commit();}};
+ return{patch,newCards,result:{cards:[...cardItems.values()],chestIds:[...ids],chestCount:ids.length,coins,items:[...items.values()],openedAt:stamp,replayed},commit:()=>{for(const commit of commits)commit();}};
 }
 async function list({db,t,actor,status='unopened',cursor}){
  D.enumValue(status,['unopened','opened']);const path=ownerPath(actor);
  let q=db.collection(path).where('status','==',status);
  if(cursor){D.id(cursor);const snap=await t.get(db.doc(path+'/'+cursor));if(!snap.exists||snap.data().status!==status)D.fail('failed-precondition','寶箱清單已變更，請重新讀取');q=q.startAfter(snap);}
- const snapshots=await t.get(q.limit(21)),rows=snapshots.docs.slice(0,20).map(doc=>{const value=doc.data();if(value.uid!==actor.uid||value.groupId!==actor.groupId||value.accountId!==actor.accountId)D.fail('permission-denied','寶箱歸屬異常');return{id:doc.id,monster:value.monster,droppedAt:value.droppedAt,status:value.status,configRevision:value.configRevision,...(status==='opened'?{result:value.result}:{})};});
+ const snapshots=await t.get(q.limit(21)),rows=snapshots.docs.slice(0,20).map(doc=>{const value=doc.data();if(value.uid!==actor.uid||value.groupId!==actor.groupId||value.accountId!==actor.accountId)D.fail('permission-denied','寶箱歸屬異常');return{id:doc.id,monster:value.monster,droppedAt:value.droppedAt,status:value.status,configRevision:value.configRevision,...(value.cardDropSnapshot?.schema===1?{cardDrops:Object.entries(value.cardDropSnapshot.drops).map(([cardId,rule])=>({cardId,chanceBp:rule.chanceBp,tierWeights:rule.tierWeights}))}:{}),...(status==='opened'?{result:value.result}:{})};});
  return{rows,nextCursor:snapshots.size>20?snapshots.docs[19].id:null};
 }
 module.exports={ownerPath,MONSTERS,DEFAULTS,MAX_COINS,catalog,validate,config,drops,coinAmount,drop,open,openMany,list};

@@ -173,6 +173,7 @@ function createService({db,auth,verifiedCombatTestEnvironment=false,verifiedComb
         if(action==='refinementResetConfig')return refinementPlayer.readConfiguration();
         if(action==='refinementConfig')return refinement.readConfiguration();
         if(action==='dashboard')return dashboard();
+        if(action==='cardConfig')return require('./cards.cjs').adminRead(db);
         if(action==='farmReport')return reporting.report(payload);
         if(action==='list')return list(payload.kind,payload);
         if(action==='catalog')return rewardCatalog();
@@ -180,6 +181,7 @@ function createService({db,auth,verifiedCombatTestEnvironment=false,verifiedComb
         if(management.isRead(action))return management.query(action,payload);
         const requestId=D.requestId(request.data.requestId);
         try{
+            if(action==='saveCardConfig')return await require('./cards.cjs').adminSave({db,uid,payload,requestId,stamp:now()});
             if(management.isWrite(action))return await management.mutate(uid,action,payload,requestId);
             if(['saveAnnouncement','saveNotification','saveGift'].includes(action))return await save(uid,action,payload,requestId);
             D.fail('invalid-argument','尚未提供此管理操作');
@@ -287,7 +289,8 @@ function createService({db,auth,verifiedCombatTestEnvironment=false,verifiedComb
                 const ownerRef=db.doc(`groups/${current.groupId}/users/${current.accountId}`),owner=await t.get(ownerRef),stamp=now();
                 D.assertRedeemable(g,current.accountId,claim.data()?.count||0,stamp);
                 const stoneReward=await stoneRewards.authorizeGift(t,g.rewards,stamp,current);
-                const awarded=await D.award(owner.data()?.farm,g.rewards,stamp,{allowRefinementStones:!!stoneReward});
+                const cardFarm=await require('./cards.cjs').trustedFarm(t,db,current,owner.data()?.farm);
+                const awarded=await D.award(cardFarm,g.rewards,stamp,{allowRefinementStones:!!stoneReward});
                 const response={redemptionId:receiptId,giftCodeId,name:g.name,rewards:g.rewards,createdAt:stamp,...(stoneReward?{refinementStoneReward:stoneReward}:{})};
                 const weaponWrite=await weaponRepository.prepareChange({t,actor:current,before:owner.data()?.farm,next:awarded,source:'gift:'+receiptId,stamp,action:'award'});
                 weaponWrite();

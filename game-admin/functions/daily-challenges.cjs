@@ -118,7 +118,8 @@ function createDailyChallenges({db,now,player,playerSession,throttle,verifiedPro
             const amount=d.rewards[d.day-1];
             const material=stoneRewards?await stoneRewards.daily(t,{type,day:d.day,grantId:grantRef.id,actor:current},stamp,stoneDraw):null;
             const rewards=[{kind:'coins',amount},...(material?.quantity>0?[{kind:'item',itemKey:'refinement_stone',amount:material.quantity}]:[])];
-            const farm=await D.award(owner.data()?.farm,rewards,stamp,{allowRefinementStones:!!material});
+            const cardFarm=await require('./cards.cjs').trustedFarm(t,db,current,owner.data()?.farm);
+            const farm=await D.award(cardFarm,rewards,stamp,{allowRefinementStones:!!material});
             const response={...Scope.scopeOf(current),transactionId:grantRef.id,type,dateKey:prepared.today,cycleId:d.cycleId,day:d.day,amount,groupId:current.groupId,createdAt:stamp,...(material?{refinementStoneReward:material}:{})};
             t.update(ownerRef,{farm});
             t.set(row.dayRef,{...d,...(material?{refinementStoneReward:material}:{}),claimedAt:stamp,grantId:grantRef.id,claimedGroupId:current.groupId});
