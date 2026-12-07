@@ -6,6 +6,11 @@ const ASSETS='assets/farm/daily-missions/v2/';
 const el=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;};
 const art=(file,className='')=>{const n=el('img',className);n.src=ASSETS+file;n.alt='';n.draggable=false;n.decoding='async';return n;};
 const number=n=>Number(n).toLocaleString('zh-TW');
+function materialReward(text){
+    const row=el('span','farm-daily-material-reward'),icon=el('img','farm-daily-material-icon');
+    icon.src='assets/farm/refinement/v1/refinement_stone.png';icon.alt='';icon.draggable=false;icon.decoding='async';
+    row.append(icon,el('span','farm-daily-material-amount',text));return row;
+}
 
 /** DOM 面板不重建 Phaser 場景；只在開啟時鎖住當前輸入，關閉／戰鬥／destroy 均復原。 */
 export function mountFarmDaily(game,context,{client=createGameOperationsClient(context)}={}) {
@@ -62,8 +67,8 @@ export function mountFarmDaily(game,context,{client=createGameOperationsClient(c
         rewardLabel.textContent=selected==='checkin'?'今日簽到獎勵':'完成今日任務獎勵';
         rewardAmount.textContent=challenge?`${number(challenge.rewards[challenge.day-1])} 金幣`:'—';
         const stone=challenge?.refinementStoneReward;
-        if(stone?.claimed&&stone.quantity>0)rewardAmount.append(el('span','farm-daily-material-reward',`＋ ${number(stone.quantity)} 精煉石`));
-        else if(!challenge?.claimed&&stone?.rule?.enabled&&stone.rule.chanceBp>0){const r=stone.rule;rewardAmount.append(el('span','farm-daily-material-reward',`＋ ${r.min===r.max?number(r.min):`${number(r.min)}～${number(r.max)}`} 精煉石${r.chanceBp<10000?`（${r.chanceBp/100}%）`:''}`));}
+        if(stone?.claimed&&stone.quantity>0)rewardAmount.append(materialReward(`＋ ${number(stone.quantity)} 精煉石`));
+        else if(!challenge?.claimed&&stone?.rule?.enabled&&stone.rule.chanceBp>0){const r=stone.rule;rewardAmount.append(materialReward(`＋ ${r.min===r.max?number(r.min):`${number(r.min)}～${number(r.max)}`} 精煉石${r.chanceBp<10000?`（${r.chanceBp/100}%）`:''}`));}
         reward.classList.toggle('farm-daily-reward-panel--material',!!rewardAmount.querySelector('.farm-daily-material-reward'));
         claim.disabled=busy||loading||!confirmed||!challenge?.canClaim;
         claim.textContent=busy?'正在確認領獎結果…':(loading||!confirmed)?(state?'確認今日狀態…':'載入中…'):challenge?.claimed?'今日已領取':selected==='checkin'?'立即簽到':'領取獎勵';

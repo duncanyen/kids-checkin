@@ -10,7 +10,8 @@ const completionTests=process.env.COMPLETED_COMBAT_TESTS==='1';
 const ravenTests=completionTests||process.env.RAVEN_TESTS==='1';
 let completionLostReply=false,completionReplyDelay=0;
 const pwaSafetyTests=process.env.PWA_SAFETY_TESTS==='1';let pwaLoseReply=false,pwaUnknownQueries=0;
-const stoneRewardTests=process.env.STONE_REWARD_TESTS==='1';
+const dailyPanelLayoutTests=process.env.DAILY_PANEL_LAYOUT_TESTS==='1';
+const stoneRewardTests=dailyPanelLayoutTests||process.env.STONE_REWARD_TESTS==='1';
 const verifiedInputTests=process.env.VERIFIED_INPUT_TESTS==='1';
 const refinementCombatTests=verifiedInputTests||process.env.REFINEMENT_COMBAT_TESTS==='1';
 const releasePlayerTests=process.env.REFINEMENT_RELEASE_TESTS==='1';
@@ -171,6 +172,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
    if(url.endsWith('firebase-functions.js'))body=`export const getFunctions=(_app,region)=>{(window.__farmFunctionRegions||=[]).push(region);return{};},httpsCallable=(_,name)=>async data=>{if(data.action==='visitEncounter'||data.action==='claimEncounter')window.__entryCallCount=(window.__entryCallCount||0)+1;const tracked=data.stealWhenClear||data.action==='stealEgg';if(tracked&&window.__flowMeasure)window.__flowMeasure.requestAt??=performance.now();const result=await window.__privateServer(name,data);if(result?.__fixtureError)throw Object.assign(Error(result.__fixtureError.message),{code:result.__fixtureError.code});if(tracked&&window.__flowMeasure)window.__flowMeasure.responseAt=performance.now();return{data:result};};`;
    return r.fulfill({contentType:'text/javascript',body});
   });
+  if(dailyPanelLayoutTests&&process.env.DAILY_PANEL_BEFORE==='1')for(const file of ['css/farm-daily.css','js/farm/daily-ui.js'])await page.route('**/'+file+'*',r=>r.fulfill({contentType:file.endsWith('.css')?'text/css':'text/javascript',body:require('node:child_process').execFileSync('git',['show','054b57f:'+file],{encoding:'utf8'})}));
   // 使用真正的 firebase-config.js，涵蓋預設 Auth 恢復與模組初始化；SDK 仍完全隔離。
   await page.route('**/js/identity-config.js',r=>r.fulfill({contentType:'text/javascript',body:'export const PRIVATE_IDENTITY_ENABLED=true;'}));
   await page.route('**/js/farm/backend-client.js',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('FARM_BACKEND_ENABLED = false','FARM_BACKEND_ENABLED = true')});});
@@ -197,6 +199,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(completionTests){releaseSettlement();await require('./helpers/completed-combat-browser.cjs').run({page,calls,db,errors,advance:async ms=>{backendNow+=ms;await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now())+ms));},loseReply:()=>{completionLostReply=true;completionReplyDelay=3500;}});return;}
   if(ravenTests){releaseSettlement();await require('./helpers/raven-browser.cjs').run({page,calls,db,errors});return;}
   if(pwaSafetyTests){releaseSettlement();await require('./helpers/pwa-safety-game-browser.cjs').run({page,calls,db,errors,setLoseReply:(unknownQueries=0)=>{pwaLoseReply=true;pwaUnknownQueries=unknownQueries;}});return;}
+  if(dailyPanelLayoutTests){releaseSettlement();await require('./helpers/daily-panel-layout-browser.cjs').run({page,calls,db,errors});return;}
   if(stoneRewardTests){releaseSettlement();await require('./helpers/stone-rewards-browser.cjs').run({page,calls,db,errors,auth,service});return;}
   if(verifiedInputTests){releaseSettlement();await require('./helpers/verified-input-browser.cjs').run({page,calls,db,errors,auth,service,stepClock:async ms=>{backendNow+=ms;await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now())+ms));},advance:async ms=>{backendNow+=ms;await page.evaluate(async()=>{const api=await import('/js/farm/backend-client.js');await api.farmCommand('ensureWelcome');});}});return;}
   if(refinementCombatTests){releaseSettlement();await require('./helpers/refinement-combat-browser.cjs').run({page,calls,db,errors,auth,service,advance:async ms=>{backendNow+=ms;await page.evaluate(async()=>{const api=await import('/js/farm/backend-client.js');await api.farmCommand('ensureWelcome');});},setReplyDelay:ms=>{weaponReplyDelay=ms;}});return;}
