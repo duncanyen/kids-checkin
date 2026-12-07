@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "47df8840d95bc8e55f79",
+  "revision": "88a5c677d58ba6e5e8ae",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -241,6 +241,11 @@
     "assets/farm/scenes/hallstatt-v2-landscape.webp": "f37d42301678f6ef8e8a",
     "assets/farm/scenes/hallstatt-v2-portrait.webp": "614a8364032c80c3239a",
     "assets/farm/scenes/hallstatt-v2-thumb.webp": "399905dde1acc6385ac5",
+    "assets/farm/scenes/tokyo-day-v1-landscape.webp": "38f7e5f79f46c57876d3",
+    "assets/farm/scenes/tokyo-day-v1-portrait.webp": "477af5864f314309b647",
+    "assets/farm/scenes/tokyo-night-v1-landscape.webp": "8e56477ca42a9dd3d22b",
+    "assets/farm/scenes/tokyo-night-v1-portrait.webp": "d1bc45a59f54f6f16a1c",
+    "assets/farm/scenes/tokyo-v1-thumb.webp": "4c9d0abbf8c158c25493",
     "assets/farm/shortbow.png": "0b339295db3f8cb30dfc",
     "assets/farm/signboard.webp": "5d0ca5756a72be31ce61",
     "assets/farm/silkie-egg.png": "adf2dd8b773d9158ad1f",

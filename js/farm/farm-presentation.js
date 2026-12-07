@@ -1,4 +1,4 @@
-import {FARM_SCENES,activeSceneId} from './farm-scenes-core.js';
+import {FARM_SCENES,activeSceneId,sceneArtKeys} from './farm-scenes-core.js';
 import {CORE_ASSETS} from './asset-manifest.js';
 /** Presentation only. Monster art is loaded after the authoritative encounter result. */
 export function farmPresentationAssets(farm){
@@ -7,5 +7,5 @@ export function farmPresentationAssets(farm){
  const hens=Array.isArray(farm?.hensState)?farm.hensState:[];
  const breeds=['silkie','bresse','onagadori'].filter(id=>hens.some(hen=>hen?.breed===id));
  const eggs=breeds.filter(id=>id!=='onagadori').map(id=>id+'_egg');
- return [...new Set([...CORE_ASSETS,...breeds,...eggs,theme.portrait,theme.landscape])];
+ return [...new Set([...CORE_ASSETS,...breeds,...eggs,...sceneArtKeys(theme)])];
 }
