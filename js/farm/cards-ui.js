@@ -3,24 +3,43 @@ import {farmCommand} from './backend-client.js';
 import {uncertainTransaction} from './transaction-journal.js';
 import {readGameContext} from '../game-context.js';
 import {CARD_RARITIES,CARD_TYPES,highestCardTier,cardEffectText} from './card-catalog.js';
-import {cardArtwork} from './card-art.js';
+import {cardArtwork,cardBackInfo} from './card-art.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const button=(text,action,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=action;return b;};
 const scope=c=>JSON.stringify([c.user?.docId||null,c.groupId,c.accountId]);
 const uncertain=e=>uncertainTransaction(e)||e?.code==='ops/recovery-pending';
 export function cardFace(type,tier,{locked=false,compact=false}={}){
- const rarity=CARD_RARITIES[tier],card=el('article',`collection-card frame-${rarity.frame}${locked?' is-locked':''}${compact?' is-compact':''}`);
- const art=cardArtwork(type,tier);
- card.setAttribute('aria-label',locked?`${rarity.name}・未知圖鑑卡・尚未收集`:`${type.name}・${rarity.name}・${art.breed}・${cardEffectText(type,tier)}`);
- const title=el('h3','collection-card-title',locked?'未知圖鑑卡':type.name),badge=el('span','collection-card-rarity',rarity.name);
+ const rarity=CARD_RARITIES[tier],card=el('article',`collection-card frame-${rarity.frame}${locked?' is-locked':''}${compact?' is-compact':''}`),front=el('div','collection-card-front');
+ const art=cardArtwork(type,tier);card.dataset.face='front';
+ card.setAttribute('aria-label',locked?'未解鎖的圖鑑卡':`${type.name}・${rarity.name}・${art.breed}`);
+ if(locked){const space=el('span','collection-card-title-space');space.setAttribute('aria-hidden','true');front.append(space);}
+ else front.append(el('h3','collection-card-title',type.name));
  let image;
  if(locked){
   image=el('div','collection-card-art collection-card-mystery');image.setAttribute('aria-hidden','true');image.append(el('span','collection-card-question','？'));
  }else{
   image=el('img','collection-card-art');image.src=art.image;image.alt=art.breed;image.draggable=false;image.decoding='async';image.loading='lazy';
  }
- card.append(title,badge,image,el('p','collection-card-effect',locked?'取得後解鎖':cardEffectText(type,tier)));
- if(locked)card.append(el('span','collection-card-lock','尚未收集'));
+ front.append(image,el('p','collection-card-effect',locked?'取得後解鎖':cardEffectText(type,tier)));card.append(front);
+ if(locked)return card;
+ const lore=cardBackInfo(type,tier),back=el('section','collection-card-back'),info=el('dl','collection-card-back-info');
+ info.tabIndex=0;info.setAttribute('aria-label',`${rarity.name}卡片介紹`);
+ for(const [label,value]of [['卡片等級',rarity.name],['母雞類型',lore.breed],['母雞資訊',lore.description]]){
+  const row=el('div',label==='母雞資訊'?'collection-card-lore-row is-description':'collection-card-lore-row'),term=el('dt','',label),description=el('dd','',value);row.append(term,description);info.append(row);
+ }
+ const returnButton=button('返回卡面',()=>flip(false),'collection-card-return');
+ const ability=el('div','collection-card-back-ability');ability.append(el('span','','卡片能力'),el('strong','',cardEffectText(type,tier)));
+ back.append(el('h3','collection-card-back-title',type.name),info,ability,returnButton);back.inert=true;back.setAttribute('aria-hidden','true');
+ const trigger=button('',()=>flip(true),'collection-flip-trigger');trigger.setAttribute('aria-label',`翻閱${type.name}・${rarity.name}背面`);front.append(trigger);card.append(back);card.classList.add('can-flip');
+ function flip(showBack){
+  card.classList.toggle('is-flipped',showBack);card.dataset.face=showBack?'back':'front';
+  front.inert=showBack;front.setAttribute('aria-hidden',String(showBack));back.inert=!showBack;back.setAttribute('aria-hidden',String(!showBack));
+  (showBack?info:trigger).focus({preventScroll:true});
+ }
+ card.addEventListener('click',event=>{
+  if(event.target.closest('button'))return;
+  if(card.dataset.face==='back'&&!window.getSelection()?.toString())flip(false);
+ });
  return card;
 }
 /** Opens on demand, reuses the active scene and its input lock, no new Phaser scene/listener. */
@@ -40,7 +59,7 @@ export function openFarmCards(scene,{request=farmCommand,context=readGameContext
   body.replaceChildren();notice.classList.remove('is-error');if(!data)return;
   const types=data.types,type=types.find(t=>t.id===selected)||types[0];selected=type.id;
   const counts=data.cards[selected]||[0,0,0,0,0],best=highestCardTier(counts);
-  const summary=el('section','collection-summary');summary.append(el('h2','',type.name),el('p','',best<0?'收集首張卡，啟用農場祝福':`目前生效：${CARD_RARITIES[best].name}・${cardEffectText(type,best)}`),el('p','collection-muted','同農場自動採用本卡最高階；重複卡不疊加。不占物品倉庫。'));summary.append(el('p','collection-progress',`已收集 ${counts.filter((n,i)=>n>0||data.unlocked[type.id]?.[i]).length} / 5 階`));body.append(summary);
+  const summary=el('section','collection-summary');summary.append(el('h2','',type.name),el('p','',best<0?'收集首張卡，啟用農場祝福':`目前生效：${CARD_RARITIES[best].name}・${cardEffectText(type,best)}`),el('p','collection-muted','同農場自動採用本卡最高階；重複卡不疊加。不占物品倉庫。'));summary.append(el('p','collection-progress',`已收集 ${counts.filter((n,i)=>n>0||data.unlocked[type.id]?.[i]).length} / 5 階`));summary.append(el('p','collection-muted','點擊已收集的卡片，翻面查看母雞介紹。'));body.append(summary);
   if(types.length>1){const tabs=el('nav','collection-tabs');tabs.setAttribute('aria-label','圖鑑卡種類');for(const item of types){const tab=button(item.name,()=>{selected=item.id;render();});tab.setAttribute('aria-pressed',String(item.id===selected));tabs.append(tab);}body.append(tabs);}
   const grid=el('div','collection-grid');
   for(let tier=0;tier<5;tier++){

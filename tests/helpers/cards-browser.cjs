@@ -10,8 +10,11 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  assert.equal(await panel.locator('.collection-card img').count(),0,'unknown tiers never reveal or load breed artwork');
  assert.equal(await panel.locator('.collection-card-question').count(),5);
  assert.match(await panel.locator('.collection-card-mystery').first().evaluate(n=>getComputedStyle(n).backgroundImage),/conic-gradient/);
- assert.equal(await panel.locator('.collection-card.is-locked').first().getAttribute('aria-label'),'普卡・未知圖鑑卡・尚未收集');
+ assert.equal(await panel.locator('.collection-card.is-locked').first().getAttribute('aria-label'),'未解鎖的圖鑑卡');
  await page.screenshot({path:'/tmp/gugu-cards-mystery.png'});
+ assert.equal(await panel.locator('.collection-card-title,.collection-card-rarity,.collection-card-lock').count(),0,'unknown cards contain no redundant title, rarity badges or lock labels');
+ await panel.locator('.collection-card').first().tap();assert.equal(await panel.locator('.is-flipped,.collection-flip-trigger').count(),0,'unknown cards cannot flip');
+
  assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').input.enabled),false);
  await panel.getByRole('button',{name:'關閉',exact:true}).tap();assert.equal(await page.evaluate(()=>window.__farmGame.scene.getScene('MyFarmScene').input.enabled),true);
  seed([3,0,0,0,0]);await launch.tap();await panel.getByRole('button',{name:'合成銀卡',exact:true}).waitFor();
@@ -63,6 +66,7 @@ exports.run=async({page,calls,db,errors,loseReply,restoreConnection})=>{
  await page.setViewportSize({width:390,height:844});
  assert.equal(await panel.locator('.collection-body').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
  await page.screenshot({path:'/tmp/gugu-cards-breed-mobile.png'});
+ await require('./card-flip-browser.cjs').run({page,panel,calls,db,cardPath:path});
  await panel.getByRole('button',{name:'關閉',exact:true}).tap();
  assert.deepEqual(errors,[]);console.log('PASS cards: real Phaser fourth dock, five frames, disabled insufficient material, guaranteed merge, highest-only production, 320/390/768 layout and lost committed reply recovery; zero production requests');
 };
