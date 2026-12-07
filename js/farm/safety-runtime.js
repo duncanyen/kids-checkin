@@ -1,4 +1,4 @@
-import {createTransactionJournal,farmScope,readOnlyCommand,uncertainTransaction} from './transaction-journal.js';
+import {createTransactionJournal,farmScope,readOnlyCommand,independentBattleCommand,uncertainTransaction} from './transaction-journal.js';
 import {createFarmTabCoordinator} from './tab-coordinator.js';
 import {createFarmSafetyUI} from './safety-ui.js';
 import {refreshFarmModules} from './safe-update.js';
@@ -54,7 +54,7 @@ export function createFarmSafetyRuntime({context,request,page,storage=localStora
  function reloadFresh(){const url=new URL(location.href);url.searchParams.set('farm_update',String(Date.now()));reload(url.href);}
  async function takeover(){await coordinator.takeover();blocked=null;initialized=null;await initialize();reloadFresh();}
  async function update(){if(updating)return;updating=true;blocked='updating';onPause();try{await coordinator.drain();await recover();const fetchUpdate=(url,options)=>fetcher(url,{...options,signal:AbortSignal.timeout(15000)});await refreshFarmModules({fetcher:fetchUpdate});const registration=await navigator.serviceWorker?.getRegistration(new URL('../../farmgame.html',import.meta.url));if(registration)await registration.update();page.close();coordinator.close();reloadFresh();}catch(error){blocked='update';throw error;}finally{updating=false;}}
- async function initialize({allowRecoveryRead=false}={}){
+ async function initialize({allowPendingRecovery=false}={}){
   scope();if(blocked&&blocked!=='recovery')throw failure(blocked==='other-tab'?'ops/other-tab':'ops/safety-paused','請先完成畫面上的更新或重新連線');
   if(!initialized)initialized=(async()=>{
    await coordinator.acquire();
@@ -64,15 +64,15 @@ export function createFarmSafetyRuntime({context,request,page,storage=localStora
   })().catch(error=>{initialized=null;throw error;});
   await initialized;
   if(journal.list().some(row=>!activeIds.has(row.id))){
-   if(allowRecoveryRead){showRecovery();return;}
+   if(allowPendingRecovery){showRecovery();return;}
    if(!await recover())throw failure('ops/recovery-pending','資料仍在同步，請稍候再操作');
   }
  }
  const wake=()=>{if(closed||blocked!=='recovery'||Date.now()-lastWake<2000)return;lastWake=Date.now();clearRecoveryTimer();recoveryAttempts=0;scheduleRecovery();};
  events.addEventListener('online',wake);events.addEventListener('focus',wake);
  events.addEventListener('pagehide',()=>{closed=true;clearRecoveryTimer();ui.sync?.(null);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);coordinator.close();});
- return{journal,coordinator,notify,recover,update,get blocked(){return blocked;},async execute(action,payload,id,work){
-  try{await initialize({allowRecoveryRead:readOnlyCommand(action)});}catch(error){notify(error);if(!blocked){blocked='verification';ui.show('暫時無法確認遊戲狀態','連線或遊戲資料尚未確認，請保留瀏覽器資料並重新檢查。',[{label:'重新檢查',run:async()=>{blocked=null;initialized=null;await initialize();reloadFresh();}}]);}throw error;}
+ return{journal,coordinator,notify,recover,update,get blocked(){return blocked;},get combatBlocked(){return blocked!==null&&blocked!=='recovery';},async execute(action,payload,id,work){
+  try{await initialize({allowPendingRecovery:readOnlyCommand(action)||independentBattleCommand(action,payload)});}catch(error){notify(error);if(!blocked){blocked='verification';ui.show('暫時無法確認遊戲狀態','連線或遊戲資料尚未確認，請保留瀏覽器資料並重新檢查。',[{label:'重新檢查',run:async()=>{blocked=null;initialized=null;await initialize();reloadFresh();}}]);}throw error;}
   scope();const old=journal.find(action,payload);if(old&&old.id!==id){showRecovery();throw failure('ops/recovery-pending','資料仍在同步，請稍候再操作');}
   let row,started=false;
   try{

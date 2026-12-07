@@ -101,7 +101,7 @@ async function flushBattle(id){
   }
  })().finally(()=>{row.flushing=null;});return row.flushing;
 }
-export const canAttackBackendBattle=battle=>!farmSafety?.blocked&&battleAttackAvailable(battle,farmNow());
+export const canAttackBackendBattle=battle=>!farmSafety?.combatBlocked&&battleAttackAvailable(battle,farmNow());
 export function recordBattleHit(id,mode='melee',battle,weapon,kind,onHit){
  if(!FARM_BACKEND_ENABLED||battle?.inputProtocol===1||!canAttackBackendBattle(battle))return 0;const row=rowFor(id,battle);if(row.battle?.damageVersion===5&&row.health<=0)return 0;const hit=hitResult(battle,mode,row.confirmed[mode]+row[mode],weapon,kind,row.predictedChain),damage=hit.damage;onHit?.(hit);if(!damage)return 0;row[mode]++;if(row.battle?.damageVersion===5){row.predictedChain={mode,critical:hit.critical,streak:hit.streak};const last=row.queue.at(-1);if(last?.mode===mode&&last.type!=='switch')last.count++;else row.queue.push({mode,count:1});}if(Number.isFinite(row.health))row.health=Math.max(0,row.health-damage);
  if(!row.timer)row.timer=setTimeout(()=>{row.timer=null;void flushBattle(id).catch(()=>{});},500);

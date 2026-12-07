@@ -5,6 +5,11 @@ const readonly=new Set(['listCards','getFarmTransactionResult','ensureFarm','ens
 const writes=new Set(['mergeCards','openChest','openChests','buyScene','buySceneAtPrice','setScene','collectEggs','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','searchGarden','stealEgg','claimWelcome','readMail','deleteMail','refineWeapon','resetRefinement']);
 export const recoverableCommand=(action,p={})=>writes.has(action)||action==='homeEncounter'&&p.collectWhenClear===true||action==='visitEncounter'&&p.stealWhenClear===true;
 export const readOnlyCommand=action=>readonly.has(action);
+// Pure battle commands use the server's page/session and idempotent settlement.
+// Combined harvest/theft commands remain economic operations.
+export const independentBattleCommand=(action,p={})=>['claimEncounter','battleAttack','battleSettle'].includes(action)||
+ action==='homeEncounter'&&(p.collectWhenClear===undefined||p.collectWhenClear===false)||
+ action==='visitEncounter'&&(p.stealWhenClear===undefined||p.stealWhenClear===false);
 export const uncertainTransaction=e=>!e?.code||['ops/timeout','functions/deadline-exceeded','functions/unavailable','functions/internal','functions/unknown','functions/unauthenticated','functions/cancelled','functions/resource-exhausted','ops/update-required','ops/other-tab','ops/safety-paused'].includes(e.code);
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));

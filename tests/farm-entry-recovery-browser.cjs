@@ -31,19 +31,23 @@ const server=http.createServer((req,res)=>{
    s.startEntryEncounter=make(true,confirmEntryEncounter,command,runtime,farmLoading,()=>true).bind(s);
    farmLoading.begin();await s.startEntryEncounter();
   },method);
-  await page.getByRole('button',{name:'重試'}).waitFor({state:'visible'});
-  assert.match(await page.locator('[data-loading-status]').textContent(),/先前操作仍在確認/);
-  assert.equal(await page.evaluate(()=>fixture.entries),0);
-  assert.equal(await page.evaluate(()=>fixture.runtime.journal.list().length),1);
-  await page.evaluate(()=>{fixture.resolved=true;});
-  await page.getByRole('button',{name:'重試'}).click();
   await page.locator('[data-farm-loading]').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>fixture.scene.entryChecked),true);
   assert.equal(await page.evaluate(()=>fixture.entries),1);
-  assert.equal(await page.evaluate(()=>fixture.runtime.journal.list().length),0);
-  assert.equal(await page.evaluate(()=>fixture.calls.every(c=>c.action==='getFarmTransactionResult'&&c.payload.transactionId==='original-purchase')),true);
+  assert.equal(await page.evaluate(()=>fixture.runtime.journal.list().length),1);
+  assert.equal(await page.evaluate(()=>fixture.runtime.blocked),'recovery');
+  assert.equal(await page.evaluate(()=>fixture.runtime.combatBlocked),false);
+  const result=await page.evaluate(async()=>{
+   const f=fixture;let attacks=0,settlements=0,spent=0;
+   await f.runtime.execute('battleAttack',{battleId:'server-battle'},'attack-request',async()=>attacks++);
+   await f.runtime.execute('battleSettle',{battleId:'server-battle'},'settlement-request',async()=>settlements++);
+   let denied=false;try{await f.runtime.execute('buyMedicine',{},'new-purchase',async()=>spent++);}catch(e){denied=e.code==='ops/recovery-pending';}
+   f.resolved=true;await f.runtime.recover();
+   return{attacks,settlements,spent,denied,pending:f.runtime.journal.list().length,blocked:f.runtime.blocked,onlyLookups:f.calls.every(c=>c.action==='getFarmTransactionResult'&&c.payload.transactionId==='original-purchase')};
+  });
+  assert.deepEqual(result,{attacks:1,settlements:1,spent:0,denied:true,pending:0,blocked:null,onlyLookups:true});
   assert.deepEqual(errors,[]);
   await page.evaluate(()=>fixture.events.dispatchEvent(new Event('pagehide')));
-  console.log('PASS: local mobile browser pending receipt -> visible retry -> authoritative confirmation -> entry completes; no purchase replay or uncaught errors.');
+  console.log('PASS: pending receipt permits entry and server battle, blocks new spending, then recovers without purchase replay or page errors.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
