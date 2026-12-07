@@ -17,9 +17,9 @@ const button = (label, action, className = 'farm-mail-button') => {
     return node;
 };
 const MAIL_SECTIONS={
-    visitor:{title:'村落訪客簿',description:'誰來探訪雞舍？來看看村落裡的新鮮事。',icon:'visitors'},
-    system:{title:'信差送來的消息',description:'村落叮嚀與附贈好禮，都替你收好了。',icon:'system'},
-    operations:{title:'村落公告欄',description:'看看最新消息，別錯過村落的熱鬧事。',icon:'announcements'},
+    visitor:{title:'訪客明細',description:'誰來探訪雞舍？來看看村落裡的新鮮事。',icon:'visitors'},
+    system:{title:'系統通知',description:'',icon:'system'},
+    operations:{title:'公告欄',description:'看看最新消息，別錯過村落的熱鬧事。',icon:'announcements'},
     redeem:{title:'領取村落好禮',description:'帶著活動碼來，拆開專屬你的驚喜。',icon:'gifts'}
 };
 const mailArt=(category,className)=>{
@@ -60,7 +60,7 @@ export function mountFarmMail(game, context) {
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'farm-mail-title');
     const header = el('header', 'farm-mail-header');
-    const title = el('h2', '', '村落信箱'); title.id = 'farm-mail-title';
+    const title = el('h2', '', '村落通知'); title.id = 'farm-mail-title';
     const closeButton = button('關閉', close);
     header.append(title, closeButton);
     const tabs = el('div', 'farm-mail-tabs');
@@ -264,7 +264,7 @@ export function mountFarmMail(game, context) {
     function render() {
         panel.dataset.mailCategory=category;
         introArt.src=`assets/farm/mailbox/v1/${MAIL_SECTIONS[category].icon}.webp`;
-        introTitle.textContent=MAIL_SECTIONS[category].title;introDescription.textContent=MAIL_SECTIONS[category].description;
+        introTitle.textContent=MAIL_SECTIONS[category].title;introDescription.textContent=MAIL_SECTIONS[category].description;introDescription.hidden=!MAIL_SECTIONS[category].description;
         introCount.textContent=category==='redeem'?'活動好禮':`${allNotices().filter(row=>row.type===category).length} 封信件`;
         tabButtons.forEach((tab, i) => {
             const active = category === categories[i];
