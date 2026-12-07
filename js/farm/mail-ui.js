@@ -16,6 +16,16 @@ const button = (label, action, className = 'farm-mail-button') => {
     node.addEventListener('click', action);
     return node;
 };
+const MAIL_SECTIONS={
+    visitor:{title:'村落訪客簿',description:'誰來探訪雞舍？來看看村落裡的新鮮事。',icon:'visitors'},
+    system:{title:'信差送來的消息',description:'村落叮嚀與附贈好禮，都替你收好了。',icon:'system'},
+    operations:{title:'村落公告欄',description:'看看最新消息，別錯過村落的熱鬧事。',icon:'announcements'},
+    redeem:{title:'領取村落好禮',description:'帶著活動碼來，拆開專屬你的驚喜。',icon:'gifts'}
+};
+const mailArt=(category,className)=>{
+    const image=el('img',className);image.src=`assets/farm/mailbox/v1/${MAIL_SECTIONS[category].icon}.webp`;
+    image.alt='';image.draggable=false;image.decoding='async';image.loading='lazy';return image;
+};
 
 /**
  * 掛載村落通知、營運公告與兌換面板，協調戰鬥期間彈出及玩家操作鎖。
@@ -43,14 +53,14 @@ export function mountFarmMail(game, context) {
     badge.hidden = true; badge.setAttribute('aria-hidden', 'true');
     launcher.append(badge);
     launcher.hidden = true;
-    const overlay = el('div', 'farm-mail-overlay');
+    const overlay = el('div', 'farm-mail-overlay farm-village-mail-overlay');
     overlay.hidden = true;
-    const panel = el('section', 'farm-mail-panel');
+    const panel = el('section', 'farm-mail-panel farm-village-mailbox');
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-labelledby', 'farm-mail-title');
     const header = el('header', 'farm-mail-header');
-    const title = el('h2', '', '通知'); title.id = 'farm-mail-title';
+    const title = el('h2', '', '村落信箱'); title.id = 'farm-mail-title';
     const closeButton = button('關閉', close);
     header.append(title, closeButton);
     const tabs = el('div', 'farm-mail-tabs');
@@ -60,6 +70,7 @@ export function mountFarmMail(game, context) {
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-controls', 'farm-mail-content');
         tab.id = `farm-mail-tab-${type}`;
+        tab.dataset.mailCategory=type;tab.prepend(mailArt(type,'farm-mail-tab-icon'));
         tab.addEventListener('keydown', event => {
             if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
             event.preventDefault();
@@ -70,8 +81,10 @@ export function mountFarmMail(game, context) {
         return tab;
     });
     const message = el('p', 'farm-mail-status'); message.setAttribute('role', 'status');
+    const introduction=el('section','farm-mail-introduction'),introArt=mailArt('visitor','farm-mail-intro-icon'),introText=el('div'),introTitle=el('h3'),introDescription=el('p'),introCount=el('span','farm-mail-letter-count');
+    introText.append(introTitle,introDescription);introduction.append(introArt,introText,introCount);
     const content = el('div', 'farm-mail-content'); content.id = 'farm-mail-content'; content.setAttribute('role', 'tabpanel');
-    panel.append(header, tabs, message, content);
+    panel.append(header, tabs, introduction, message, content);
     overlay.append(panel);
     document.body.append(launcher, overlay);
 
@@ -249,6 +262,10 @@ export function mountFarmMail(game, context) {
         finally { busy = false; render(); }
     }
     function render() {
+        panel.dataset.mailCategory=category;
+        introArt.src=`assets/farm/mailbox/v1/${MAIL_SECTIONS[category].icon}.webp`;
+        introTitle.textContent=MAIL_SECTIONS[category].title;introDescription.textContent=MAIL_SECTIONS[category].description;
+        introCount.textContent=category==='redeem'?'活動好禮':`${allNotices().filter(row=>row.type===category).length} 封信件`;
         tabButtons.forEach((tab, i) => {
             const active = category === categories[i];
             tab.setAttribute('aria-selected', String(active));
@@ -305,7 +322,7 @@ export function mountFarmMail(game, context) {
         if (!overlay.hidden && category === 'visitor') markRead(rows);
         if (!rows.length) content.append(el('p', 'farm-mail-empty', category === 'visitor' ? '目前沒有訪客來偷蛋的紀錄' : category==='operations'?'目前沒有有效公告':'目前沒有系統通知'));
         for (const notice of rows) {
-            const row = el('article', 'farm-mail-row');
+            const row = el('article', 'farm-mail-row'+(!notice.readAt?' is-unread':''));
             const summary = el(category !== 'visitor' ? 'button' : 'div', 'farm-mail-summary');
             if (category !== 'visitor') {
                 summary.type = 'button'; summary.disabled = busy;
@@ -326,7 +343,7 @@ export function mountFarmMail(game, context) {
                 check.checked ? selected.add(notice.id) : selected.delete(notice.id);
                 render(); content.querySelector(`[data-mail-id="${CSS.escape(notice.id)}"]`)?.focus();
             });
-            row.append(check, summary, del); content.append(row);
+            row.append(check, mailArt(category,'farm-mail-row-icon'), summary, del); content.append(row);
         }
         if(category==='operations'||category==='system'){
             const channel=category==='system'?'notifications':'announcements';
@@ -389,9 +406,11 @@ export function mountFarmMail(game, context) {
             content.append(card,button('完成，返回村落',close),button('兌換其他禮包',()=>{Object.assign(redemption,{phase:'idle',code:'',result:null,error:''});render();}));return;
         }
         const pending=redemption.phase==='pending',enabled=GAME_REDEMPTION_ENABLED&&runtimeSettings.redemptionEnabled;
+        const gift=el('div','farm-mail-gift-display');gift.append(mailArt('redeem','farm-mail-gift-art'),el('h3','','一份心意，送給村落的你'),el('p','','輸入活動碼，領取你的村落好禮。'));content.append(gift);
         const form=el('form','farm-redeem-form'),label=el('label','','輸入禮包兌換碼'),input=el('input');
         input.type='text';input.name='giftCode';input.autocomplete='off';input.autocapitalize='characters';input.spellcheck=false;input.maxLength=160;input.required=true;input.value=redemption.code;input.setAttribute('aria-label','禮包兌換碼');
         input.oninput=()=>{redemption.code=input.value;};
+        input.placeholder='請輸入活動碼';
         const submit=button(pending?'正在兌換…':'兌換禮包',()=>{});submit.type='submit';submit.disabled=pending||!enabled;input.disabled=pending||!enabled;
         label.append(input);form.append(label,submit);content.append(form);
         const feedback=el('p','farm-mail-body',pending?'正在確認兌換結果，可先返回村落。請勿重複送出。':redemption.error||'');feedback.setAttribute('role','status');content.append(feedback);

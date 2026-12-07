@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "b00059aa681836d87885",
+  "revision": "47df8840d95bc8e55f79",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -195,6 +195,10 @@
     "assets/farm/leaderboard/source/asset-sheet.jpg": "94ad069c773f8d137cb0",
     "assets/farm/leaderboard/source/reference.jpg": "2427292ce3267aeec978",
     "assets/farm/mace.png": "57ac66b7761481b0a8d7",
+    "assets/farm/mailbox/v1/announcements.webp": "ea26d3ef7b9e2169a7f0",
+    "assets/farm/mailbox/v1/gifts.webp": "6930bd7df5a587d912f1",
+    "assets/farm/mailbox/v1/system.webp": "0d2d856807b3c9762d5b",
+    "assets/farm/mailbox/v1/visitors.webp": "55cc13fef812850ff4ee",
     "assets/farm/mole-sheet.json": "46cc61a9b83657a2fbea",
     "assets/farm/mole-sheet.png": "8a81a70ff679c0bb2114",
     "assets/farm/onagadori-sheet.json": "61f8d937d90036e4f280",

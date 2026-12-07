@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const {MemoryDB}=require('../game-admin/tests/memory-db.cjs'),{createService}=require('../game-admin/functions/service.cjs'),I=require('../functions/identity-domain.cjs');
 const base=process.env.FARM_BASE_URL||'http://127.0.0.1:8032';
+const mailboxDesignTests=process.env.MAILBOX_DESIGN_TESTS==='1';
 const cardsTests=process.env.CARDS_TESTS==='1';let cardsLoseReply=false,cardsUnknownQueries=0;
 const kingbowTests=process.env.KINGBOW_TESTS==='1';
 const presentationTests=process.env.PRESENTATION_TESTS==='1';
@@ -91,7 +92,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  db.data.set('groups/A',{name:'隔離測試村落',members:['alice','bob'],farmVillageVisibility:'public'});
  db.data.set('ops_identity_state/global',{ready:true,farmReady:true});
  for(const id of ['alice','bob']){db.data.set('users/'+id,{accountId:id,name:id,role:'member'});db.data.set('groups/A/users/'+id,{farm:structuredClone(farm)});db.data.set('ops_identity_credentials/'+id,{authUid:I.profileUid(id),accountId:id,sessionVersion:1,disabled:false});}
- if(treatmentStockTests||presentationTests||ravenTests||stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||feedPreviewTests||retainedCatalogueTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
+ if(mailboxDesignTests||treatmentStockTests||presentationTests||ravenTests||stoneRewardTests||weaponInstanceTests||chestBatchTests||shopStockTests||feedPreviewTests||retainedCatalogueTests||combatFeedbackTests||encounterConfigTests||weeklyRankingTests||dailyGroupTests||guardRentalTests||navigationTests||arcticSceneTests||hallstattSceneTests||visitHudTests){const E=require('../game-admin/functions/encounters.cjs');const config=structuredClone(E.DEFAULTS);for(const value of Object.values(config))value.enabled=false;db.data.set('ops_game_config/encounters',{monsters:config,revision:1});}
  if(ravenTests)db.data.get('ops_game_config/encounters').monsters.raven.enabled=true;
  if(criticalFeedbackTests||criticalZeroTests){const C=await import('../js/farm/combat-rules.js');db.data.set('ops_game_config/combat',{revision:1,monsters:{gorilla:{hp:5000}},weapons:Object.fromEntries(Object.entries(C.WEAPON_ATTACK).map(([id,attack])=>[id,{attack:id==='ironhammer'?194:attack,criticalRate:criticalFeedbackTests?100:0,chainCriticalRate:criticalFeedbackTests?5:0}]))});}
  if(hornetTests){const E=require('../game-admin/functions/encounters.cjs'),m=structuredClone(E.DEFAULTS);for(const v of Object.values(m))v.enabled=false;m.hornet.enabled=true;m.hornet.home.rate=m.hornet.visit.rate=100;db.data.set('ops_game_config/encounters',{monsters:m,revision:1});}
@@ -104,6 +105,13 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  if(visitReturnTests){Object.assign(db.data.get('groups/A/users/alice').farm,{ownedSceneIds:['fuji'],activeSceneId:visitReturnTheme,cleanliness:70});Object.assign(db.data.get('groups/C/users/carol').farm,{ownedSceneIds:['fuji'],activeSceneId:'fuji',cleanliness:70});}
  if(crossSelfCleanTests){db.data.get('groups/A/users/alice').farm.moral=40;db.data.get('groups/B').members=['alice'];db.data.set('groups/B/users/alice',{farm:{...structuredClone(farm),cleanliness:70}});}
  if(ownCleanTests)Object.assign(db.data.get('groups/A/users/alice').farm,{cleanliness:70,moral:40});
+ if(mailboxDesignTests){
+  for(const [id,title,minutes]of [['rice','米粒偷走了 1 顆雞蛋',5],['leaf','小葉來村落拜訪',35],['spring','春日雞舍來串門子',80]])db.data.set('groups/A/users/alice/farm_notifications/visitor-'+id,{type:'visitor',title,createdAt:stamp-minutes*60000,readAt:null});
+  const feed=(title,content)=>({title,content,status:'published',priority:1,targetType:'all',targetAccountIds:[],audienceKeys:['all'],startAt:stamp-3600000,endAt:stamp+86400000,createdAt:stamp,updatedAt:stamp,showPopup:false});
+  db.data.set('ops_announcements/harvest-mailbox',feed('豐收的季節，收藏村落的祝福','豐收母雞卡已加入村落圖鑑。\n打開新取得的怪物寶箱，就有機會遇見新的收藏。\n\n普卡、銀卡、金卡、白金卡與鑽石卡，陪伴你的雞舍一起成長。'));
+  db.data.set('ops_announcements/week-mailbox',feed('偷蛋王、打怪王，本週一起挑戰！','記得照顧雞舍，也別忘了到村落走走。'));
+  db.data.set('ops_notifications/season-mailbox',feed('信差的小叮嚀','來看看村落最新的消息，也記得整理倉庫。'));
+ }
  if(costTests){db.data.set('ops_feed_versions/global',{revision:'v1'});db.data.set('ops_announcements/read-test',{title:'初始公告',content:'測試內容',status:'published',priority:1,targetType:'all',targetAccountIds:[],audienceKeys:['all'],startAt:stamp-100,endAt:stamp+3600000,createdAt:stamp,updatedAt:stamp,showPopup:false});db.data.get('groups/A/users/bob').farm.stolenEggs20261130=50;}
  if(predatorRewardTests)db.data.get('groups/B/users/bob').farm.coopLevel=1;
  if(battleRewardTests&&!chestFlowTests)db.data.set('ops_game_config/chests',{revision:1,monsters:Object.fromEntries(Object.entries(require('../game-admin/functions/chests.cjs').DEFAULTS).map(([kind,value])=>[kind,{...value,dropRate:0}]))});
@@ -157,7 +165,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
    throw Error('Unexpected callable '+name);
   });
   const old=fs.readFileSync('tests/farm-save-browser.cjs','utf8').match(/const sdk = `([\s\S]*?)`;/)[1];
-  const querySDK=costTests||sceneTests||stealFlowTests||entryEncounterTests||coopCleanTests||visitPreloadTests||battleExitTests?old.replace('export const getDocs=async()=>({empty:true,docs:[],forEach:()=>{}});',`export const getDocs=async ref=>{const rows=await window.__saveDb({kind:'query',...ref});const docs=rows.map(row=>snap(row.path,row.data));return{empty:!docs.length,docs,forEach:fn=>docs.forEach(fn)};};`):old;
+  const querySDK=mailboxDesignTests||costTests||sceneTests||stealFlowTests||entryEncounterTests||coopCleanTests||visitPreloadTests||battleExitTests?old.replace('export const getDocs=async()=>({empty:true,docs:[],forEach:()=>{}});',`export const getDocs=async ref=>{const rows=await window.__saveDb({kind:'query',...ref});const docs=rows.map(row=>snap(row.path,row.data));return{empty:!docs.length,docs,forEach:fn=>docs.forEach(fn)};};`):old;
   const firestoreSDK="export const getFirestore=()=>({});\n"+querySDK.replace('l.callback(await getDoc(l.ref))',"l.callback(l.ref.kind==='query'?await getDocs(l.ref):await getDoc(l.ref))")+`\nwindow.__privateEmitAll=async()=>{for(const l of [...listeners])await emit(l);};`;
   if(process.env.FARM_ENTRY_PERF_BASELINE==='1'){
    const baselineFiles=new Set(['LobbyScene.js','MyFarmScene.js','VisitScene.js','assets.js','entry-encounter.js','farm-presentation.js','loading-ui.js']);
@@ -192,6 +200,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(entryRecoveryMode){releaseSettlement();await require('./helpers/entry-recovery-browser.cjs').run({page,calls,db,errors,mode:entryRecoveryMode,alerts:entryAlerts});return;}
   if(!resumeMode&&!entryEncounterTests)await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').entryChecked===true);
   if(treatmentStockTests){releaseSettlement();await require('./helpers/treatment-stock-browser.cjs').run({page,calls,db,errors,setReplyGate:gate=>{treatmentReplyGate=gate;}});return;}
+  if(mailboxDesignTests){releaseSettlement();await require('./helpers/mailbox-design-browser.cjs').run({page,calls,db,errors});return;}
   if(cardsTests){releaseSettlement();await require('./helpers/cards-browser.cjs').run({page,calls,db,errors,loseReply:()=>{cardsLoseReply=true;cardsUnknownQueries=100;},restoreConnection:()=>{cardsUnknownQueries=0;}});return;}
   if(kingbowTests){releaseSettlement();await require('./helpers/kingbow-browser.cjs').run({page,calls,db,errors});return;}
   if(completionTests){releaseSettlement();await require('./helpers/completed-combat-browser.cjs').run({page,calls,db,errors,advance:async ms=>{backendNow+=ms;await page.clock.setFixedTime(new Date(await page.evaluate(()=>Date.now())+ms));},loseReply:()=>{completionLostReply=true;completionReplyDelay=3500;}});return;}
