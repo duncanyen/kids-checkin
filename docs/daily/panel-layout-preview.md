@@ -18,3 +18,10 @@ DAILY_PANEL_LAYOUT_TESTS=1 FARM_BASE_URL=http://127.0.0.1:8032 node tests/farm-p
 ```
 
 加 `DAILY_PANEL_BEFORE=1` 可讀取固定舊版 054b57f 的 CSS／daily-ui.js 作對照。所有 Firebase SDK 經隔離測試層，禁止連正式資料。
+
+
+## 正式發布
+
+使用者已核准上線。獨立發布提交 `63a0f047ce1927406a8e4b4ead2714d97be6d1ca`，父提交為本期排行榜版本 `55fc3cf1ee2e1dcdcca2184e7708be3509ca6c74`。只更新 css/farm-daily.css、js/farm/daily-ui.js 與 client-release.js，保留本期排行榜、圖鑑、Functions、Admin Hosting、准入與獎勵設定。現有精煉石 PNG 原樣使用，不重新壓縮。
+
+唯讀工具 `scripts/verify-daily-panel-publication.py` 綁定三個變更檔案與既有精煉石圖示共四個公開檔案，成功狀態 `DAILY_PANEL_UI_ARTIFACTS_VERIFIED`。
