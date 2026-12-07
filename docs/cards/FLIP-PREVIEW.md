@@ -28,3 +28,10 @@ CARDS_TESTS=1 FARM_BASE_URL=http://127.0.0.1:8032 node tests/farm-private-backen
 ```
 
 未來發布必須從當時 main 隔離選取 card-art.js、cards-ui.js、farm-cards.css，另更新 main 現行 client release 標記。不得合併整個開發分支，以免蓋回已上線的村落通知、每日任務及排行榜。
+
+
+## 正式發布核准
+
+使用者已於預覽後核准部署。上方未上線描述為當時驗收狀態。介面來源 `a64567cd33e252b0805c685538077b7bc63b04bd`，以正式 main `1d958fbf05112174c74a669e40a0451d02784dae` 為父提交，獨立加入四個玩家檔案，發布提交 `38ec0da3a83b103245370b5d55b9c655c8303d2b`。其餘功能檔案、素材 manifest 與卡片目錄都保留，沒有 Functions／Admin Hosting 部署或設定、玩家文件寫入。
+
+公開檔案唯讀後檢 `scripts/verify-card-flip-publication.py`，綁定四檔 SHA-256，成功狀態 `CARD_FLIP_UI_ARTIFACTS_VERIFIED`。GitHub Pages 建置狀態與公開檔案雜湊分別驗證；PWA 實際安裝快取及玩家端操作仍須人工驗收。
