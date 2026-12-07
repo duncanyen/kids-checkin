@@ -74,7 +74,12 @@ export default class MyFarmScene extends Phaser.Scene {
         this.cobraEncounter = null;
         this.cobra = null;
         this.farmSceneToken = Symbol();
-        const resumeAfterSync=()=>{if(this.sys.isActive()&&!this.entryChecked&&!this.checkingEntry)void this.startEntryEncounter();};
+        this.entrySyncReady = false;
+        const resumeAfterSync=()=>{
+            if(!this.sys.isActive()||this.entryChecked)return;
+            if(this.checkingEntry)this.entrySyncReady=true;
+            else void this.startEntryEncounter();
+        };
         window.addEventListener('nexus-farm-sync-ready',resumeAfterSync);
         onSceneExit(this,()=>window.removeEventListener('nexus-farm-sync-ready',resumeAfterSync));
         this.henVisualKey = null;
@@ -263,10 +268,10 @@ export default class MyFarmScene extends Phaser.Scene {
                     return;
                 }
             }
-            let authorized = FARM_BACKEND_ENABLED ? await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active}) : { kind: rollHomeBossEncounter(this.farmData.coopLevel) };
+            let authorized = FARM_BACKEND_ENABLED ? await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active,recover:()=>farmSafety.recover()}) : { kind: rollHomeBossEncounter(this.farmData.coopLevel) };
             if (!active()) return;
             if (authorized?.result && !authorized.challenge) {
-                authorized = await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active});
+                authorized = await confirmEntryEncounter(()=>farmCommand('homeEncounter', {}),{isActive:active,recover:()=>farmSafety.recover()});
                 if (!active()) return;
             }
             if (FARM_BACKEND_ENABLED && !routeBackendChallenge(this, authorized)) return;
@@ -292,11 +297,23 @@ export default class MyFarmScene extends Phaser.Scene {
             if (active()) this.entryChecked = true;
         } catch (error) {
             if(active()){
-                if(farmSafety?.blocked)farmLoading.progress(100,farmSafety.blocked==='recovery'?'正在同步遊戲資料…':'請先完成畫面上的版本更新或登入。');
+                if(farmSafety?.blocked==='recovery'||error?.code==='ops/recovery-pending')
+                    farmLoading.error('先前操作仍在確認，請檢查連線後重試同步。原交易已保留，不會重複扣款。',()=>this.startEntryEncounter(),{error,stage:entryStage});
+                else if(farmSafety?.blocked)farmLoading.progress(100,'請先完成畫面上的版本更新或登入。');
                 else farmLoading.error('進場怪物確認暫時失敗，請重試；農場操作仍受保護。',()=>this.startEntryEncounter(),{error,stage:entryStage});
             }
             console.warn('farm-entry-encounter-failure',JSON.stringify({stage:entryStage,code:error?.code||null,name:error?.name||'Error'}));
-        } finally { if (this.farmSceneToken === token) { this.checkingEntry = false; this.preparingEncounter = false; if(this.entryChecked){this.updateEggCountdown();farmLoading.complete();} } }
+        } finally {
+            if(this.farmSceneToken===token){
+                this.checkingEntry=false;this.preparingEncounter=false;
+                if(this.entryChecked){this.entrySyncReady=false;this.updateEggCountdown();farmLoading.complete();}
+                else if(this.entrySyncReady){
+                    this.entrySyncReady=false;
+                    // Recovery can finish while authorization is still unwinding.
+                    queueMicrotask(()=>{if(active())void this.startEntryEncounter();});
+                }
+            }
+        }
     }
 
     isSaveReady() {

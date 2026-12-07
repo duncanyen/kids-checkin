@@ -7,9 +7,15 @@ export function farmActionsBlocked(scene, pendingBattle = false) {
 }
 
 /** Only the plain entry authorization is retried; farmCommand preserves its original request ID. */
-export async function confirmEntryEncounter(request,{isActive=()=>true,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+export async function confirmEntryEncounter(request,{isActive=()=>true,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),recover}={}){
  try{return await request();}catch(error){
-  if(!isActive()||!['ops/timeout','functions/unauthenticated','functions/unavailable','functions/deadline-exceeded'].includes(error?.code))throw error;
+  if(!isActive())throw error;
+  // Confirm old receipts only; never replay an economic mutation to unblock entry.
+  if(error?.code==='ops/recovery-pending'){
+   if(!recover||!await recover()||!isActive())throw error;
+   return request();
+  }
+  if(!['ops/timeout','functions/unauthenticated','functions/unavailable','functions/deadline-exceeded'].includes(error?.code))throw error;
   await wait(600);if(!isActive())throw error;
   return request();
  }

@@ -1,2 +1,2 @@
 // Bump alongside every compatible application release, independently from the art cache.
-export const FARM_CLIENT_RELEASE='20261207-card-flip-v1';
+export const FARM_CLIENT_RELEASE='20261207-entry-recovery-v1';
