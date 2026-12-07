@@ -31,3 +31,10 @@ MAILBOX_DESIGN_TESTS=1 FARM_BASE_URL=http://127.0.0.1:8032 node tests/farm-priva
 這是設計驗收版本。後續發布必須基於當時正式 main 隔離選取 mailbox 相關檔案並更新客戶端版本標記，不合併整個開發分支，避免蓋回已上線每日任務、排行榜與其他更新。
 
 文字驗收修訂：主標題「村落通知」、訪客分頁小標「訪客明細」、系統小標「系統通知」且移除該區描述、公告小標「公告欄」。其他分頁說明保留，尚未上線。
+
+
+## 正式發布核准
+
+使用者已核准正式上線。原始設計紀錄中的「未上線」描述是驗收階段狀態。固定介面來源 `8646cda5dd74e029885747b4e907759e8f00160b`，從最新 main `63a0f047ce1927406a8e4b4ead2714d97be6d1ca` 隔離產生九檔前端提交 `1d958fbf05112174c74a669e40a0451d02784dae`。不合併開發分支，不修改每日任務／本期排行榜／圖鑑檔案，不部署 Functions 或 Admin Hosting，不寫入設定或玩家資料。
+
+本次獨立唯讀後檢為 `scripts/verify-village-notifications-publication.py`，核對九檔公開內容雜湊，成功狀態 `VILLAGE_NOTIFICATIONS_UI_ARTIFACTS_VERIFIED`。本環境 Pages 網域可能受連線限制；GitHub Pages 建置狀態與公開檔案核對分開記錄，不混稱。
