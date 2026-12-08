@@ -7,7 +7,6 @@ import { farmCommand } from './backend-client.js';
 import { readGameContext } from '../game-context.js';
 import { playChestFrames } from './chest-animation.js';
 const BASE='assets/farm/chest/v1/';
-const NAMES={capybara:'暴走水豚王',theft:'偷蛋獲得',raven:'蝕月烏鴉',wolf:'大野狼',tiger:'老虎',gorilla:'金剛',mole:'地鼠',dragon:'烈火龍',eagle:'巨飛鷹',cobra:'眼鏡蛇王',giant:'遠古巨人',hornet:'虎頭蜂'};
 let art;
 function preload(url){return new Promise((resolve,reject)=>{const image=new Image(),timer=setTimeout(()=>finish(Error('寶箱動畫載入逾時')),8000);function finish(error){clearTimeout(timer);image.onload=image.onerror=null;error?reject(error):resolve();}image.onload=()=>finish();image.onerror=()=>finish(Error('寶箱動畫載入失敗'));image.src=url;});}
 export function prepareChestArt(){
@@ -107,10 +106,10 @@ export function openChestInventory(scene){
             const result=await farmCommand('listChests',{status:'unopened',...(cursor?{cursor}:{})});if(!dialog.isCurrent()||generation!==token)return;
             rows.replaceChildren();
             for(const [index,chest]of result.rows.entries()){
-                const row=el('article','farm-chest-box'),input=el('input','farm-chest-check');input.type='checkbox';input.value=chest.id;input.setAttribute('aria-label',`選取寶箱 ${index+1}（${NAMES[chest.monster]||chest.monster}）`);
+                const row=el('article','farm-chest-box'),input=el('input','farm-chest-check');input.type='checkbox';input.value=chest.id;input.setAttribute('aria-label',`選取寶箱 ${index+1}`);
                 input.onchange=()=>{if(input.checked)selected.add(chest.id);else selected.delete(chest.id);updateSelection();};checkboxes.push(input);
-                row.append(input,image(BASE+'chest_inventory_icon.png','','未開啟寶箱'));const label=el('div','');label.append(el('strong','','寶箱'),el('span','',NAMES[chest.monster]||chest.monster));
-                if(chest.cardDrops?.length)for(const drop of chest.cardDrops)label.append(el('span','',`${CARD_TYPES[drop.cardId]?.name||'圖鑑卡'} ${drop.chanceBp/100}%`));row.append(label,button('開啟',event=>void open([chest],event.currentTarget)));rows.append(row);
+                row.append(input,image(BASE+'chest_inventory_icon.png','','未開啟寶箱'));const label=el('div','');label.append(el('strong','','寶箱'));
+                row.append(label,button('開啟',event=>void open([chest],event.currentTarget)));rows.append(row);
             }
             all.disabled=!result.rows.length;
             if(!result.rows.length){rows.append(el('p','','目前沒有待開啟寶箱'));tools.hidden=true;hint.hidden=true;}
