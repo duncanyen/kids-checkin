@@ -40,7 +40,7 @@
     },
     {
       "before": " if(kind==='hornet')",
-      "after": " if(kind==='capybara'||kind==='hornet')"
+      "after": " if(kind==='capybara')return[kind,{dropRate:5,coins:{enabled:true,min:1,max:100},items:[]}];\n if(kind==='hornet')"
     },
     {
       "before": " const other={",
