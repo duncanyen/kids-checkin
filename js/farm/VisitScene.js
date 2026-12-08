@@ -1,3 +1,4 @@
+import {CapybaraEncounter} from './capybara.js';
 import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
 import {readFarm} from '../live-reads.js';
@@ -102,6 +103,7 @@ export default class VisitScene extends Phaser.Scene {
         this.visitEncounterReady = false;
         this.entryChecked = false;
         this.targetAssetsPending=false;this.targetArtFailure=false;this.targetSnapshotRevision=0;
+        this.capybaraEncounter=null;this.capybara=null;
         this.giantEncounter = null; this.preparingGiant = false;
         this.preparingCobra = false;
         this.moleEncounter = null; this.preparingMole = false; this.gardenSearching = false;
@@ -157,6 +159,7 @@ export default class VisitScene extends Phaser.Scene {
         onSceneExit(this, () => {
             this.visitToken = null;
             this.events.off('farm-viewport-resize', this.resizeStealTargets);
+            this.capybaraEncounter?.destroy();this.capybaraEncounter=null;this.capybara=null;
             this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy();
             this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy(); this.moleEncounter?.destroy(); this.giantEncounter?.destroy();
             this.groupUnsubscribes?.forEach(unsubscribe => unsubscribe());
@@ -310,7 +313,8 @@ export default class VisitScene extends Phaser.Scene {
                 }
                 const encounter = FARM_BACKEND_ENABLED ? authorized?.kind : verify ? null : rollVisitEncounter(this.targetFarmData.coopLevel);
                 if (encounter) { await ensureAssets(this, [...bossAssets(encounter),equippedWeapon(this.myFarmData).icon]); if (!active()) return false; }
-                if (encounter === 'giant') this.giantEncounter = new GiantEncounter(this, authorized.challenge);
+                if (encounter === 'capybara') this.capybaraEncounter=new CapybaraEncounter(this);
+                else if (encounter === 'giant') this.giantEncounter = new GiantEncounter(this, authorized.challenge);
                 else if (encounter === 'cobra') this.cobraEncounter = new CobraEncounter(this, authorized.challenge);
                 else if (encounter === 'mole') this.moleEncounter = new MoleEncounter(this, authorized.challenge);
                 else if (encounter === 'hornet') this.hornetEncounter = new HornetEncounter(this);
@@ -357,13 +361,13 @@ export default class VisitScene extends Phaser.Scene {
 
     spawnGorillaEvent() {
         if(giantBlocksFarm(this))return;
-        if ([this.hornetEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].some(boss => boss && !boss.destroyed)) return;
+        if ([this.capybaraEncounter,this.hornetEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].some(boss => boss && !boss.destroyed)) return;
         this.gorillaEncounter = new GorillaEncounter(this);
     }
 
     spawnDragonEvent() {
         if(giantBlocksFarm(this))return;
-        if ([this.hornetEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].some(boss => boss && !boss.destroyed)) return;
+        if ([this.capybaraEncounter,this.hornetEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].some(boss => boss && !boss.destroyed)) return;
         this.dragonEncounter = new DragonEncounter(this);
     }
 
@@ -839,7 +843,7 @@ export default class VisitScene extends Phaser.Scene {
             this.showFloatingText('請先擊退怪物並完成結算！', '#FFD54F', 16);
             return;
         }
-        const activeBoss = [this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.gorillaEncounter, this.dragonEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
+        const activeBoss = [this.capybaraEncounter,this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.gorillaEncounter, this.dragonEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
         if (!recovery && activeBoss) {
             this.showFloatingText(`請先擊退${activeBoss.spec.name}並完成結算！`, '#FFD54F', 16);
             return;
