@@ -129,7 +129,7 @@ function reflowFarm(scene, oldMap, map) {
         scene.tweens.killTweensOf(hen); hen.walkTimer?.remove(); move(hen);
         scene.wanderSingleHen?.(hen);
     }
-    for (const name of ['wolf','tiger','dragon','gorilla','eagle']) move(scene[name]);
+    for (const name of ['capybara','wolf','tiger','dragon','gorilla','eagle']) move(scene[name]);
     for (const name of ['wolf','tiger']) {
         const predator=scene[name],dest=predator?predatorDestination(scene,name):null;
         if (predator?.active && predator.getData('patrolling') && !predator.getData('resolved')) {
@@ -138,7 +138,7 @@ function reflowFarm(scene, oldMap, map) {
         }
         if (dest && predator.moveTween?.isPlaying()) { predator.moveTween.updateTo('x',dest.x,true); predator.moveTween.updateTo('y',dest.y,true); }
     }
-    for (const boss of [scene.eagleEncounter,scene.dragonEncounter,scene.gorillaEncounter].filter(boss => boss && !boss.destroyed && boss.sprite?.active)) {
+    for (const boss of [scene.capybaraEncounter,scene.eagleEncounter,scene.dragonEncounter,scene.gorillaEncounter].filter(boss => boss && !boss.destroyed && boss.sprite?.active)) {
         boss.destination=boss.spec.destination ? boss.spec.destination() : {x:Math.max(boss.spec.minX||80,scene.coop.getBounds().left-(boss.spec.approachInset||34)),y:scene.coop.getBounds().bottom+10};
         if (boss.flight?.isPlaying()) { boss.flight.updateTo('x',boss.destination.x,true); boss.flight.updateTo('y',boss.destination.y,true); }
         else if (!boss.result) boss.sprite.setPosition(boss.destination.x,boss.destination.y);

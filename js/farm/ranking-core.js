@@ -3,7 +3,7 @@ export const THEFT_RANKING_START = Date.parse('2026-12-07T06:00:00+08:00');
 export const THEFT_RANKING_END = Date.parse('2026-12-14T00:00:00+08:00');
 export const THEFT_RANKING_FIELD = 'stolenEggs20261207';
 export const MONSTER_RANKING_FIELD = 'monsterKills20261207';
-export const RANKING_MONSTERS = Object.freeze(['wolf','tiger','mole','dragon','eagle','cobra','gorilla','giant','hornet','raven']);
+export const RANKING_MONSTERS = Object.freeze(['capybara','wolf','tiger','mole','dragon','eagle','cobra','gorilla','giant','hornet','raven']);
 function scorePatch(farm, field, {now = Date.now(), publicVillage = false} = {}) {
     if (!publicVillage || !Number.isFinite(now) || now < THEFT_RANKING_START || now >= THEFT_RANKING_END) return {};
     const count = Math.max(0, Math.floor(Number(farm?.[field]) || 0));
