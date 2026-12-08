@@ -10,7 +10,7 @@ const scope=c=>JSON.stringify([c.user?.docId||null,c.groupId,c.accountId]);
 const uncertain=e=>uncertainTransaction(e)||e?.code==='ops/recovery-pending';
 export function cardFace(type,tier,{locked=false,compact=false}={}){
  const rarity=CARD_RARITIES[tier],card=el('article',`collection-card frame-${rarity.frame}${locked?' is-locked':''}${compact?' is-compact':''}`),front=el('div','collection-card-front');
- const art=cardArtwork(type,tier);card.dataset.face='front';
+ const art=cardArtwork(type,tier);card.dataset.face='front';if(type.id==='clean_hen')card.classList.add('collection-card-clean');
  card.setAttribute('aria-label',locked?'未解鎖的圖鑑卡':`${type.name}・${rarity.name}・${art.breed}`);
  if(locked){const space=el('span','collection-card-title-space');space.setAttribute('aria-hidden','true');front.append(space);}
  else front.append(el('h3','collection-card-title',type.name));
@@ -24,8 +24,8 @@ export function cardFace(type,tier,{locked=false,compact=false}={}){
  if(locked)return card;
  const lore=cardBackInfo(type,tier),back=el('section','collection-card-back'),info=el('dl','collection-card-back-info');
  info.tabIndex=0;info.setAttribute('aria-label',`${rarity.name}卡片介紹`);
- for(const [label,value]of [['卡片等級',rarity.name],['母雞類型',lore.breed],['母雞資訊',lore.description]]){
-  const row=el('div',label==='母雞資訊'?'collection-card-lore-row is-description':'collection-card-lore-row'),term=el('dt','',label),description=el('dd','',value);row.append(term,description);info.append(row);
+ for(const [label,value]of [['卡片等級',rarity.name],[type.id==='clean_hen'?'卡面主題':'母雞類型',lore.breed],[type.id==='clean_hen'?'卡片故事':'母雞資訊',lore.description]]){
+  const row=el('div',['母雞資訊','卡片故事'].includes(label)?'collection-card-lore-row is-description':'collection-card-lore-row'),term=el('dt','',label),description=el('dd','',value);row.append(term,description);info.append(row);
  }
  const returnButton=button('返回卡面',()=>flip(false),'collection-card-return');
  const ability=el('div','collection-card-back-ability');ability.append(el('span','','卡片能力'),el('strong','',cardEffectText(type,tier)));
@@ -59,7 +59,7 @@ export function openFarmCards(scene,{request=farmCommand,context=readGameContext
   body.replaceChildren();notice.classList.remove('is-error');if(!data)return;
   const types=data.types,type=types.find(t=>t.id===selected)||types[0];selected=type.id;
   const counts=data.cards[selected]||[0,0,0,0,0],best=highestCardTier(counts);
-  const summary=el('section','collection-summary');summary.append(el('h2','',type.name),el('p','',best<0?'收集首張卡，啟用農場祝福':`目前生效：${CARD_RARITIES[best].name}・${cardEffectText(type,best)}`),el('p','collection-muted','同農場自動採用本卡最高階；重複卡不疊加。不占物品倉庫。'));summary.append(el('p','collection-progress',`已收集 ${counts.filter((n,i)=>n>0||data.unlocked[type.id]?.[i]).length} / 5 階`));summary.append(el('p','collection-muted','點擊已收集的卡片，翻面查看母雞介紹。'));body.append(summary);
+  const summary=el('section','collection-summary');summary.append(el('h2','',type.name),el('p','',best<0?'收集首張卡，啟用農場祝福':`目前生效：${CARD_RARITIES[best].name}・${cardEffectText(type,best)}`),el('p','collection-muted','同農場每種卡自動採用最高階；不同種類可同時生效，重複卡不疊加。不占物品倉庫。'));summary.append(el('p','collection-progress',`已收集 ${counts.filter((n,i)=>n>0||data.unlocked[type.id]?.[i]).length} / 5 階`));summary.append(el('p','collection-muted','點擊已收集的卡片，翻面查看卡片介紹。'));body.append(summary);
   if(types.length>1){const tabs=el('nav','collection-tabs');tabs.setAttribute('aria-label','圖鑑卡種類');for(const item of types){const tab=button(item.name,()=>{selected=item.id;render();});tab.setAttribute('aria-pressed',String(item.id===selected));tabs.append(tab);}body.append(tabs);}
   const grid=el('div','collection-grid');
   for(let tier=0;tier<5;tier++){
@@ -76,9 +76,11 @@ export function openFarmCards(scene,{request=farmCommand,context=readGameContext
    success.append(el('h3','','合成成功'),cardFace(types.find(t=>t.id===lastMerged.cardId)||CARD_TYPES[lastMerged.cardId],lastMerged.tier+1),el('p','',`已取得 1 張${CARD_RARITIES[lastMerged.tier+1].name}，收藏與效果已保存。`),button('繼續收藏',()=>{lastMerged=null;render();}));body.prepend(success);
   }
   const drops=data.dropConfig?.drops?.[type.id],details=el('details','collection-rules');
-  details.append(el('summary','','取得方式與合成規則'),el('p','',data.dropConfig?.enabled?`新取得的合資格怪物寶箱，${(drops?.chanceBp||0)/100}% 機率取得本卡。`:'新寶箱圖鑑卡掉落目前尚未開放。'),el('p','collection-muted','無保底；每個寶箱獨立抽選。寶箱保留取得時的掉落設定，舊寶箱不追加新卡。'));
+  details.append(el('summary','','取得方式與合成規則'),el('p','',data.dropConfig?.enabled?`新取得的合資格怪物寶箱，${(drops?.chanceBp||0)/100}% 機率取得本卡。`:'新寶箱圖鑑卡掉落目前尚未開放。'),el('p','collection-muted','無保底；每個寶箱獨立抽選；共用掉落池每箱最多一張卡。寶箱保留取得時的掉落設定，舊寶箱不追加新卡。'));
+  if(data.dropConfig?.selection==='shared')details.append(el('p','collection-muted',`全部圖鑑卡合計 ${Object.values(data.dropConfig.drops).reduce((sum,r)=>sum+r.chanceBp,0)/100}%；每箱最多一張卡。`));
   if(drops){details.append(el('p','',`取得卡片後：${drops.tierWeights.map((weight,i)=>weight?`${CARD_RARITIES[i].name} ${weight/100}%`:null).filter(Boolean).join('、')}。`));}
-  details.append(el('p','collection-muted',`合成 100% 成功、不收金幣。各階${type.effectLabel}加成 ${type.values.map(value=>value/100+'%').join('／')}。`));
+  details.append(el('p','collection-muted',`合成 100% 成功、不收金幣。各階效果 ${type.values.map((_,tier)=>cardEffectText(type,tier)).join('／')}。`));
+  if(type.effect==='dirtReductionBp')details.append(el('p','collection-muted','只減少生效後產蛋新增的髒亂值；不清除既有髒亂，也不治療生病的母雞。'));
   if(type.effect==='productionSpeedBp')details.append(el('p','collection-muted','升階保留既有產蛋進度，從生效後套用新速度。'));
   body.append(details,button('重新讀取',()=>load()));
   if(pending){const recovery=el('div','collection-recovery');recovery.append(el('p','','上次合成結果仍在確認，卡片不會重複消耗。'),button('確認原合成',()=>merge(pending.payload),'collection-primary'));body.prepend(recovery);}

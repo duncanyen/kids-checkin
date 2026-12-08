@@ -59,3 +59,5 @@
 .collection-card-lore-row.is-description{display:block;margin-top:7px}
 .collection-card-lore-row.is-description dt{margin:0 0 3px}
 .collection-card-lore-row.is-description dt:after{content:' · 滑動閱讀';font-size:9px;font-weight:400;color:#a5855f}
+
+.collection-card.collection-card-clean:not(.is-locked) .collection-card-effect:before{content:'✦';background:none;width:auto;height:auto;color:#3d846b;font-size:18px}
