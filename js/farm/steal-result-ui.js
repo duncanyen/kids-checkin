@@ -22,6 +22,12 @@ export async function openStealResult(scene, result, context) {
     const work = (async () => {
         const dialog = await openFarmResult(scene, view, { assets, title: '偷蛋成功', lead: '本次偷到 ', kind: 'steal', sourceRows: true, titleOverlay: true, waitForAssets: false });
         if (dialog?.root?.isConnected) {
+            if(result.chest?.source==='theft'&&typeof result.chest.id==='string'){
+                const bonus=document.createElement('div');bonus.className='farm-egg-result-row farm-steal-result-chest';bonus.setAttribute('aria-label','額外獲得寶箱 × 1');
+                const icon=document.createElement('img');icon.src='assets/farm/chest/v1/chest_inventory_icon.png';icon.alt='';icon.width=28;icon.height=28;
+                const label=document.createElement('span');label.className='farm-steal-result-source';label.textContent='額外獲得寶箱';
+                const count=document.createElement('strong');count.className='farm-steal-result-quantity';count.textContent='× 1';bonus.append(icon,label,count);dialog.root.querySelector('.farm-egg-result-rows')?.append(bonus);
+            }
             shown.add(key);
             try { sessionStorage.setItem(storageKey, JSON.stringify([...history, result.transactionId])); } catch { /* 不因儲存失敗影響已提交交易。 */ }
         }
