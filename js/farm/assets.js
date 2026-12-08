@@ -1,3 +1,4 @@
+import {registerCapybaraAnimations} from './capybara.js';
 import {farmPresentationAssets} from './farm-presentation.js';
 import { canLeaveCatalogue, enterFarmScene } from './catalogue-lifecycle.js';
 import { registerPoultryAnimations } from './poultry-art.js';
@@ -14,7 +15,7 @@ import { onSceneExit } from './scene-cleanup.js';
 import { ASSET_MANIFEST as manifest, CORE_ASSETS, ALL_ASSETS, SCENE_ASSETS } from './asset-manifest.js';
 export { CORE_ASSETS, ALL_ASSETS } from './asset-manifest.js';
 const bundles=SCENE_ASSETS;
-export function bossAssets(kind) { return [kind,...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','kingbow','arrow','ui_wood']; }
+export function bossAssets(kind) { return [kind,...(kind==='capybara'?['capybara_orange']:[]),...(kind==='hornet'?['honey']:[]),'shortbow','huntingbow','paladinbow','kingbow','arrow','ui_wood']; }
 export function queueAssets(scene, keys) {
     const missing = [...new Set(keys)].filter(key => !scene.textures.exists(key));
     for (const key of missing) {
@@ -31,6 +32,7 @@ export function registerAvailableAnimations(scene) {
     for (const [key,spec] of Object.entries(manifest)) {
         if (spec.crop && scene.textures.exists(key)) scene.textures.get(key).get().setSize(spec.crop[2],spec.crop[3],spec.crop[0],spec.crop[1]);
     }
+    registerCapybaraAnimations(scene);
     if (scene.textures.exists('mole')) {
         for (const [action,frames,repeat] of [['walk',[9,8,1,2,0],0],['idle',[0,3],-1],['hit',[4,5,0],0],['dead',[10,11],0],['burrow',[0,8,9],0],['angry',[6,7],0]]) {
             if (!scene.anims.exists('mole_'+action)) scene.anims.create({key:'mole_'+action,frames:frames.map(frame=>({key:'mole',frame:String(frame)})),frameRate:10,repeat});

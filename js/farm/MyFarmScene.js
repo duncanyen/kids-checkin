@@ -1,3 +1,4 @@
+import {CapybaraEncounter} from './capybara.js';
 import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
 import {RavenEncounter} from './raven.js';
@@ -93,7 +94,7 @@ export default class MyFarmScene extends Phaser.Scene {
         this.eagle = null; this.hornet = null;
         this.dragonEncounter = null;
         this.dragon = null;
-        this.gorillaEncounter = null;
+        this.capybaraEncounter=null; this.capybara=null; this.gorillaEncounter = null;
         this.gorilla = null;
         this.nextHenAvoidanceAt = 0;
 
@@ -132,7 +133,7 @@ export default class MyFarmScene extends Phaser.Scene {
             this.harvestStatus = null;
             this.resumingPendingBattle = false;
             this.ravenEncounter?.destroy(); this.ravenEncounter=null; this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy();
-            this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy(); this.moleEncounter?.destroy(); this.giantEncounter?.destroy();
+            this.capybaraEncounter?.destroy(); this.capybaraEncounter=null; this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy(); this.moleEncounter?.destroy(); this.giantEncounter?.destroy();
             if (this.unsubscribe) this.unsubscribe();
             if (this.farmInterval) clearInterval(this.farmInterval);
             this.farmInterval = null;
@@ -291,6 +292,7 @@ export default class MyFarmScene extends Phaser.Scene {
                 } else if (kind === 'raven') this.ravenEncounter = new RavenEncounter(this);
                 else if (kind === 'hornet') this.hornetEncounter = new HornetEncounter(this);
                 else if (kind === 'eagle') this.eagleEncounter = new EagleEncounter(this);
+                else if(kind==='capybara')this.capybaraEncounter=new CapybaraEncounter(this);
                 else if (kind === 'gorilla') this.gorillaEncounter = new GorillaEncounter(this);
                 else this.dragonEncounter = new DragonEncounter(this);
             }
@@ -650,7 +652,7 @@ export default class MyFarmScene extends Phaser.Scene {
     async harvestEgg() {
         if (!this.isSaveReady() || farmActionsBlocked(this, hasPendingBackendBattle())) return;
         if (this.isHarvesting || this.eggResultDialog || this.resumingPendingBattle || this.preparingEncounter || this.preparingMole || this.preparingCobra || this.preparingGiant) return;
-        const activeBoss = [this.ravenEncounter,this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
+        const activeBoss = [this.capybaraEncounter,this.ravenEncounter,this.hornetEncounter, this.giantEncounter, this.moleEncounter, this.cobraEncounter, this.eagleEncounter, this.dragonEncounter, this.gorillaEncounter].find(boss => boss && !boss.destroyed && !boss.settled);
         if (activeBoss) {
             this.showFloatingText(`請先擊退${activeBoss.spec.name}並完成結算！`, '#FFD54F', 16);
             return;
@@ -715,8 +717,8 @@ export default class MyFarmScene extends Phaser.Scene {
 
             }));
             if (!active()) return;
-            this.ravenEncounter?.destroy(); this.ravenEncounter=null; this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy(); this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy();
-            this.eagleEncounter = null; this.hornetEncounter = null; this.dragonEncounter = null; this.gorillaEncounter = null; this.cobraEncounter = null; this.cobra = null;
+            this.ravenEncounter?.destroy(); this.ravenEncounter=null; this.hornetEncounter?.destroy(); this.eagleEncounter?.destroy(); this.dragonEncounter?.destroy(); this.capybaraEncounter?.destroy(); this.capybaraEncounter=null; this.gorillaEncounter?.destroy(); this.cobraEncounter?.destroy();
+            this.eagleEncounter = null; this.hornetEncounter = null; this.dragonEncounter = null; this.capybaraEncounter=null; this.capybara=null; this.gorillaEncounter = null; this.cobraEncounter = null; this.cobra = null;
             this.eagle = null; this.hornet = null; this.dragon = null; this.gorilla = null;
             if (this.layingVisit?.task && result.collected[this.layingVisit.task.breed] > 0 && Date.now() >= this.layingVisit.task.dueAt) this.layingVisit.cancel();
             const warning = result.remaining ? `\n倉庫空間不足，尚有 ${result.remaining} 顆蛋\n留在雞舍，請擴充倉庫！` : '';

@@ -1,5 +1,6 @@
 // Names and inventory IDs match the existing combat and warehouse contracts.
 export const BATTLE_REWARDS = Object.freeze({
+    capybara:{stunnedFrame:10,name:'暴走水豚王',item:'capybaraOranges',itemName:'水豚橘',icon:'capybara_orange'},
     raven:{stunnedFrame:15,name:'蝕月烏鴉',item:'moonstones',itemName:'月光石',icon:'moonstone'},
     hornet:{stunnedFrame:43,name:'虎頭蜂',item:'honey',itemName:'蜂蜜',icon:'honey'},
     eagle:{stunnedFrame:6,name:'巨飛鷹',item:'eagleFeathers',itemName:'巨鷹羽毛',icon:'eagle-feather'},

@@ -1,3 +1,4 @@
+import {CapybaraEncounter} from './capybara.js';
 import {RavenEncounter} from './raven.js';
 import {routeBackendChallenge,settleBackendBattle,farmNow} from './backend-client.js';
 import {bossAssets,ensureAssets} from './assets.js';
@@ -25,7 +26,7 @@ export async function restorePendingBattle(scene,challenge){
   const claim={kind:challenge.kind,challenge};
   // 拜訪時留下的挑戰仍回到原目標，由 VisitScene 重新核對並取得目前狀態。
   if(!routeBackendChallenge(scene,claim))return;
-  const constructors={raven:RavenEncounter,hornet:HornetEncounter,eagle:EagleEncounter,dragon:DragonEncounter,gorilla:GorillaEncounter,giant:GiantEncounter,cobra:CobraEncounter,mole:MoleEncounter};
+  const constructors={capybara:CapybaraEncounter,raven:RavenEncounter,hornet:HornetEncounter,eagle:EagleEncounter,dragon:DragonEncounter,gorilla:GorillaEncounter,giant:GiantEncounter,cobra:CobraEncounter,mole:MoleEncounter};
   const Encounter=Object.hasOwn(constructors,challenge.kind)?constructors[challenge.kind]:null;if(!Encounter)throw Error('未完成戰鬥的類型無法在自家恢復');
   const key=challenge.kind+'Encounter',existing=scene[key];
   if(existing&&!existing.destroyed&&existing.id===challenge.id)return;

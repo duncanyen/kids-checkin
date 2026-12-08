@@ -42,7 +42,7 @@ export function createBattlePage({ request, storage, events, resume = () => {}, 
         if (!ready) ready = (async()=>{
             const pending=storedCompletion();
             if(pending)await complete(pending); // Recover the original result BEFORE a new page invalidates its session.
-            return request('beginBattlePage', { battlePageId: id,completionProtocol:1, combatProtocol:2, damageProtocol:4, refinementDamageProtocol:5, inputProtocol:1, ravenProtocol:1 }, openId);})().then(response => {
+            return request('beginBattlePage', { battlePageId: id,completionProtocol:1, combatProtocol:2, damageProtocol:4, refinementDamageProtocol:5, inputProtocol:1, ravenProtocol:1,capybaraProtocol:1 }, openId);})().then(response => {
             supported = response.result?.protocolVersion === 1 && response.result.battlePageId === id;
             if (!supported) throw Object.assign(Error('後端戰鬥頁面協定不符，請重新載入'),{code:'ops/update-required'});
         }).catch(failure => {
