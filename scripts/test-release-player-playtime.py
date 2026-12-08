@@ -20,6 +20,16 @@ class ScopeTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    home=Path(directory);previous=home/'previous';(previous/'result').mkdir(parents=True);(previous/'release.py').write_bytes(old);(previous/'result/metadata-helper.py').write_bytes(helper_path.read_bytes())
    self.assertTrue(audit.review(previous,home)['safeForFreshPreparation'])
+   # Importlib/CPython writes this during load(), before controls() can fail.
+   import py_compile
+   compiled=Path(py_compile.compile(str(previous/'result/metadata-helper.py'),doraise=True))
+   self.assertEqual(audit.review(previous,home)['ignoredPythonCaches'],['__pycache__/'+compiled.name])
+   unexpected_cache=compiled.parent/'operation.private.json';unexpected_cache.write_text('{}')
+   with self.assertRaises(audit.Stop):audit.review(previous,home)
+   unexpected_cache.unlink()
+   unexpected_cache=compiled.parent/'unrelated.cpython-312.pyc';unexpected_cache.write_bytes(b'cache')
+   with self.assertRaises(audit.Stop):audit.review(previous,home)
+   unexpected_cache.unlink()
    marker=home/'.nexus-playtime-08be327-attempt.json';marker.write_text('{}')
    with self.assertRaises(audit.Stop):audit.review(previous,home)
    marker.unlink();(previous/'result/plan.private.json').write_text('{}')

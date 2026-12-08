@@ -103,3 +103,8 @@ python3 scripts/test-release-player-playtime.py
 初版 `ba0b21d` 在準備函式讀取設定時，因遺漏全域 `PROJECT='homebasedb'` 而發生 NameError，發生位置在產生部署計畫及任何雲端提交之前。已補上固定專案定義、所有發布／內嵌 Hosting 來源的全域名稱檢查、完整 prepare 流程的隔離測試，並讓 NameError 顯示缺少名稱與函式位置，不列出憑證。
 
 `review-playtime-prepare-failure.py` 只驗證原目錄的初版工具雜湊、固定輔助工具雜湊、沒有計畫／提交標記且結果目錄只存在準備輔助工具。只有證據全部符合，才可在新私人目錄重新準備。若曾有提交紀錄或資料不符，停止，不重送。原作業目錄保留，不改寫原工具、計畫或雜湊。
+
+
+### 準備證據檢查的 Python 快取修正
+
+CPython 在 importlib 載入 metadata-helper.py 時，會自動建立 `result/__pycache__/metadata-helper.cpython-312.pyc` 等版本快取。初版恢復檢查只允許 metadata-helper.py，會因此誤擋。恢復檢查現僅另允許這個快取目錄中、符合指定輔助工具名稱的普通 pyc 檔，不執行或載入快取，也不刪除任何檔案；其他內容、計畫及提交紀錄仍阻擋並列出名稱。回歸測試已用實際 py_compile 產生快取重現，並驗證計畫、提交標記、未知快取及非快取證據仍拒絕續行。
