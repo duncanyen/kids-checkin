@@ -1,0 +1,32 @@
+{
+  "farm-combat.cjs": [
+    {
+      "before": "capybara:{health:70000,durationMs:60000,flightMs:5000,item:'capybaraOranges',penalty:0}",
+      "after": "capybara:{health:70000,durationMs:40000,flightMs:1667,item:'capybaraOranges',penalty:0}"
+    },
+    {
+      "before": "kind==='capybara'&&session?.capybaraProtocol!==1",
+      "after": "kind==='capybara'&&session?.capybaraProtocol!==2"
+    },
+    {
+      "before": "session?.capybaraProtocol===1",
+      "after": "session?.capybaraProtocol===2"
+    },
+    {
+      "before": "startedAt:stamp,approachEndsAt:stamp+config.flightMs",
+      "after": "...(kind==='capybara'?{capybaraMotionVersion:2}:{}),startedAt:stamp,approachEndsAt:stamp+config.flightMs"
+    }
+  ],
+  "farm-transactions.cjs": [
+    {
+      "before": "next.session.capybaraProtocol=p.capybaraProtocol===1&&p.inputProtocol===1?1:0;",
+      "after": "next.session.capybaraProtocol=p.inputProtocol===1&&[1,2].includes(p.capybaraProtocol)?p.capybaraProtocol:0;"
+    }
+  ],
+  "game/verified-combat.js": [
+    {
+      "before": "{const center=(p.left+p.right)/2;if(elapsed<arrival){x=lerp(470,center,elapsed/arrival);y=p.y;flip=true;pose='run';}else{const phase=t%5;x=center+Math.sin(t*1.05)*(p.right-p.left)/2;y=p.y+(phase>=4?Math.sin((phase-4)*Math.PI)*65:0);flip=Math.cos(t*1.05)<0;pose=phase>=4?'attack':'run';}}",
+      "after": "{const speed=b.capybaraMotionVersion===2?3:1,walkTime=t*speed,center=(p.left+p.right)/2;if(elapsed<arrival){x=lerp(470,center,elapsed/arrival);y=p.y;flip=true;pose='run';}else{const phase=walkTime%5;x=center+Math.sin(walkTime*1.05)*(p.right-p.left)/2;y=p.y+(phase>=4?Math.sin((phase-4)*Math.PI)*65:0);flip=Math.cos(walkTime*1.05)<0;pose=phase>=4?'attack':'run';}}"
+    }
+  ]
+}
