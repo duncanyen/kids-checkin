@@ -16,6 +16,8 @@ export const ASSET_MANIFEST = {
     scene_hallstatt_portrait:{type:'image',image:'scenes/hallstatt-v2-portrait.webp'},
     scene_hallstatt_landscape:{type:'image',image:'scenes/hallstatt-v2-landscape.webp'},
     scene_arctic_thumb:{type:'image',image:'scenes/arctic-aurora-v1-thumb.webp'},
+    scene_arctic_day_portrait:{type:'image',image:'scenes/arctic-day-v1-portrait.webp'},
+    scene_arctic_day_landscape:{type:'image',image:'scenes/arctic-day-v1-landscape.webp'},
     scene_arctic_portrait:{type:'image',image:'scenes/arctic-aurora-v1-portrait.webp'},
     scene_arctic_landscape:{type:'image',image:'scenes/arctic-aurora-v1-landscape.webp'},
     scene_default_thumb:{type:'image',image:'scenes/default-thumb.webp'},

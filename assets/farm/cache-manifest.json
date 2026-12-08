@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "5c405a5388d8d71eba5a",
+  "revision": "bc9eedb7db47b0a66437",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -245,6 +245,8 @@
     "assets/farm/scenes/arctic-aurora-v1-landscape.webp": "b040834324b8e3304691",
     "assets/farm/scenes/arctic-aurora-v1-portrait.webp": "48651816b2288eec49e1",
     "assets/farm/scenes/arctic-aurora-v1-thumb.webp": "78169b83e53dce2a59ea",
+    "assets/farm/scenes/arctic-day-v1-landscape.webp": "7e2832bb9e14dcbe3dba",
+    "assets/farm/scenes/arctic-day-v1-portrait.webp": "6c3479b08ed3fc3aeb0d",
     "assets/farm/scenes/default-thumb.webp": "d8d5275b127173168d12",
     "assets/farm/scenes/fuji-japanese-v2-landscape.webp": "338d68f873b2f49ad233",
     "assets/farm/scenes/fuji-japanese-v2-portrait.webp": "7e0ef1fb9983c1887579",
