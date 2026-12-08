@@ -16,7 +16,35 @@ def baseline_files():
  files={f:(base/f).read_bytes() for f in [*R.SPEC['patches'],'theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs','reporting.cjs']}
  files['game/ranking-core.js']=subprocess.check_output(['git','-C',str(ROOT),'show',R.PLAYER_BASE+':js/farm/ranking-core.js'])
  return files
+def encode_config(value):
+ def encode(v):
+  if isinstance(v,bool):return {'booleanValue':v}
+  if isinstance(v,(int,float)):return {'doubleValue':v}
+  if isinstance(v,str):return {'stringValue':v}
+  if isinstance(v,list):return {'arrayValue':{'values':[encode(x) for x in v]}}
+  if v is None:return {'nullValue':None}
+  return {'mapValue':{'fields':{k:encode(x) for k,x in v.items()}}}
+ return {'fields':{k:encode(v) for k,v in value.items()}}
 class Checks(unittest.TestCase):
+ def test_valid_custom_card_pool_is_preserved_without_automatic_activation(self):
+  weights=[9000,900,100,0,0]
+  values=[{'enabled':False,'drops':{}},
+   {'enabled':True,'drops':{'harvest_hen':{'chanceBp':750,'tierWeights':[8500,1000,500,0,0]}}},
+   {'enabled':True,'selection':'independent','drops':{'harvest_hen':{'chanceBp':500,'tierWeights':weights},'clean_hen':{'chanceBp':0,'tierWeights':weights}}},
+   {'enabled':True,'selection':'shared','drops':{'harvest_hen':{'chanceBp':100,'tierWeights':weights},'clean_hen':{'chanceBp':400,'tierWeights':weights}}}]
+  for value in values:
+   before=copy.deepcopy(value);raw=encode_config(value)
+   with mock.patch.object(R,'read_control',return_value=raw):report=R.card_status(None)
+   self.assertEqual(report['drops'],value['drops']);self.assertEqual(report['enabled'],value['enabled']);self.assertEqual(value,before);self.assertFalse(report['approvedRates']);self.assertIn('configurationSha256',report)
+ def test_invalid_or_unsupported_card_config_stops_before_deployment(self):
+  base={'enabled':True,'selection':'shared','drops':{'harvest_hen':{'chanceBp':750,'tierWeights':[9000,900,100,0,0]}}}
+  bad=[]
+  for chance in [-1,10001,True,1.5]:
+   v=copy.deepcopy(base);v['drops']['harvest_hen']['chanceBp']=chance;bad.append(v)
+  v=copy.deepcopy(base);v['drops']['harvest_hen']['tierWeights']=[9000,900,100,1,0];bad.append(v)
+  v=copy.deepcopy(base);v['drops']['future_card']=v['drops'].pop('harvest_hen');bad.append(v)
+  for v in bad:
+   with mock.patch.object(R,'read_control',return_value=encode_config(v)),self.assertRaises(R.Stop):R.card_status(None)
  def test_embedded_hosting_helper_has_no_missing_global_names(self):
   tree=symtable.symtable(R.HOSTING_SOURCE,'hosting','exec');defined={s.get_name() for s in tree.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}|set(dir(builtins))|{'__name__','__file__'}
   def check(t):
@@ -80,6 +108,7 @@ class Checks(unittest.TestCase):
   class Opener:
    def open(self,req,timeout):
     self_test.assertEqual(req.get_method(),'GET');read_urls.append(req.full_url)
+    if req.full_url.endswith('/ops_game_config/cards'):return Reply(encode_config({'enabled':True,'revision':7,'drops':{'harvest_hen':{'chanceBp':750,'tierWeights':[8500,1000,500,0,0]},'clean_hen':{'chanceBp':0,'tierWeights':[10000,0,0,0,0]}}}))
     if '/releases/cloud.firestore' in req.full_url:return Reply({'rulesetName':'projects/homebasedb/rulesets/fixed'})
     if '/rulesets/fixed' in req.full_url:return Reply({'source':{'files':[{'content':(ROOT/'rules/firestore.private-farm.candidate.rules').read_text()}]}})
     return Reply({'fields':{}})
@@ -105,9 +134,9 @@ class Checks(unittest.TestCase):
    (out/'admin').mkdir();(out/'admin/plan.private.json').write_text('{}')
   with tempfile.TemporaryDirectory() as directory:
    out=Path(directory)/'out';out.mkdir();repo=Path(directory)/'repo';repo.mkdir()
-   with mock.patch.multiple(R,load=lambda *args:W(),cloud_client=lambda w:Cloud(),main_ref=lambda w:R.PLAYER_BASE,prepare_player=lambda *args:'a'*40,admin_prepare=admin_prepare,card_status=lambda *args:{'enabled':True,'selection':'independent'}),contextlib.redirect_stdout(io.StringIO()):R.prepare(out,repo)
-   plan=json.loads((out/'plan.private.json').read_text());self.assertEqual(len(plan['targets']),8);self.assertEqual(json.loads((out/'summary.json').read_text())['status'],'CLEAN_CARD_CURRENT_PREPARED_NOT_EXECUTED');self.assertFalse(list(out.rglob('*attempt*')))
-   self.assertEqual(len(read_urls),7);self.assertTrue(all('/projects/homebasedb/' in url for url in read_urls))
+   with mock.patch.multiple(R,load=lambda *args:W(),cloud_client=lambda w:Cloud(),main_ref=lambda w:R.PLAYER_BASE,prepare_player=lambda *args:'a'*40,admin_prepare=admin_prepare),contextlib.redirect_stdout(io.StringIO()):R.prepare(out,repo)
+   plan=json.loads((out/'plan.private.json').read_text());self.assertEqual(plan['cardConfigBaseline']['drops']['harvest_hen']['chanceBp'],750);self.assertFalse(plan['cardConfigBaseline']['approvedRates']);self.assertEqual(len(plan['targets']),8);self.assertEqual(json.loads((out/'summary.json').read_text())['status'],'CLEAN_CARD_CURRENT_PREPARED_NOT_EXECUTED');self.assertFalse(list(out.rglob('*attempt*')))
+   self.assertEqual(len(read_urls),8);self.assertTrue(all('/projects/homebasedb/' in url for url in read_urls))
  def test_execution_verifies_both_backends_before_frontend_and_never_retries_uncertain_update(self):
   for fail in [False,True]:
    events=[]
