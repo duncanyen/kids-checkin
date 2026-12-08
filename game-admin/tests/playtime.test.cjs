@@ -1,3 +1,4 @@
+const playtimeRequest=(service,request)=>service.announcements({...request,data:{...request.data,action:'playtimeHeartbeat'}});
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {MemoryDB}=require('./memory-db.cjs'),{createPlaytime,dayKey,status}=require('../functions/playtime.cjs');
 function fixture(start=Date.parse('2026-12-08T12:00:00+08:00')){const db=new MemoryDB();let stamp=start,allowed=true;const player=async r=>{if(!allowed)throw Object.assign(Error('blocked'),{code:'permission-denied'});return{uid:r.auth.uid,accountId:'alice',groupId:r.data.groupId,name:'Alice'};};const api=createPlaytime({db,now:()=>stamp,player});const req=(sessionId,seq,elapsedMs,rest={},groupId='A',uid='profile-1')=>({auth:{uid},data:{groupId,sessionId,seq,elapsedMs,lastInputMs:elapsedMs,state:'active',foreground:elapsedMs?[[Math.max(0,elapsedMs-60000),elapsedMs]]:[],active:elapsedMs?[[Math.max(0,elapsedMs-60000),elapsedMs]]:[],...rest}});return{db,api,req,advance:ms=>stamp+=ms,time:()=>stamp,block:()=>allowed=false};}
@@ -34,9 +35,9 @@ test('query bounds, pagination and profile-level active status across devices',a
 
 test('real service entry rechecks player membership, disabled accounts and current Admin claims',async()=>{
  const {fixture:serviceFixture}=require('./fixture.cjs'),{createService}=require('../functions/service.cjs');const f=await serviceFixture();const id=crypto.randomUUID(),request={...f.request(),data:{groupId:'A',sessionId:id,seq:0,elapsedMs:0,lastInputMs:0,foreground:[],active:[],state:'active'}};
- await f.service.playerPlaytime(request);f.clock(f.now()+60000);await f.service.playerPlaytime({...request,data:{...request.data,seq:1,elapsedMs:60000,lastInputMs:60000,foreground:[[0,60000]],active:[[0,60000]]}});
+ await playtimeRequest(f.service,request);f.clock(f.now()+60000);await playtimeRequest(f.service,{...request,data:{...request.data,seq:1,elapsedMs:60000,lastInputMs:60000,foreground:[[0,60000]],active:[[0,60000]]}});
  const r=await f.admin('playtimeReport');assert.equal(r.rows[0].activeMs,60000);await assert.rejects(f.service.adminAPI({auth:request.auth,data:{action:'playtimeReport'}}),{code:'permission-denied'});
- await f.db.doc('groups/A').set({members:[]});await assert.rejects(f.service.playerPlaytime(request),{code:'permission-denied'});
- const disabled=createService({db:f.db,auth:{getUser:async()=>({disabled:true})}});await assert.rejects(disabled.playerPlaytime(request),{code:'permission-denied'});
+ await f.db.doc('groups/A').set({members:[]});await assert.rejects(playtimeRequest(f.service,request),{code:'permission-denied'});
+ const disabled=createService({db:f.db,auth:{getUser:async()=>({disabled:true})}});await assert.rejects(playtimeRequest(disabled,request),{code:'permission-denied'});
  f.revoke();await assert.rejects(f.admin('playtimeReport'),{code:'permission-denied'});
 });

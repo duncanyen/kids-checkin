@@ -60,7 +60,7 @@ export function createGameOperationsClient(context,{timeoutMs=20000}={}) {
                 ()=>Object.assign(Error('每日挑戰連線逾時；若已送出領獎，請重新載入確認，重試不會重複發獎。'),{code:'ops/timeout'}));
         },
         async playtime(payload){
-            try{return await withDeadline(async()=> (await connect('farm'))('gameOpsPlaytime',{...payload,groupId:context.groupId}),()=>Object.assign(Error('Analytics timeout'),{code:'ops/timeout'}));}
+            try{return await withDeadline(async()=> (await connect('farm'))('gameOpsAnnouncements',{...payload,action:'playtimeHeartbeat',groupId:context.groupId}),()=>Object.assign(Error('Analytics timeout'),{code:'ops/timeout'}));}
             catch(error){if(['ops/timeout','functions/unauthenticated'].includes(error.code))connections.delete('farm');throw error;}
         },
         async farmRanking(ranking){return(await connect('announcements'))('gameOpsAnnouncements',{action:'ranking',ranking});},

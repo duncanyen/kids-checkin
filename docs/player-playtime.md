@@ -21,7 +21,7 @@
 
 ```
 村落載入完成 → 本機活動時鐘
-  → 60 秒／前背景切換 → gameOpsPlaytime
+  → 60 秒／前背景切換 → gameOpsAnnouncements(playtimeHeartbeat)
   → 現有私有登入、Auth 停用、成員與封鎖檢查
   → 同一交易合併 Profile 與農場的時間區間
 
@@ -29,7 +29,7 @@
   → 現行 Admin Auth claims 檢查 → 有界查詢
 ```
 
-專用 `gameOpsPlaytime` Callable 與農場經濟交易完全分開。使用現有 Firebase Auth 連線，回報序號確保重送冪等，晚到與亂序不重複累計。送出失敗不進交易日誌、不顯示對話框、不阻擋攻擊或導航。
+既有 `gameOpsAnnouncements` 的專用 `playtimeHeartbeat` 路由 與農場經濟交易完全分開。使用現有 Firebase Auth 連線，回報序號確保重送冪等，晚到與亂序不重複累計。送出失敗不進交易日誌、不顯示對話框、不阻擋攻擊或導航。
 
 僅寫以下集合，沒有玩家資產、戰鬥、任務、排行榜或精煉控制寫入：
 
@@ -58,7 +58,7 @@
 - 本機後端／HTTP Callable／前端與相關進場回歸測試已通過：跨裝置／跨群組／不同 Profile、台灣午夜、閒置、背景、過期窗口、重送、亂序、偽造未來、撤銷資格及 Admin 權限。
 - 真實 Chromium + 實際 Phaser：載入完成才發一次初始化、滑鼠活動不逐次發 API、60 秒後確認時數寫入，沒有頁面錯誤。
 - 真實 Chromium + Admin 服務：查詢、工作階段／日明細、空查詢、320／390 寬度無整頁水平溢出。
-- 資料庫驗證使用序列化交易的 MemoryDB；不是 Firebase Emulator。Emulator JAR 下載遭 HTTP 403，尚未執行真實 Firestore 交易重試及 Rules 整合測試，不能宣稱已驗證正式並行負載。
+- 單元測試使用 MemoryDB；另外完成真正的 Firebase Emulator 整合測試。其後改由 Google Cloud SDK 官方套件取得 Firestore Emulator 1.23.0 並驗證 SHA-256，已完成真正的跨裝置併發交易、重送去重、台灣午夜與現行 Rules 禁止讀寫測試。仍未進行正式負載測試。
 - 網路延遲與分頁排程使時間屬分析近似值，不是逐毫秒的使用者存在證明。
 
 重現：
@@ -75,8 +75,8 @@ FARM_BASE_URL=http://127.0.0.1:8062 node game-admin/tests/playtime.browser.cjs
 
 不得直接用 main 中較舊的整份後端或 Admin Hosting 取代現行正式來源。正式發布前需從線上保存完整來源、環境、IAM、Hosting 版本與玩家 main，將此功能的最小變更套用到當時基準，尤其保留已上線的精煉、圖鑑與怪物功能。
 
-預期範圍為兩區新增 gameOpsPlaytime、兩區既有 gameOpsAdmin 的來源增補、營運中心與指定玩家檔案。新 Callable 的私有登入參數與呼叫權限須按既有安全模式核對；本次沒有建立新服務或權限。
+預期範圍為兩區既有 gameOpsAnnouncements 與 gameOpsAdmin 共四個 Functions 的來源增補、營運中心與指定玩家檔案。沿用既有私有登入、HTTP 服務與 IAM，無新服務或權限變更。
 
-順序：補完 Emulator／Rules 驗證 → 固定正式基準與有界發布方案 → 部署後端並唯讀確認 → 發布 Admin 與玩家前端 → 用測試帳號驗收兩裝置同時遊玩、背景／恢復與跨日。正式核准與部署另行進行。
+順序：Emulator／Rules 驗證通過 → 固定正式基準與有界發布方案 → 部署後端並唯讀確認 → 發布 Admin 與玩家前端 → 用測試帳號驗收兩裝置同時遊玩、背景／恢復與跨日。正式核准與部署另行進行。
 
 回退先停用玩家時間回報的前端接線，再回到保存的 Admin 前端與受影響來源。不要刪除分析資料，不碰資產與任何玩家功能旗標。若只分析服務故障，遊戲可繼續操作，無需回退戰鬥或經濟資料。

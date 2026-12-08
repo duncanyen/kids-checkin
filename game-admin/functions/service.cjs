@@ -184,6 +184,7 @@ function createService({db,auth,now=Date.now,privateIdentityEnabled=()=>false,fa
         return{coins:{enabled:true},eggs:Object.entries(BREEDS).map(([key,b])=>({key,name:b.eggName,enabled:true})),chickens:Object.entries(BREEDS).map(([key,b])=>({key,name:b.name,enabled:key==='hen',reason:key==='hen'?'':'第一階段僅開放母雞獎勵'})),items:D.ITEMS.map(key=>({key,name:D.ITEM_NAMES[key],enabled:true})),limits:{coins:1000000,eggs:1000,chicken:20,item:1000}};
     }
     async function announcements(request){
+        if(request.data?.action==='playtimeHeartbeat')return playtime.handle(request);
         const identity=await playerSession(request);await throttle((request.data.action==='ranking'?'ranking:':'announcements:')+identity.uid,30,60000);
         if(request.data.action==='ranking'){
             try{return await farmRanking.load(identity,request.data.ranking);}
@@ -306,7 +307,6 @@ function createService({db,auth,now=Date.now,privateIdentityEnabled=()=>false,fa
         }
         return response;
     }
-    async function playerPlaytime(request){return playtime.handle(request);}
-    return{adminAPI,announcements,redeem,rewardCatalog,guardDog,farmTransaction,playerPlaytime,dailyChallenges:dailyChallenges.handle};
+    return{adminAPI,announcements,redeem,rewardCatalog,guardDog,farmTransaction,dailyChallenges:dailyChallenges.handle};
 }
 module.exports={createService,COLLECTIONS};
