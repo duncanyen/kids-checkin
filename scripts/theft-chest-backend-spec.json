@@ -1,0 +1,17 @@
+{
+  "patches": {
+    "farm-transactions.cjs": [
+      {
+        "before": "  return db.runTransaction(async transaction=>{",
+        "after": "  const theftChestRoll=action==='stealEgg'||action==='visitEncounter'&&p.stealWhenClear===true?crypto.randomInt(10000):null;\n  return db.runTransaction(async transaction=>{"
+      },
+      {
+        "before": "    return result;\n   };\n   if(action==='openChest'){",
+        "after": "    if(result.success&&result.totalEggs>0){const bonus=await require('./theft-chests.cjs').prepareDrop({db,t,actor,farm,patch,result,receiptId:receiptRef.id,stamp,roll:theftChestRoll});if(bonus)mailWrites.push(bonus);}\n    return result;\n   };\n   if(action==='openChest'){"
+      }
+    ]
+  },
+  "newFiles": [
+    "theft-chests.cjs"
+  ]
+}

@@ -51,7 +51,9 @@ const legacyStealBackend=process.env.LEGACY_STEAL_BACKEND==='1';
 const holdStealAssets=process.env.STEAL_FLOW_ASSET_HOLD==='1';
 const flowBench=process.env.STEAL_FLOW_BENCH==='1',flowBefore=process.env.STEAL_FLOW_BEFORE==='1';
 const stealFlowTests=process.env.STEAL_FLOW_TESTS==='1';
-const stealResultTests=process.env.STEAL_RESULT_TESTS==='1'||stealFlowTests;
+const theftChestTests=process.env.THEFT_CHEST_TESTS==='1';
+if(theftChestTests)require('node:crypto').randomInt=()=>0;
+const stealResultTests=process.env.STEAL_RESULT_TESTS==='1'||stealFlowTests||theftChestTests;
 const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
 (async()=>{
  const feedResponses=[];
@@ -147,6 +149,7 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(costTests)await page.clock.install({time:new Date(stamp)});
   await page.goto(base+'/farmgame.html');await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.farmData?.coins===12345);
   if(!resumeMode&&!entryEncounterTests)await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').entryChecked===true);
+  if(theftChestTests){releaseSettlement();await require('./helpers/theft-chest-browser.cjs').run({page,calls,db,errors});return;}
   if(chestBatchTests){releaseSettlement();await require('./helpers/chest-batch-browser.cjs').run({page,calls,db,errors,auth,service,setDelay:value=>{chestReplyDelay=value;}});return;}
   if(shopStockTests){releaseSettlement();await require('./helpers/shop-stock-browser.cjs').run({page,calls,db,errors});return;}
   if(combatFeedbackTests){if(!countdownTests)releaseSettlement();await require('./helpers/combat-feedback-browser.cjs').run({page,calls,db,errors,countdownTests,releaseSettlement,criticalMode:criticalFeedbackTests,zeroMode:criticalZeroTests,advance:ms=>backendNow+=ms});return;}
