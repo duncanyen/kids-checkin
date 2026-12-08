@@ -142,3 +142,6 @@ export function recordBattleModeSwitch(id,mode,battle){
  row.predictedChain={mode,critical:false,streak:0};const last=row.queue.at(-1);if(last?.type==='switch')last.mode=mode;else row.queue.push({type:'switch',mode});
  if(!row.timer)row.timer=setTimeout(()=>{row.timer=null;void flushBattle(id).catch(()=>{});},500);
 }
+
+// Separate analytics endpoint: never awaits battle-page safety or transaction recovery.
+export function recordPlaytime(payload){client ||= createGameOperationsClient(readGameContext());return client.playtime(payload);}
