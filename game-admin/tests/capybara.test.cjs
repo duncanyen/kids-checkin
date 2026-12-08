@@ -62,3 +62,12 @@ test('5% chest is additional to guaranteed orange; replay never duplicates chest
   if(expected){const open=f.req('openChest',{chestId:r.chest.id}),opened=(await f.api.handle(open)).result;assert.ok(opened.coins>=1&&opened.coins<=100);const coins=f.farm().coins;await f.api.handle(open);assert.equal(f.farm().coins,coins);assert.equal(f.farm().capybaraOranges,1);}
  }
 });
+
+test('capybara follows cobra entry and patrol coordinates with its own walking and attack frames',async()=>{
+ const M=await import('../../js/farm/verified-combat.js');const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge;
+ for(const ms of [0,1000,2500,4999,5000,6500,9000,9500,14000,28000,59000]){
+  const at=b.startedAt+ms,body=M.monsterBodies(b,at)[0],cobra=M.monsterBodies({...b,kind:'cobra'},at)[0];assert.equal(body.x,cobra.x);assert.equal(body.y,cobra.y);assert.equal(body.width,208);assert.ok(['run','attack'].includes(body.pose));
+ }
+ assert.equal(M.monsterBodies(b,b.startedAt)[0].flip,true);
+ assert.notEqual(M.monsterBodies(b,b.approachEndsAt+1000)[0].x,M.monsterBodies(b,b.approachEndsAt+3000)[0].x);
+});
