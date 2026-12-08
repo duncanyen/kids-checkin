@@ -36,6 +36,8 @@ class Checks(unittest.TestCase):
    with self.assertRaises(R.Stop):R.patch_archive(new,R.SPEC['patches'],ZipHelper,name)
  def test_overrides(self):
   R.validate_overrides({})
+  R.validate_overrides({'ops_game_config/chests':{'monsters':{'capybara':{'dropRate':5}}}})
+  with self.assertRaises(R.Stop):R.validate_overrides({'ops_game_config/chests':{'monsters':{'capybara':{'dropRate':0}}}})
   R.validate_overrides({'ops_game_config/combat':{'monsters':{'capybara':{'hp':70000}}}})
   with self.assertRaises(R.Stop):R.validate_overrides({'ops_game_config/combat':{'monsters':{'capybara':{'hp':1}}}})
   with self.assertRaises(R.Stop):R.validate_overrides({'ops_game_config/encounters':{'monsters':{'raven':{'home':{'rate':100}}}}})
