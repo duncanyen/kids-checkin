@@ -1,0 +1,32 @@
+{
+  "encounters.cjs": [
+    {
+      "before": "capybara:{enabled:true,home:scope(true,3,5),visit:scope(false,3,0)}",
+      "after": "capybara:{enabled:true,home:scope(true,3,5),visit:scope(true,3,5)}"
+    },
+    {
+      "before": "if(kind==='capybara'&&(out.home.minLevel<3||out.visit.enabled))D.fail('invalid-argument','水豚僅能在自家三級以上雞舍出現');",
+      "after": "if(kind==='capybara'&&(out.home.minLevel<3||out.visit.enabled&&out.visit.minLevel<3))D.fail('invalid-argument','水豚僅能在三級以上雞舍出現；拜訪採目標雞舍等級');"
+    },
+    {
+      "before": "if(place!=='home')return null;\n const selected=['raven','capybara'].filter(id=>(id==='raven'?ravenEligible:capybaraEligible)",
+      "after": "if(!['home','visit'].includes(place))return null;\n const selected=['raven','capybara'].filter(id=>(id==='raven'?place==='home'&&ravenEligible:capybaraEligible)"
+    }
+  ],
+  "farm-combat.cjs": [
+    {
+      "before": "kind==='capybara'&&session?.capybaraProtocol!==2",
+      "after": "kind==='capybara'&&![2,3].includes(session?.capybaraProtocol)"
+    },
+    {
+      "before": "const capybaraEligible=action==='homeEncounter'&&!requested&&!clearedHome&&place==='home'&&session?.capybaraProtocol===2&&(farm.coopLevel||1)>=3;\n  const raven=Encounters.rollHomeSpecial(settings,place,farm.coopLevel||1,random,{ravenEligible,capybaraEligible});",
+      "after": "const encounterLevel=place==='home'?(farm.coopLevel||1):(targetFarm?.coopLevel||1);\n  const capybaraEligible=!requested&&!clearedHome&&encounterLevel>=3&&((action==='homeEncounter'&&place==='home'&&[2,3].includes(session?.capybaraProtocol))||(action==='visitEncounter'&&place==='visit'&&session?.capybaraProtocol===3));\n  const raven=Encounters.rollHomeSpecial(settings,place,encounterLevel,random,{ravenEligible,capybaraEligible});"
+    }
+  ],
+  "farm-transactions.cjs": [
+    {
+      "before": "p.inputProtocol===1&&[1,2].includes(p.capybaraProtocol)",
+      "after": "p.inputProtocol===1&&[1,2,3].includes(p.capybaraProtocol)"
+    }
+  ]
+}
