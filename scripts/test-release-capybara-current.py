@@ -1,5 +1,5 @@
 """Offline tests for the fixed-source theft chest deployment. No real cloud calls."""
-import ast,builtins,contextlib,copy,hashlib,importlib.util,io,json,os,subprocess,symtable,tempfile,time,unittest,zipfile
+import ast,base64,builtins,contextlib,copy,hashlib,importlib.util,io,json,os,subprocess,symtable,tempfile,time,unittest,zipfile
 from pathlib import Path
 from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,7 +13,9 @@ class ZipHelper:
   with zipfile.ZipFile(io.BytesIO(data)) as z:return {n:R.sha(z.read(n)) for n in z.namelist()}
 def baseline_files():
  base=Path(os.environ.get('CAPYBARA_RELEASE_TEST_BASELINE','/tmp/theft-chest-validation/game-admin/functions'))
- return {f:(base/f).read_bytes() for f in [*R.SPEC['patches'],'theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs']}
+ files={f:(base/f).read_bytes() for f in [*R.SPEC['patches'],'theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs']}
+ files['game/ranking-core.js']=subprocess.check_output(['git','-C',str(ROOT),'show',R.PLAYER_BASE+':js/farm/ranking-core.js'])
+ return files
 class Checks(unittest.TestCase):
  def test_globals_scope_and_frontend(self):
   self.assertEqual(R.PROJECT,'homebasedb');self.assertEqual(R.TARGETS,[(r,n) for r in ['asia-east1','asia-southeast1'] for n in ['gameOpsFarmTransaction','gameOpsAdmin','gameOpsRedeem','gameOpsDailyChallenges']]);self.assertEqual(len(R.PLAYER_FILES),26)
@@ -35,6 +37,20 @@ class Checks(unittest.TestCase):
    for f in ['theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs']:self.assertEqual(z.read(f),files[f])
    self.assertIn(b'capybaraOranges',z.read('farm-transactions.cjs'));self.assertIn(b'theft-chests.cjs',z.read('farm-transactions.cjs'))
   with self.assertRaises(R.Stop):R.patch_archive(new,R.SPEC['patches'],ZipHelper,'gameOpsFarmTransaction')
+ def test_ranking_patch_only_adds_capybara_and_preserves_live_period_fields_and_text(self):
+  chunks=R.SPEC['patches']['game/ranking-core.js'];self.assertEqual(len(chunks),1)
+  before,after=chunks[0]['before'],chunks[0]['after'];self.assertTrue(before.startswith('export const RANKING_MONSTERS'))
+  source=baseline_files()['game/ranking-core.js'].decode()
+  for ranking in [source,source.replace('2026-12-07','2030-01-01').replace('2026-12-14','2030-01-08').replace('20261207','20300101')]:
+   files=baseline_files();files['game/ranking-core.js']=ranking.encode();buf=io.BytesIO()
+   with zipfile.ZipFile(buf,'w') as z:
+    for f,v in files.items():z.writestr(f,v)
+   patched,_=R.patch_archive(buf.getvalue(),R.SPEC['patches'],ZipHelper,'gameOpsFarmTransaction')
+   with zipfile.ZipFile(io.BytesIO(patched)) as z:
+    actual=z.read('game/ranking-core.js').decode();self.assertEqual(actual,ranking.replace(before,after,1));self.assertEqual(actual.replace(after,before,1),ranking)
+    url='data:text/javascript;base64,'+base64.b64encode(actual.encode()).decode()
+    javascript="const m=await import("+json.dumps(url)+");const f={[m.MONSTER_RANKING_FIELD]:4};const p=m.monsterRankingPatch(f,{monster:'capybara',now:m.THEFT_RANKING_START+3600000,publicVillage:true});if(p['farm.'+m.MONSTER_RANKING_FIELD]!==5)throw Error('capybara must count in the preserved contest');"
+    subprocess.run(['node','--input-type=module','-e',javascript],check=True,capture_output=True)
  def test_unknown_or_missing_source_is_rejected(self):
   for missing in [False,True]:
    files=baseline_files()
