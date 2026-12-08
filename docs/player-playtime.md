@@ -96,3 +96,10 @@ Emulator 套件來源為 Google Cloud SDK 594.0.1 官方 component：Firestore E
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8186 node --test game-admin/tests/playtime.emulator.cjs
 python3 scripts/test-release-player-playtime.py
 ```
+
+
+## 2026-12-08 發布準備工具修正
+
+初版 `ba0b21d` 在準備函式讀取設定時，因遺漏全域 `PROJECT='homebasedb'` 而發生 NameError，發生位置在產生部署計畫及任何雲端提交之前。已補上固定專案定義、所有發布／內嵌 Hosting 來源的全域名稱檢查、完整 prepare 流程的隔離測試，並讓 NameError 顯示缺少名稱與函式位置，不列出憑證。
+
+`review-playtime-prepare-failure.py` 只驗證原目錄的初版工具雜湊、固定輔助工具雜湊、沒有計畫／提交標記且結果目錄只存在準備輔助工具。只有證據全部符合，才可在新私人目錄重新準備。若曾有提交紀錄或資料不符，停止，不重送。原作業目錄保留，不改寫原工具、計畫或雜湊。

@@ -1,6 +1,7 @@
 """Offline bounded deployment tests: no GCP credentials, no external writes."""
-import copy,gzip,hashlib,importlib.util,io,json,subprocess,tempfile,unittest,zipfile
+import builtins,contextlib,symtable,copy,gzip,hashlib,importlib.util,io,json,subprocess,tempfile,unittest,zipfile
 from pathlib import Path
+from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
 s=importlib.util.spec_from_file_location('playtime_release',ROOT/'scripts/release-player-playtime.py');R=importlib.util.module_from_spec(s);s.loader.exec_module(R)
 class ZipHelper:
@@ -11,6 +12,69 @@ class ZipHelper:
  def archive_map(data):
   with zipfile.ZipFile(io.BytesIO(data)) as z:return {n:R.sha(z.read(n)) for n in z.namelist()}
 class ScopeTests(unittest.TestCase):
+ def test_failed_prepare_audit_never_allows_a_submitted_or_unknown_operation(self):
+  spec=importlib.util.spec_from_file_location('playtime_prepare_audit',ROOT/'scripts/review-playtime-prepare-failure.py');audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
+  old=subprocess.check_output(['git','-C',str(ROOT),'show','ba0b21deac5551148db0fbc3374eab81fdc29443:scripts/release-player-playtime.py'])
+  helper_path=Path('/tmp/playtime-metadata-helper.py')
+  if not helper_path.exists():self.skipTest('Pinned helper not locally cached')
+  with tempfile.TemporaryDirectory() as directory:
+   home=Path(directory);previous=home/'previous';(previous/'result').mkdir(parents=True);(previous/'release.py').write_bytes(old);(previous/'result/metadata-helper.py').write_bytes(helper_path.read_bytes())
+   self.assertTrue(audit.review(previous,home)['safeForFreshPreparation'])
+   marker=home/'.nexus-playtime-08be327-attempt.json';marker.write_text('{}')
+   with self.assertRaises(audit.Stop):audit.review(previous,home)
+   marker.unlink();(previous/'result/plan.private.json').write_text('{}')
+   with self.assertRaises(audit.Stop):audit.review(previous,home)
+   (previous/'result/plan.private.json').unlink();(previous/'release.py').write_bytes(b'unknown')
+   with self.assertRaises(audit.Stop):audit.review(previous,home)
+ def test_no_undefined_global_names_in_release_or_embedded_hosting(self):
+  self.assertEqual(R.PROJECT,'homebasedb')
+  for name,source in [('release',(ROOT/'scripts/release-player-playtime.py').read_text()),('hosting',R.HOSTING_SOURCE)]:
+   tree=symtable.symtable(source,name,'exec');defined={s.get_name() for s in tree.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}|set(dir(builtins))|{'__file__','__name__'}
+   def check(t):
+    for symbol in t.get_symbols():
+     if symbol.is_global() and symbol.is_referenced():self.assertIn(symbol.get_name(),defined,(name,t.get_name(),symbol.get_name()))
+    for child in t.get_children():check(child)
+   check(tree)
+ def test_entire_prepare_reaches_plan_without_submitting_any_cloud_write(self):
+  baseline=subprocess.check_output(['git','-C',str(ROOT),'show',R.PLAYER_BASE+':game-admin/functions/service.cjs']);buf=io.BytesIO()
+  with zipfile.ZipFile(buf,'w') as z:z.writestr('service.cjs',baseline);z.writestr('keep.txt',b'unchanged')
+  read_urls=[]
+  class Reply:
+   def __init__(self,data):self.data=json.dumps(data).encode()
+   def __enter__(self):return self
+   def __exit__(self,*args):pass
+   def read(self,limit):return self.data[:limit]
+  class Opener:
+   def open(self,req,timeout):
+    self_test.assertEqual(req.get_method(),'GET');read_urls.append(req.full_url)
+    if '/releases/cloud.firestore' in req.full_url:return Reply({'rulesetName':'projects/homebasedb/rulesets/fixed'})
+    if '/rulesets/fixed' in req.full_url:return Reply({'source':{'files':[{'content':(ROOT/'rules/firestore.private-farm.candidate.rules').read_text()}]}})
+    return Reply({'fields':{}})
+  self_test=self
+  class W(ZipHelper):
+   identity=staticmethod(lambda region,name:'projects/homebasedb/locations/'+region+'/functions/'+name)
+   canonical=staticmethod(copy.deepcopy)
+   digest=staticmethod(lambda value:R.sha(json.dumps(value,sort_keys=True).encode()))
+   save=staticmethod(lambda p,v:p.write_text(json.dumps(v,sort_keys=True)))
+   policy=staticmethod(lambda row:'unchanged-policy')
+   closed=staticmethod(lambda *args:None)
+   run=staticmethod(lambda args:b'{"bindings":[]}')
+  rows={W.identity(r,n):{'name':W.identity(r,n),'serviceConfig':{'environmentVariables':{'NEXUS_REFINEMENT_RELEASE_CONTROL_ENABLED':'true' if n=='gameOpsAdmin' else 'false'}}} for r,n in R.TARGETS}
+  class Cloud:
+   token='not-a-credential';opener=Opener()
+   def refresh(self):pass
+   def inventory(self):return copy.deepcopy(rows)
+   def hosting(self):return {'unchanged':'hosting'}
+   def archive(self,row):return buf.getvalue()
+   def upload(self,*args):raise AssertionError('prepare cannot upload')
+   def request(self,*args,**kwargs):raise AssertionError('prepare cannot submit')
+  def admin_prepare(out,w):
+   (out/'admin').mkdir();(out/'admin/plan.private.json').write_text('{}')
+  with tempfile.TemporaryDirectory() as directory:
+   out=Path(directory)/'out';out.mkdir();repo=Path(directory)/'repo';repo.mkdir()
+   with mock.patch.multiple(R,load=lambda *args:W(),cloud_client=lambda w:Cloud(),main_ref=lambda w:R.PLAYER_BASE,admin_prepare=admin_prepare,prepare_player=lambda *args:'a'*40),contextlib.redirect_stdout(io.StringIO()):R.prepare(out,repo)
+   plan=json.loads((out/'plan.private.json').read_text());self.assertEqual(len(plan['targets']),4);self.assertEqual(json.loads((out/'summary.json').read_text())['status'],'PLAYTIME_PREPARED_NOT_EXECUTED');self.assertFalse(list(out.rglob('*attempt*')))
+   self.assertEqual(len(read_urls),10);self.assertTrue(all('/projects/homebasedb/' in url for url in read_urls))
  def test_four_existing_targets_and_candidate_frontend(self):
   self.assertEqual(R.TARGETS,[(r,n) for r in ['asia-east1','asia-southeast1'] for n in ['gameOpsAdmin','gameOpsAnnouncements']])
   self.assertEqual(set(R.SPEC['newFiles']),{'playtime.cjs'})

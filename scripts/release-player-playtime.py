@@ -4,6 +4,7 @@ import urllib.error
 import argparse,subprocess,copy,hashlib,importlib.util,io,json,os,re,shlex,time,urllib.request,zipfile
 from pathlib import Path
 COMMIT='08be327a4d4c6301775980bf12f45a50a79864a5'
+PROJECT='homebasedb'
 TARGETS=[('asia-east1', 'gameOpsAdmin'), ('asia-east1', 'gameOpsAnnouncements'), ('asia-southeast1', 'gameOpsAdmin'), ('asia-southeast1', 'gameOpsAnnouncements')]
 PLAYER_BASE='663ed7a62569fcd611f8ab16dc9db08fd56c3bf9'
 REMOTE='https://github.com/duncanyen/kids-checkin.git'
@@ -252,4 +253,9 @@ def main():
   if not execute(out,a.postcheck):raise SystemExit(2)
 if __name__=='__main__':
  try:main()
- except Exception as e:raise SystemExit('停止；保留證據，只執行postcheck，不重送／不自動回復：'+(str(e) if isinstance(e,ValueError) or type(e).__name__=='Stop' else type(e).__name__))
+ except Exception as e:
+  if isinstance(e,NameError):
+   import traceback
+   frames=traceback.extract_tb(e.__traceback__);last=frames[-1] if frames else None
+   print(json.dumps({'error':'NameError','missingName':getattr(e,'name',None),'function':last.name if last else None,'line':last.lineno if last else None},ensure_ascii=False),file=__import__('sys').stderr)
+  raise SystemExit('停止；保留證據，只執行postcheck，不重送／不自動回復：'+(str(e) if isinstance(e,ValueError) or type(e).__name__=='Stop' else type(e).__name__))
