@@ -118,15 +118,5 @@
       "before": "    const otherPrices={",
       "after": "    const otherPrices={capybaraOranges:1000,"
     }
-  ],
-  "reporting.cjs": [
-    {
-      "before": "const MONSTERS=Object.freeze({",
-      "after": "const MONSTERS=Object.freeze({capybara:'暴走水豚王',"
-    },
-    {
-      "before": "['eagle','dragon','gorilla','cobra','mole','giant','hornet','raven']",
-      "after": "['capybara','eagle','dragon','gorilla','cobra','mole','giant','hornet','raven']"
-    }
   ]
 }

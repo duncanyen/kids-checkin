@@ -13,7 +13,7 @@ class ZipHelper:
   with zipfile.ZipFile(io.BytesIO(data)) as z:return {n:R.sha(z.read(n)) for n in z.namelist()}
 def baseline_files():
  base=Path(os.environ.get('CAPYBARA_RELEASE_TEST_BASELINE','/tmp/theft-chest-validation/game-admin/functions'))
- files={f:(base/f).read_bytes() for f in [*R.SPEC['patches'],'theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs']}
+ files={f:(base/f).read_bytes() for f in [*R.SPEC['patches'],'theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs','reporting.cjs']}
  files['game/ranking-core.js']=subprocess.check_output(['git','-C',str(ROOT),'show',R.PLAYER_BASE+':js/farm/ranking-core.js'])
  return files
 class Checks(unittest.TestCase):
@@ -34,9 +34,17 @@ class Checks(unittest.TestCase):
   new,manifest=R.patch_archive(buf.getvalue(),R.SPEC['patches'],ZipHelper,'gameOpsFarmTransaction')
   with zipfile.ZipFile(io.BytesIO(new)) as z:
    self.assertEqual(set(z.namelist()),set(files))
-   for f in ['theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs']:self.assertEqual(z.read(f),files[f])
+   for f in ['theft-chests.cjs','playtime.cjs','service.cjs','cards.cjs','reporting.cjs']:self.assertEqual(z.read(f),files[f])
    self.assertIn(b'capybaraOranges',z.read('farm-transactions.cjs'));self.assertIn(b'theft-chests.cjs',z.read('farm-transactions.cjs'))
   with self.assertRaises(R.Stop):R.patch_archive(new,R.SPEC['patches'],ZipHelper,'gameOpsFarmTransaction')
+ def test_reporting_is_preserved_even_when_live_reporting_layout_has_changed(self):
+  self.assertNotIn('reporting.cjs',R.SPEC['patches'])
+  for targets in R.SPEC['targetFiles'].values():self.assertNotIn('reporting.cjs',targets)
+  files=baseline_files();files['reporting.cjs']=b'// changed live report implementation\nmodule.exports={version:2030};\n';buf=io.BytesIO()
+  with zipfile.ZipFile(buf,'w') as z:
+   for f,v in files.items():z.writestr(f,v)
+  patched,_=R.patch_archive(buf.getvalue(),R.SPEC['patches'],ZipHelper,'gameOpsFarmTransaction')
+  with zipfile.ZipFile(io.BytesIO(patched)) as z:self.assertEqual(z.read('reporting.cjs'),files['reporting.cjs'])
  def test_ranking_patch_only_adds_capybara_and_preserves_live_period_fields_and_text(self):
   chunks=R.SPEC['patches']['game/ranking-core.js'];self.assertEqual(len(chunks),1)
   before,after=chunks[0]['before'],chunks[0]['after'];self.assertTrue(before.startswith('export const RANKING_MONSTERS'))
