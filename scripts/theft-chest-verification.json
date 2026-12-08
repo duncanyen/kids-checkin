@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "candidateCommit": "be5eaa2027a34772acf319e6c41bb1b391d2974e",
+  "checkedAt": "2026-12-08T12:04:31.132190+00:00",
+  "backendTestsPassed": 38,
+  "firestoreEmulatorTestsPassed": 2,
+  "offlineReleaseTestsPassed": 5,
+  "phaserBrowserPassed": true,
+  "mobileWidthsVerified": [
+    390,
+    320
+  ],
+  "globalsAndPrepareFlowVerified": true,
+  "sourceSha256": "ab6a5b18a6b4237b080698e74a31acc4e0f3893265ddb826b241ca669683dda6",
+  "patchSpecSha256": "5574ee7c9f742be739afb555147a4a11150296f9baaee61be21449c3fd151758",
+  "rulesSha256": "7a11f36306c195c659426b8e01641dc984ebbcb4c6c994710f80bae9cd693a3b",
+  "productionWrites": false,
+  "deploymentExecuted": false
+}
