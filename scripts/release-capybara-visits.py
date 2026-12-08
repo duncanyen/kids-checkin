@@ -66,7 +66,7 @@ def decode_document(d):return {k:decode_value(v) for k,v in d.get('fields',{}).i
 
 def validate_overrides(docs):
  chest=docs.get('ops_game_config/chests',{}).get('monsters',{}).get('capybara')
- if chest is not None and chest.get('dropRate')!=5:raise Stop('EXISTING_CAPYBARA_CHEST_OVERRIDE_REQUIRES_REVIEW')
+ if chest is not None and (not isinstance(chest,dict) or type(chest.get('dropRate')) not in (int,float) or not 0<=chest['dropRate']<=100):raise Stop('INVALID_EXISTING_CAPYBARA_CHEST_RATE')
  combat=docs.get('ops_game_config/combat',{}).get('monsters',{}).get('capybara')
  if combat is not None and combat!={'hp':70000}:raise Stop('EXISTING_CAPYBARA_HEALTH_OVERRIDE_REQUIRES_REVIEW')
  monsters=docs.get('ops_game_config/encounters',{}).get('monsters',{})
@@ -76,6 +76,11 @@ def validate_overrides(docs):
  raven=monsters.get('raven',{})
  if raven.get('enabled',True) and raven.get('home',{}).get('enabled',True) and raven.get('home',{}).get('rate',5)>95:raise Stop('EXISTING_RAVEN_RATE_LEAVES_NO_CAPYBARA_WINDOW')
 
+
+def configured_chest_rate(control):
+ document=control.get('documents',{}).get('ops_game_config/chests')
+ stored=decode_document(document or {}).get('monsters',{}).get('capybara')
+ return (stored['dropRate'],'stored') if stored is not None else (5,'source-default')
 
 def controls(cloud,w):
  docs={}
@@ -184,7 +189,7 @@ def public_check(w):
 
 def postcheck(out,p,w,cloud):
  checks,scope,hosting=backend_checks(out,p,w,cloud);controls_unchanged=controls(cloud,w)==p['controls'];current=main_ref(w);published=current==p['publicationCommit'];artifacts=public_check(w) if published else [];passed=all(x['verified'] for x in checks) and scope and hosting and controls_unchanged and published and len(artifacts)==len(PLAYER_FILES) and all(x['matches'] for x in artifacts)
- report={'status':'CAPYBARA_VISITS_RELEASE_VERIFIED' if passed else 'CAPYBARA_VISITS_POSTCHECK_PENDING_NO_REDEPLOY','functionsVerified':sum(x['verified'] for x in checks),'checks':checks,'otherFunctionsUnchanged':scope,'adminHostingUnchanged':hosting,'mainPublished':published,'publicationCommit':p['publicationCommit'],'publicArtifactsVerified':published and len(artifacts)==len(PLAYER_FILES) and all(x['matches'] for x in artifacts),'publicArtifacts':artifacts,'controlsProjectIamAndRulesUnchanged':controls_unchanged,'existingFeatureGatesAndSettingsPreserved':True if all(x['verified'] for x in checks) else None,'playerAssetWritesByTool':False,'automaticRetry':False,'automaticRollback':False,'monster':'暴走水豚王','health':70000,'durationSeconds':40,'movementSpeedMultiplier':3,'runAnimationFps':24,'existingBattlesPreserved':True,'minimumCoopLevel':3,'homeOnly':False,'visitSupported':True,'visitUsesTargetCoopLevel':True,'visitDefaultChancePercent':5,'explicitVisitSettingsPreserved':True,'spawnChancePercent':5,'orangeQuantity':1,'orangeSellPrice':1000,'chestDropChancePercent':5,'existingTheftAndPlaytimeSourcesPreserved':True,'verification':SPEC['verification'],'manualBrowserAcceptance':'PENDING','output':str(out)};w.save(out/'postcheck-summary.json',report);print(json.dumps(report,ensure_ascii=False,indent=2));return passed
+ report={'status':'CAPYBARA_VISITS_RELEASE_VERIFIED' if passed else 'CAPYBARA_VISITS_POSTCHECK_PENDING_NO_REDEPLOY','functionsVerified':sum(x['verified'] for x in checks),'checks':checks,'otherFunctionsUnchanged':scope,'adminHostingUnchanged':hosting,'mainPublished':published,'publicationCommit':p['publicationCommit'],'publicArtifactsVerified':published and len(artifacts)==len(PLAYER_FILES) and all(x['matches'] for x in artifacts),'publicArtifacts':artifacts,'controlsProjectIamAndRulesUnchanged':controls_unchanged,'existingFeatureGatesAndSettingsPreserved':True if all(x['verified'] for x in checks) else None,'playerAssetWritesByTool':False,'automaticRetry':False,'automaticRollback':False,'monster':'暴走水豚王','health':70000,'durationSeconds':40,'movementSpeedMultiplier':3,'runAnimationFps':24,'existingBattlesPreserved':True,'minimumCoopLevel':3,'homeOnly':False,'visitSupported':True,'visitUsesTargetCoopLevel':True,'visitDefaultChancePercent':5,'explicitVisitSettingsPreserved':True,'spawnChancePercent':5,'orangeQuantity':1,'orangeSellPrice':1000,'chestDropChancePercent':configured_chest_rate(p['controls'])[0],'chestDropChanceSource':configured_chest_rate(p['controls'])[1],'existingTheftAndPlaytimeSourcesPreserved':True,'verification':SPEC['verification'],'manualBrowserAcceptance':'PENDING','output':str(out)};w.save(out/'postcheck-summary.json',report);print(json.dumps(report,ensure_ascii=False,indent=2));return passed
 
 
 def execute(out,postcheck_only=False):

@@ -17,6 +17,16 @@ def baseline_files():
  files['game/ranking-core.js']=subprocess.check_output(['git','-C',str(ROOT),'show',R.PLAYER_BASE+':js/farm/ranking-core.js'])
  return files
 class Checks(unittest.TestCase):
+ def test_valid_custom_chest_settings_are_preserved_and_reported(self):
+  for rate in [0,1,5,25.5,75,100]:
+   docs={'ops_game_config/chests':{'monsters':{'capybara':{'dropRate':rate,'coins':{'enabled':True,'min':1,'max':100}}}}}
+   prior=copy.deepcopy(docs);R.validate_overrides(docs);self.assertEqual(docs,prior)
+   typed={'fields':{'monsters':{'mapValue':{'fields':{'capybara':{'mapValue':{'fields':{'dropRate':{'doubleValue':rate}}}}}}}}}
+   control={'documents':{'ops_game_config/chests':typed}}
+   self.assertEqual(R.configured_chest_rate(control),(rate,'stored'))
+  self.assertEqual(R.configured_chest_rate({'documents':{}}),(5,'source-default'))
+  for value in [-1,101,'75',None,True,float('nan')]:
+   with self.assertRaises(R.Stop):R.validate_overrides({'ops_game_config/chests':{'monsters':{'capybara':{'dropRate':value}}}})
  def test_globals_scope_and_frontend(self):
   self.assertEqual(R.PROJECT,'homebasedb');self.assertEqual(R.TARGETS,[('asia-east1','gameOpsFarmTransaction'),('asia-east1','gameOpsAdmin')]);self.assertEqual(len(R.PLAYER_FILES),3)
   tree=symtable.symtable((ROOT/'scripts/release-capybara-visits.py').read_text(),'release','exec');defined={s.get_name() for s in tree.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}|set(dir(builtins))|{'__name__','__file__'}
@@ -79,6 +89,7 @@ class Checks(unittest.TestCase):
   class Opener:
    def open(self,req,timeout):
     self_test.assertEqual(req.get_method(),'GET');read_urls.append(req.full_url)
+    if req.full_url.endswith('/ops_game_config/chests'):return Reply({'fields':{'monsters':{'mapValue':{'fields':{'capybara':{'mapValue':{'fields':{'dropRate':{'integerValue':'75'}}}}}}}}})
     if '/releases/cloud.firestore' in req.full_url:return Reply({'rulesetName':'projects/homebasedb/rulesets/fixed'})
     if '/rulesets/fixed' in req.full_url:return Reply({'source':{'files':[{'content':(ROOT/'rules/firestore.private-farm.candidate.rules').read_text()}]}})
     return Reply({'fields':{}})
@@ -105,7 +116,7 @@ class Checks(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    out=Path(directory)/'out';out.mkdir();repo=Path(directory)/'repo';repo.mkdir()
    with mock.patch.multiple(R,load=lambda *args:W(),cloud_client=lambda w:Cloud(),main_ref=lambda w:R.PLAYER_BASE,prepare_player=lambda *args:'a'*40),contextlib.redirect_stdout(io.StringIO()):R.prepare(out,repo)
-   plan=json.loads((out/'plan.private.json').read_text());self.assertEqual(len(plan['targets']),2);self.assertEqual(json.loads((out/'summary.json').read_text())['status'],'CAPYBARA_VISITS_RELEASE_PREPARED_NOT_EXECUTED');self.assertFalse(list(out.rglob('*attempt*')))
+   plan=json.loads((out/'plan.private.json').read_text());self.assertEqual(R.configured_chest_rate(plan['controls']),(75,'stored'));self.assertEqual(len(plan['targets']),2);self.assertEqual(json.loads((out/'summary.json').read_text())['status'],'CAPYBARA_VISITS_RELEASE_PREPARED_NOT_EXECUTED');self.assertFalse(list(out.rglob('*attempt*')))
    self.assertEqual(len(read_urls),10);self.assertTrue(all('/projects/homebasedb/' in url for url in read_urls))
  def test_execution_verifies_both_backends_before_frontend_and_never_retries_uncertain_update(self):
   for fail in [False,True]:
