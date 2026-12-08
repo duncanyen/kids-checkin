@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "88a5c677d58ba6e5e8ae",
+  "revision": "6b911319a86355ea3c36",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -23,6 +23,11 @@
     "assets/farm/cards/v2/harvest-bresse.webp": "45de107692923ab02a19",
     "assets/farm/cards/v2/harvest-onagadori.webp": "0e8ac33c96e60488c2bc",
     "assets/farm/cards/v2/harvest-silkie.webp": "3a11e251f167240f4768",
+    "assets/farm/cards/v3/harvest-brahma-oil.webp": "51df142554b835b2524c",
+    "assets/farm/cards/v3/harvest-bresse-oil.webp": "9d7dc771424b23667f08",
+    "assets/farm/cards/v3/harvest-hen-oil.webp": "d2a8237d18ff86c3e16d",
+    "assets/farm/cards/v3/harvest-onagadori-oil.webp": "b6d3714971122ba284c4",
+    "assets/farm/cards/v3/harvest-silkie-oil.webp": "b42b3e7a1fbf6a490a0e",
     "assets/farm/catalog/v1/ancient_stone.webp": "cb3e8c2a2860ed3b16b6",
     "assets/farm/catalog/v1/battleaxe.webp": "d515fce9240c8625b63c",
     "assets/farm/catalog/v1/bresse.webp": "54d0490ec3c8307974b1",
