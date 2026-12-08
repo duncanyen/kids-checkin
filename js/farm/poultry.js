@@ -12,6 +12,7 @@ export const breedOf = hen => BREEDS[hen?.breed] ? hen.breed : 'hen';
 export const coopCapacity = level => level >= 3 ? 20 : level >= 2 ? 10 : 3;
 // UI uses the server projection; authoritative transactions replace it from protected card ownership.
 export const productionSpeedBp=farm=>Number.isInteger(farm.cardProductionSpeedBp)&&farm.cardProductionSpeedBp>=0&&farm.cardProductionSpeedBp<=1000?farm.cardProductionSpeedBp:0;
+export const dirtReductionBp=farm=>Number.isInteger(farm.cardDirtReductionBp)&&farm.cardDirtReductionBp>=0&&farm.cardDirtReductionBp<=3000?farm.cardDirtReductionBp:0;
 export const productionInterval=(farm,breed)=>BREEDS[breed].interval*10000/(10000+productionSpeedBp(farm));
 const count = n => Math.max(0, Math.floor(Number(n) || 0));
 export function poultryState(farm, now = Date.now()) {
@@ -24,7 +25,7 @@ export function poultryState(farm, now = Date.now()) {
         return { ...h, id: h.id || `legacy-${i}`, breed: breedOf(h), laidAt: Number.isFinite(h.laidAt) ? h.laidAt : (Number.isFinite(farm.lastLayTime) ? farm.lastLayTime : now) - (legacy && !h.isSick ? Math.max(0, healthyIndexes.indexOf(i)) * BREEDS[breedOf(h)].interval / Math.max(1, healthyIndexes.length) : 0) };
     });
     const ready = Object.fromEntries(Object.keys(BREEDS).map(key => [key, legacy ? (key === 'hen' ? count(farm.eggsReady) : 0) : count(farm.readyEggs?.[key])]));
-    return { hens, ready, cleanliness: count(farm.cleanliness) };
+    return { hens, ready, cleanliness: Math.max(0,Math.min(100,Number(farm.cleanliness)||0)) };
 }
 /**
  * 依每隻雞的時鐘補算產蛋、滿產停鐘與逾期病雞；不直接寫資料庫。
@@ -52,7 +53,7 @@ export function settlePoultry(farm, now = Date.now()) {
             for (const h of birds) if (!h.pausedFull) { h.laidAt = now; h.pausedFull = true; }
         }
     }
-    state.cleanliness = Math.min(100, state.cleanliness + produced * 2);
+    state.cleanliness = Math.min(100, Math.round((state.cleanliness + produced * 2 * (10000-dirtReductionBp(farm))/10000)*10000)/10000);
     return state;
 }
 export function poultryPatch(state) {

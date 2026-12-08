@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "788b015be4d113fbc61a",
+  "revision": "5c405a5388d8d71eba5a",
   "files": {
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
@@ -21,6 +21,11 @@
     "assets/farm/capybara/v1/orange.webp": "6843ce90feb709329f67",
     "assets/farm/capybara/v1/sheet.json": "221d2ac5bd49307ab6e4",
     "assets/farm/capybara/v1/sheet.webp": "5c81188d4cc9df58b0d2",
+    "assets/farm/cards/clean-v1/diamond.webp": "97f66b2dafef8fca20df",
+    "assets/farm/cards/clean-v1/gold.webp": "6a338de7e55901e1822e",
+    "assets/farm/cards/clean-v1/normal.webp": "c34134cd7ae65d5649cf",
+    "assets/farm/cards/clean-v1/platinum.webp": "9b136a0ee2f787f4d570",
+    "assets/farm/cards/clean-v1/silver.webp": "fc9e70778b9303a683d4",
     "assets/farm/cards/v1/harvest-hen.webp": "3f1280ecca73bf5b70e7",
     "assets/farm/cards/v2/harvest-brahma.webp": "f52009686c59f184d4bf",
     "assets/farm/cards/v2/harvest-bresse.webp": "45de107692923ab02a19",
