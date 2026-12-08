@@ -71,8 +71,8 @@ export const farmLoading = {
         root.querySelector('[data-loading-status]').textContent='農莊準備好了';
         root.querySelector('[data-loading-retry]').hidden = true;
         clearTimeout(timer);
-        if(immediate){root.hidden=true;pause();return;}
-        timer = setTimeout(() => { root.hidden = true; pause(); }, reduced() ? 0 : 240);
+        if(immediate){root.hidden=true;pause();window.dispatchEvent(new Event('nexus-farm-ready'));return;}
+        timer = setTimeout(() => { root.hidden = true; pause();window.dispatchEvent(new Event('nexus-farm-ready')); }, reduced() ? 0 : 240);
     },
     dispose() {
         disposed = true; clearTimeout(timer);clearTimeout(stallTimer); pause(); texture = null; retryAction = () => {};

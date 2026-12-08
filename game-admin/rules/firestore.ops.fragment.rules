@@ -20,3 +20,7 @@ match /ops_settings/{path=**} { allow read, write: if false; }
 // 後端觀測的報表事件與收集起點；只有 Admin SDK 可存取。
 match /ops_farm_report_events/{path=**} { allow read, write: if false; }
 match /ops_report_meta/{path=**} { allow read, write: if false; }
+
+// Operational analytics; server only.
+match /ops_playtime_players/{path=**} { allow read, write: if false; }
+match /ops_playtime_farms/{path=**} { allow read, write: if false; }

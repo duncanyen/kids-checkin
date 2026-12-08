@@ -10,6 +10,8 @@ import { mountFarmRankings } from './ranking-ui.js';
 import { mountFarmMail } from './mail-ui.js';
 import { mountFarmDaily } from './daily-ui.js';
 import { mountFarmHud } from './hud-ui.js';
+import { mountPlaytime } from './playtime-client.js';
+import { recordPlaytime } from './backend-client.js';
 import { hasPendingBackendBattle } from './backend-client.js';
 import { CURRENT_GROUP_ID, CURRENT_ACCOUNT_ID } from './constants.js';
 
@@ -52,3 +54,9 @@ initializePart('mail', () => mountFarmMail(game, { groupId: CURRENT_GROUP_ID, ac
 initializePart('rankings', () => mountFarmRankings(game, { groupId: CURRENT_GROUP_ID, accountId: CURRENT_ACCOUNT_ID }));
 const dailyChallenges=initializePart('daily-challenges', () => mountFarmDaily(game,{groupId:CURRENT_GROUP_ID,accountId:CURRENT_ACCOUNT_ID}));
 initializePart('hud', () => mountFarmHud(game,{dailyChallenges,hasPendingBattle:hasPendingBackendBattle}));
+
+// Start after the loading curtain actually closes, not when progress first reaches 100%.
+let playtimeTracker;
+const startPlaytime=()=>{if(!playtimeTracker)playtimeTracker=mountPlaytime({request:recordPlaytime});};
+window.addEventListener('nexus-farm-ready',startPlaytime);
+game.events.once('destroy',()=>{playtimeTracker?.destroy();window.removeEventListener('nexus-farm-ready',startPlaytime);});

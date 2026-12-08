@@ -56,6 +56,12 @@ test('optional admin App Check preserves server authorization and enables announ
   assert.equal((await f.db.doc('groups/A/users/alice').get()).data().farm.coins,600);
   assert.equal((await call('disabledAdmin','admin')).status,403);
   assert.equal((await call('disabledAnnouncements','player',{groupId:'A'})).status,403);
+  const telemetry={groupId:'A',sessionId:uid(),seq:0,elapsedMs:0,lastInputMs:0,foreground:[],active:[],state:'active'};
+  assert.equal((await call('gameOpsPlaytime',null,telemetry)).status,401);
+  assert.equal((await call('gameOpsPlaytime','player',telemetry)).status,200);
+  assert.equal((await call('gameOpsPlaytime','player',{...telemetry,groupId:'not-a-member'})).status,403);
+  assert.equal((await call('gameOpsAdmin','player',{action:'playtimeReport',payload:{}})).status,403);
+  assert.equal((await call('gameOpsAdmin','admin',{action:'playtimeReport',payload:{}})).status,200);
   f.revoke();assert.equal((await call('gameOpsAdmin','admin')).status,403,'revoked current admin claim is denied');
  }finally{auth.verifyIdToken=previous;await new Promise(resolve=>server.close(resolve));}
 });

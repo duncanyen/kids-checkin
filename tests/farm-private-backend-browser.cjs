@@ -40,6 +40,7 @@ const sceneTests=process.env.FARM_SCENE_TESTS==='1'||arcticSceneTests||hallstatt
 const ownCleanTests=process.env.OWN_COOP_CLEAN_TESTS==='1';
 const crossSelfCleanTests=process.env.CROSS_GROUP_SELF_CLEAN_TESTS==='1';
 const coopCleanTests=process.env.COOP_CLEAN_TESTS==='1'||crossSelfCleanTests;
+const playtimeTests=process.env.PLAYTIME_TESTS==='1';
 const entryEncounterTests=process.env.ENTRY_ENCOUNTER_TESTS==='1';
 const eggResultTests=process.env.EGG_RESULT_TESTS==='1';
 const unavailableEggResult=process.env.EGG_RESULT_UNAVAILABLE;
@@ -84,7 +85,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
  if(battleRewardTests&&!chestFlowTests)db.data.set('ops_game_config/chests',{revision:1,monsters:Object.fromEntries(Object.entries(require('../game-admin/functions/chests.cjs').DEFAULTS).map(([kind,value])=>[kind,{...value,dropRate:0}]))});
  if(chestFlowTests)db.data.set('ops_game_config/chests',{revision:1,monsters:{eagle:{dropRate:100,coins:{enabled:true,min:137,max:137},items:[]}}});
  if(dailyGroupTests){db.data.set('groups/B',{name:'另一個群組',members:['alice'],farmVillageVisibility:'public'});db.data.set('groups/B/users/alice',{farm:structuredClone(farm)});}
- const service=createService({db,auth:{getUser:async()=>({disabled:false})},now:()=>combatFeedbackTests||weeklyRankingTests||hornetTests||readOptimizationTests||stealResultTests||entryEncounterTests||battleExitTests?backendNow:Date.now(),privateIdentityEnabled:()=>true,farmBackendEnabled:()=>true,farmRandom:()=>typeof serverRoll==='function'?serverRoll():serverRoll});
+ const service=createService({db,auth:{getUser:async()=>({disabled:false})},now:()=>playtimeTests||combatFeedbackTests||weeklyRankingTests||hornetTests||readOptimizationTests||stealResultTests||entryEncounterTests||battleExitTests?backendNow:Date.now(),privateIdentityEnabled:()=>true,farmBackendEnabled:()=>true,farmRandom:()=>typeof serverRoll==='function'?serverRoll():serverRoll});
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:390,height:844},hasTouch:guardRentalTests||visitHudTests}),startupLogs=[];page.on('console',message=>{if(message.type()==='error')startupLogs.push(message.text());if(message.text().includes('farm-entry-encounter'))console.log(message.text());});page.setDefaultTimeout(15000);page.on('pageerror',e=>{errors.push(e.message);if(visitReturnTests)console.error('RETURN_PAGE_ERROR',e.stack);});
@@ -107,6 +108,7 @@ const oldStealResultFields=process.env.OLD_STEAL_RESULT_FIELDS==='1';
    const compatibleData={...data};if(legacyHarvestBackend&&data.action==='homeEncounter')delete compatibleData.collectWhenClear;
    if(legacyStealBackend&&data.action==='visitEncounter')delete compatibleData.stealWhenClear;
    const request={auth,data:compatibleData};
+   if(name==='gameOpsPlaytime')return service.playerPlaytime(request);
    if(name==='gameOpsFarmTransaction'){if(entryEncounterTests&&data.action==='homeEncounter'&&!data.collectWhenClear&&!data.verifyOnly)await entryGate;if(data.action==='homeEncounter'&&data.collectWhenClear)await harvestGate;if(data.action==='collectEggs')await collectionGate;if(data.action==='battleSettle')await settlementGate;const gate=data.action==='feedPoultry'?feedGate:null;let response;try{response=await service.farmTransaction(request);}catch(error){if((chestFlowTests||chestBatchTests)&&['openChest','openChests'].includes(data.action)||sceneTests&&['buyScene','buySceneAtPrice','setScene'].includes(data.action)||coopCleanTests&&data.action==='helpClean'||ownCleanTests&&data.action==='cleanOwn')return{__fixtureError:{code:'functions/'+(error.code||'internal'),message:error.message}};throw error;}if((coopCleanTests&&data.action==='helpClean'||ownCleanTests&&data.action==='cleanOwn')&&lateCleanReply){lateCleanReply=false;await new Promise(resolve=>setTimeout(resolve,350));}const steal=response.result?.steal||(data.action==='stealEgg'?response.result:null);if(steal){lastStealResult=structuredClone(steal);if(oldStealResultFields)for(const key of ['transactionId','totalEggs','eggBreed','eggSources'])delete steal[key];}if(stealFlowTests&&data.stealWhenClear&&lateReplyOnce){lateReplyOnce=false;await new Promise(resolve=>setTimeout(resolve,350));}
 if(stealFlowTests&&data.stealWhenClear&&timeoutStealAlways)await new Promise(resolve=>setTimeout(resolve,550));
 if(battleRewardTests&&data.action==='battleSettle')lastBattleResult=structuredClone(response.result);
@@ -143,10 +145,11 @@ if(legacyDailyProgress)delete response.dailyProgress;if(gate){feedEntered?.();aw
   if(unavailableEggResult==='module')await page.route('**/js/farm/egg-result-ui.js',r=>r.fulfill({status:503,contentType:'text/javascript',body:'fixture optional module unavailable'}));
   if(unavailableEggResult==='image')await page.route('**/assets/farm/egg-result/v1/egg_result_panel.png',r=>r.fulfill({status:503,body:'fixture optional image unavailable'}));
   if(stealResultTests||entryEncounterTests||battleExitTests)await page.clock.setFixedTime(new Date(stamp));
-  if(countdownTests||hornetTests||weeklyRankingTests)await page.clock.install({time:new Date(stamp)});
+  if(playtimeTests||countdownTests||hornetTests||weeklyRankingTests)await page.clock.install({time:new Date(stamp)});
   if(costTests)await page.clock.install({time:new Date(stamp)});
-  await page.goto(base+'/farmgame.html');await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.farmData?.coins===12345);
+  await page.goto(base+'/farmgame.html');try{await page.waitForFunction(()=>window.__farmGame?.scene.getScene('MyFarmScene')?.farmData?.coins===12345);}catch(e){if(playtimeTests)console.error('PLAYTIME_STARTUP',startupLogs,errors);throw e;}
   if(!resumeMode&&!entryEncounterTests)await page.waitForFunction(()=>window.__farmGame.scene.getScene('MyFarmScene').entryChecked===true);
+  if(playtimeTests){releaseSettlement();await require('./helpers/playtime-browser.cjs').run({page,calls,db,errors,advance:ms=>backendNow+=ms});return;}
   if(chestBatchTests){releaseSettlement();await require('./helpers/chest-batch-browser.cjs').run({page,calls,db,errors,auth,service,setDelay:value=>{chestReplyDelay=value;}});return;}
   if(shopStockTests){releaseSettlement();await require('./helpers/shop-stock-browser.cjs').run({page,calls,db,errors});return;}
   if(combatFeedbackTests){if(!countdownTests)releaseSettlement();await require('./helpers/combat-feedback-browser.cjs').run({page,calls,db,errors,countdownTests,releaseSettlement,criticalMode:criticalFeedbackTests,zeroMode:criticalZeroTests,advance:ms=>backendNow+=ms});return;}

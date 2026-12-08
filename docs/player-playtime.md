@@ -1,0 +1,82 @@
+# 玩家遊玩時間：待發布實作
+
+本次只完成程式、隔離測試與本機提交，未部署 Functions／Hosting／Pages，未存取或寫入正式資料。主程式分支基準為 main `663ed7a62569fcd611f8ab16dc9db08fd56c3bf9`；已存在但未發布的水豚功能不包含在本分支，也不應整支互相覆蓋。
+
+## 定義與使用方式
+
+- 載入遮罩實際關閉後建立一次工作階段，初始登入載入時間不計。
+- 頁面可見為前景時間；在前景且距最近點擊、拖曳、觸控、鍵盤或滾動未滿 180 秒為有效時間。動畫、自動產蛋與場景是否切換都不是活動依據。
+- 切背景或 pagehide 時暫停、嘗試回報；回到前景但沒有新操作，維持閒置。背景不定時送網路請求。
+- 前景每 60 秒回報；狀態變更、重新連線可能額外回報。以 capture 監聽輸入，避免 Phaser 或彈窗停止冒泡而漏記。正常輸入只更新本機記憶體，不發 RPC；不在 Phaser update 中送請求。
+- 同一 Profile ID 的所有裝置與所有群組，以伺服器錨定後的區間聯集合計；同農場也用聯集。不同玩家永不合併。農場明細與個人跨群組總數分開，後者不能將各列直接相加。
+- 台灣時間午夜切日，跨日回報分拆計入；日報只使用已確認區間。
+- 超過 150 秒未回報，查詢時顯示離線。這是 presence 推估，不把這 150 秒加到時數，也沒有真正的登出時間。
+- 關頁面的最後一段可能遺失。每分鐘正常回報時通常小於一分鐘；斷網、背景系統暫停時可能更多。不猜測或補算未確認時間。
+- 每次最多接納伺服器最近 90 秒的區間；更早資料不補記。單包最多 64 段，同時最多 16 個近期裝置、每個 Profile 每分鐘最多 90 筆新回報，超限只影響分析。
+- 目前尚無歷史資料，發布後才開始收集。這是客戶端活動分析，不是防作弊或可靠考勤證明，不用來發獎或排名。
+
+營運中心新增「玩家遊玩時間」，可用群組／accountId／台灣日期範圍查詢。每頁 20 個農場、一次最多 31 天，支援本頁遞增／遞減排序、最近進場／回報／有效活動、有效與前景時數、個人跨群組去重總時間、每日及各次工作階段明細。工作階段明細可向前／後翻頁。個別工作階段時數可能重疊，權威營運合計使用日報聯集。
+
+## 架構與資料
+
+```
+村落載入完成 → 本機活動時鐘
+  → 60 秒／前背景切換 → gameOpsPlaytime
+  → 現有私有登入、Auth 停用、成員與封鎖檢查
+  → 同一交易合併 Profile 與農場的時間區間
+
+營運中心 → gameOpsAdmin(playtimeReport / playtimeSessions)
+  → 現行 Admin Auth claims 檢查 → 有界查詢
+```
+
+專用 `gameOpsPlaytime` Callable 與農場經濟交易完全分開。使用現有 Firebase Auth 連線，回報序號確保重送冪等，晚到與亂序不重複累計。送出失敗不進交易日誌、不顯示對話框、不阻擋攻擊或導航。
+
+僅寫以下集合，沒有玩家資產、戰鬥、任務、排行榜或精煉控制寫入：
+
+- `ops_playtime_players/{profileHash}`：近期裝置 presence 與回報頻率限制。
+- `ops_playtime_players/{profileHash}/days/{taipeiDay}`：跨群組全裝置區間聯集。
+- `ops_playtime_farms/{scopeHash}`：Profile／群組／帳號與最近進場／回報資料。
+- `ops_playtime_farms/{scopeHash}/days/{taipeiDay}`：該農場聯集。
+- `ops_playtime_farms/{scopeHash}/sessions/{uuid}`：每次工作的累計與最後確認資訊。
+
+前端不直接讀寫這些集合。Rules fragment 已加明確 deny；正式上線仍須唯讀核對現行 Rules，特別是廣泛 allow，因為 deny 不能覆蓋另一條匹配的 allow。
+
+報告查詢無需新增複合排序索引；資料列表使用 groupId／accountId 等值篩選及預設文件排序、工作階段只按 startedAt 排序。應在 Emulator／測試區確認現行索引設定；若單欄索引已被豁免，需另行規劃，不自動建立。
+
+## 頻率與成本
+
+不是每次點擊都寫資料。一名玩家一小時持續前景開啟約 60 筆正常心跳，另有初始及狀態轉換。
+
+按現有私有登入程式靜態計數、正常無重試的單日心跳約 10 次文件讀取、5 次文件寫入，外加一次 Auth 使用者查核；跨日最多增加兩個日報文件的讀寫。這不是正式帳單量測，交易重試會增加讀取。依此推估約 600 reads／300 writes／玩家前景小時。日報聯集避免跨裝置多算時間，但多開裝置仍會產生各自回報成本。
+
+管理查詢每頁 20 農場：預設 7 天最多約 321 文件讀取（若 20 個不同 Profile）；31 天最多約 1281，另有管理權限及限流成本。沒有自動輪詢或整庫掃描。正式擴大上線前應依實際並行人數與費率檢查預算。
+
+沒有自動刪除、TTL、匯出或 IAM 變更。保留期限及玩家隱私告知應在發布前決定；可考慮工作階段 30 天、日報 90 天，但本次未實施刪除政策。
+
+## 驗證與限制
+
+- 本機後端／HTTP Callable／前端與相關進場回歸測試已通過：跨裝置／跨群組／不同 Profile、台灣午夜、閒置、背景、過期窗口、重送、亂序、偽造未來、撤銷資格及 Admin 權限。
+- 真實 Chromium + 實際 Phaser：載入完成才發一次初始化、滑鼠活動不逐次發 API、60 秒後確認時數寫入，沒有頁面錯誤。
+- 真實 Chromium + Admin 服務：查詢、工作階段／日明細、空查詢、320／390 寬度無整頁水平溢出。
+- 資料庫驗證使用序列化交易的 MemoryDB；不是 Firebase Emulator。Emulator JAR 下載遭 HTTP 403，尚未執行真實 Firestore 交易重試及 Rules 整合測試，不能宣稱已驗證正式並行負載。
+- 網路延遲與分頁排程使時間屬分析近似值，不是逐毫秒的使用者存在證明。
+
+重現：
+
+```bash
+node scripts/prepare-game-admin.cjs
+node --test game-admin/tests/playtime.test.cjs game-admin/tests/admin-app-check.test.cjs game-admin/tests/service.test.cjs tests/farm-playtime.test.mjs tests/farm-entry-encounter.test.mjs tests/farm-scene-cleanup.test.mjs
+# 另開本機 HTTP server 後：
+FARM_BASE_URL=http://127.0.0.1:8062 PLAYTIME_TESTS=1 node tests/farm-private-backend-browser.cjs
+FARM_BASE_URL=http://127.0.0.1:8062 node game-admin/tests/playtime.browser.cjs
+```
+
+## 待發布與回退
+
+不得直接用 main 中較舊的整份後端或 Admin Hosting 取代現行正式來源。正式發布前需從線上保存完整來源、環境、IAM、Hosting 版本與玩家 main，將此功能的最小變更套用到當時基準，尤其保留已上線的精煉、圖鑑與怪物功能。
+
+預期範圍為兩區新增 gameOpsPlaytime、兩區既有 gameOpsAdmin 的來源增補、營運中心與指定玩家檔案。新 Callable 的私有登入參數與呼叫權限須按既有安全模式核對；本次沒有建立新服務或權限。
+
+順序：補完 Emulator／Rules 驗證 → 固定正式基準與有界發布方案 → 部署後端並唯讀確認 → 發布 Admin 與玩家前端 → 用測試帳號驗收兩裝置同時遊玩、背景／恢復與跨日。正式核准與部署另行進行。
+
+回退先停用玩家時間回報的前端接線，再回到保存的 Admin 前端與受影響來源。不要刪除分析資料，不碰資產與任何玩家功能旗標。若只分析服務故障，遊戲可繼續操作，無需回退戰鬥或經濟資料。

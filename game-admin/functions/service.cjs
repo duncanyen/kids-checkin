@@ -16,6 +16,7 @@ const cleanAudit=value=>{
  */
 function createService({db,auth,now=Date.now,privateIdentityEnabled=()=>false,farmBackendEnabled=()=>false,farmRandom=Math.random}) {
     const management=createManagement({db,now}),reporting=createReporting({db,now}),farmRanking=require('./farm-ranking.cjs').createFarmRanking({db,now});
+    const playtime=require('./playtime.cjs').createPlaytime({db,now,player,identify:async request=>{const identity=await transactionSession(request);return{uid:identity.uid,groupId:request.data.groupId,accountId:request.auth.token.photoAccountId};}});
     async function admin(request){
         const uid=D.adminIdentity(request.auth),user=await auth.getUser(uid);
         if(user.disabled||user.customClaims?.role!=='admin')D.fail('permission-denied','管理權限已撤銷，請重新登入');
@@ -161,6 +162,8 @@ function createService({db,auth,now=Date.now,privateIdentityEnabled=()=>false,fa
         const uid=await admin(request),{action,payload={}}=request.data||{};
         await throttle('admin:'+uid,120,60000);
         if(action==='dashboard')return dashboard();
+        if(action==='playtimeReport')return playtime.report(payload);
+        if(action==='playtimeSessions')return playtime.sessions(payload);
         if(action==='farmReport')return reporting.report(payload);
         if(action==='list')return list(payload.kind,payload);
         if(action==='catalog')return rewardCatalog();
@@ -303,6 +306,7 @@ function createService({db,auth,now=Date.now,privateIdentityEnabled=()=>false,fa
         }
         return response;
     }
-    return{adminAPI,announcements,redeem,rewardCatalog,guardDog,farmTransaction,dailyChallenges:dailyChallenges.handle};
+    async function playerPlaytime(request){return playtime.handle(request);}
+    return{adminAPI,announcements,redeem,rewardCatalog,guardDog,farmTransaction,playerPlaytime,dailyChallenges:dailyChallenges.handle};
 }
 module.exports={createService,COLLECTIONS};
