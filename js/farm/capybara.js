@@ -2,11 +2,11 @@ import {BossEncounter} from './dragon.js';
 import {predatorPatrolArea} from './predators.js';
 import {farmView} from './viewport.js';
 import {settleBackendBattle} from './backend-client.js';
-export const CAPYBARA_CONFIG=Object.freeze({health:70000,durationMs:60000,flightMs:5000,coinPenalty:0});
+export const CAPYBARA_CONFIG=Object.freeze({health:70000,durationMs:40000,flightMs:1667,coinPenalty:0});
 export function registerCapybaraAnimations(scene){
  if(!scene.textures.exists('capybara'))return;
  for(const [action,row,repeat]of [['run',0,-1],['attack',1,-1],['hit',2,0],['dead',3,0]]){
-  if(!scene.anims.exists('capybara_'+action))scene.anims.create({key:'capybara_'+action,frames:scene.anims.generateFrameNumbers('capybara',{start:row*4,end:row*4+3}),frameRate:action==='hit'?12:action==='dead'?6:8,repeat});
+  if(!scene.anims.exists('capybara_'+action))scene.anims.create({key:'capybara_'+action,frames:scene.anims.generateFrameNumbers('capybara',{start:row*4,end:row*4+3}),frameRate:action==='run'?24:action==='hit'?12:action==='dead'?6:8,repeat});
  }
 }
 export class CapybaraEncounter extends BossEncounter{
