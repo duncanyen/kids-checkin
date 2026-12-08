@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "candidateCommit": "08be327a4d4c6301775980bf12f45a50a79864a5",
+  "checkedAt": "2026-12-08T08:25:08.750609+00:00",
+  "unitAndHttpTestsPassed": 26,
+  "emulatorTestsPassed": 3,
+  "offlineReleaseTestsPassed": 5,
+  "phaserBrowserPassed": true,
+  "adminBrowserPassed": true,
+  "emulatorProject": "demo-nexus-playtime",
+  "emulatorVersion": "1.23.0",
+  "emulatorComponentSha256": "f92f5fc07cc2d7e1f1e11045ee2b3908d3401c45aaed2ea6bd50b0a9898b6f3b",
+  "rulesSha256": "7a11f36306c195c659426b8e01641dc984ebbcb4c6c994710f80bae9cd693a3b",
+  "playtimeSourceSha256": "9f080068c46252eefad956b93f64de593b2ad4f6d50c41ba3e5ba9f3cb5b0268",
+  "productionWrites": false,
+  "deploymentExecuted": false
+}

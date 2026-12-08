@@ -1,6 +1,6 @@
 # 玩家遊玩時間：待發布實作
 
-本次只完成程式、隔離測試與本機提交，未部署 Functions／Hosting／Pages，未存取或寫入正式資料。主程式分支基準為 main `663ed7a62569fcd611f8ab16dc9db08fd56c3bf9`；已存在但未發布的水豚功能不包含在本分支，也不應整支互相覆蓋。
+已完成程式、Emulator／Rules 測試及固定來源的發布工具；工具須在已有 Google Cloud 登入的 Cloud Shell 執行。目前未部署 Functions／Hosting／Pages，未存取或寫入正式資料。主程式分支基準為 main `663ed7a62569fcd611f8ab16dc9db08fd56c3bf9`；已存在但未發布的水豚功能不包含在本分支，也不應整支互相覆蓋。
 
 ## 定義與使用方式
 
@@ -80,3 +80,19 @@ FARM_BASE_URL=http://127.0.0.1:8062 node game-admin/tests/playtime.browser.cjs
 順序：Emulator／Rules 驗證通過 → 固定正式基準與有界發布方案 → 部署後端並唯讀確認 → 發布 Admin 與玩家前端 → 用測試帳號驗收兩裝置同時遊玩、背景／恢復與跨日。正式核准與部署另行進行。
 
 回退先停用玩家時間回報的前端接線，再回到保存的 Admin 前端與受影響來源。不要刪除分析資料，不碰資產與任何玩家功能旗標。若只分析服務故障，遊戲可繼續操作，無需回退戰鬥或經濟資料。
+
+
+## 本次正式發布工具
+
+`scripts/release-player-playtime.py` 使用固定候選 `08be327a4d4c6301775980bf12f45a50a79864a5` 與 main 基準 `663ed7a62569fcd611f8ab16dc9db08fd56c3bf9`。順序為兩區 4 個既有 Functions → 4 檔有界 Admin Hosting 增補 → 7 檔玩家前端。只將 service.cjs 的三個入口接線與新的 playtime.cjs 加入線上來源 ZIP，不用整份舊 repository 覆蓋線上後端。Admin 依經審查的唯一接線位置增補，其他內容及 Hosting 設定保留。
+
+準備與執行均核對來源、設定、IAM、Rules、玩家 main、其他 Functions 與 Hosting，保留私人來源／設定／回復基準。每次提交先留存 attempt，沒有自動重送、回退或刪除。中斷後使用原目錄 `--postcheck`，不重跑發布腳本。實際發布成功須以 Cloud Shell 的 `PLAYTIME_RELEASE_VERIFIED` 與正式人工驗收確認。
+
+Emulator 套件來源為 Google Cloud SDK 594.0.1 官方 component：Firestore Emulator 1.23.0，壓縮包 SHA-256 `f92f5fc07cc2d7e1f1e11045ee2b3908d3401c45aaed2ea6bd50b0a9898b6f3b`。測試使用 localhost:8186 與 `demo-nexus-playtime`，既有 Rules SHA-256 `7a11f36306c195c659426b8e01641dc984ebbcb4c6c994710f80bae9cd693a3b`。三項真實 Emulator 整合測試通過，不需部署或更改 Rules。
+
+測試重現需 Java 25 執行該版官方 Emulator、Firebase Admin、firebase@11.10.0、@firebase/rules-unit-testing@4.0.1；依賴可置於使用者的獨立測試目錄，再以 NODE_PATH 指向該目錄執行：
+
+```bash
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8186 node --test game-admin/tests/playtime.emulator.cjs
+python3 scripts/test-release-player-playtime.py
+```
