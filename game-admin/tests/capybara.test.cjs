@@ -1,13 +1,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {MemoryDB}=require('./memory-db.cjs'),{createFarmTransactions}=require('../functions/farm-transactions.cjs'),E=require('../functions/encounters.cjs'),D=require('../functions/domain.cjs');
 async function fixture({roll=.075,support=true,level=3}={}){
- const db=new MemoryDB(),actor={uid:'capybara-test',groupId:'A',accountId:'alice'};let stamp=1700000000000;const page=crypto.randomUUID();
+ const db=new MemoryDB(),actor={uid:'capybara-test',groupId:'A',accountId:'alice'};let stamp=1700000000000,currentRoll=roll;const page=crypto.randomUUID();
  const farm={coins:5000,hens:1,hensState:[{id:'h',breed:'hen',laidAt:stamp}],poultryVersion:2,readyEggs:{hen:2,silkie:0,bresse:0,onagadori:0},eggsReady:2,lastLayTime:stamp,warehouseLimit:1,coopLevel:level,cleanliness:0,equippedWeapon:'katana',katana:1,equippedBow:'kingbow',kingbow:1};
  db.data.set('groups/A',{members:['alice'],farmVillageVisibility:'public'});db.data.set('groups/A/users/alice',{farm});
- const api=createFarmTransactions({db,player:async()=>actor,enabled:()=>true,now:()=>stamp,random:()=>roll});
+ const api=createFarmTransactions({db,player:async()=>actor,enabled:()=>true,now:()=>stamp,random:()=>currentRoll});
  const req=(action,data={},id=crypto.randomUUID())=>({auth:{uid:actor.uid},data:{action,groupId:'A',battlePageId:page,requestId:id,...data}});
  await api.handle(req('beginBattlePage',{combatProtocol:2,damageProtocol:4,refinementDamageProtocol:5,inputProtocol:1,completionProtocol:1,ravenProtocol:1,...(support?{capybaraProtocol:1}:{})}));
- return{db,api,req,page,farm:()=>db.data.get('groups/A/users/alice').farm,time:t=>stamp=t,session:()=>db.data.get('ops_farm_active/'+D.hash(actor.uid+':A'))};
+ return{db,api,req,page,setRoll:r=>currentRoll=r,farm:()=>db.data.get('groups/A/users/alice').farm,time:t=>stamp=t,session:()=>db.data.get('ops_farm_active/'+D.hash(actor.uid+':A'))};
 }
 test('exclusive own-home specials each have exact 5%; visit, level and client gates apply',()=>{
  const settings={monsters:E.DEFAULTS};let raven=0,capy=0;
@@ -50,4 +50,15 @@ test('melee completion awards exactly one orange even at full inventory; settlem
 test('bows can win through authoritative physics, and timeout grants no orange or additional penalty',async()=>{
  const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge;await winningPacket(b,'ranged');
  const g=await fixture(),c=(await g.api.handle(g.req('homeEncounter'))).result.challenge;g.time(c.deadline+1);const r=await g.api.handle(g.req('battleSettle',{battleId:c.id,combatVersion:2,damageVersion:c.damageVersion,inputProtocol:1,completionProtocol:1,firstInputSeq:0,events:[],endAt:c.deadline-1}));assert.equal(r.result.outcome,'loss');assert.equal(g.farm().capybaraOranges||0,0);assert.equal(g.farm().coins,5000);assert.equal(g.farm().eggsReady,2);
+});
+
+test('5% chest is additional to guaranteed orange; replay never duplicates chest or opening coins',async()=>{
+ const C=require('../functions/chests.cjs');assert.equal(C.DEFAULTS.capybara.dropRate,5);
+ for(const [roll,expected]of [[0,true],[.049999,true],[.05,false],[.99,false]]){
+  const f=await fixture(),b=(await f.api.handle(f.req('homeEncounter'))).result.challenge,p=await winningPacket(b,'melee');f.time(p.endAt+1000);f.setRoll(roll);
+  const request=f.req('battleSettle',{battleId:b.id,combatVersion:2,damageVersion:b.damageVersion,inputProtocol:1,completionProtocol:1,firstInputSeq:0,...p});
+  const r=(await f.api.handle(request)).result;assert.equal(r.outcome,'win');assert.equal(f.farm().capybaraOranges,1);assert.equal(!!r.chest,expected);
+  await f.api.handle(request);await f.api.handle(f.req('battleSettle',request.data));assert.equal(f.farm().capybaraOranges,1);assert.equal(f.farm().chestCount||0,expected?1:0);
+  if(expected){const open=f.req('openChest',{chestId:r.chest.id}),opened=(await f.api.handle(open)).result;assert.ok(opened.coins>=1&&opened.coins<=100);const coins=f.farm().coins;await f.api.handle(open);assert.equal(f.farm().coins,coins);assert.equal(f.farm().capybaraOranges,1);}
+ }
 });
