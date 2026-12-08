@@ -1,4 +1,4 @@
-import { FARM_SCENES, activeSceneId } from './farm-scenes-core.js';
+import { FARM_SCENES, activeSceneId, sceneVisualTheme, nextScenePhaseDelay } from './farm-scenes-core.js';
 import { onSceneExit } from './scene-cleanup.js';
 import { farmView } from './viewport.js';
 import { chooseHenPosition, getThreatZones } from './hen-navigation.js';
@@ -7,14 +7,14 @@ import { predatorDestination, reflowPredatorPatrol } from './predators.js';
 // Single continuous panorama: the renderer fills the viewport, not a CSS backdrop.
 export function addFarmBackground(scene, field = false) {
     const image = scene.add.image(0, 0, field ? 'farm_map' : 'farm_background').setOrigin(0, 0).setDepth(-10);
-    let previous, requested='default', displayed='default', token=0, alive=true;
+    let previous, requested='default', displayed='default', token=0, alive=true, phaseTimer=null, displayedTheme=FARM_SCENES.default;
     const themeFarm=()=>scene.sys.settings.key==='VisitScene'?scene.targetFarmData:scene.registry.get('myFarmData');
-    if(field){const id=activeSceneId(themeFarm()),theme=FARM_SCENES[id];if([theme.portrait,theme.landscape].every(key=>scene.textures.exists(key)))requested=displayed=id;scene.displayedFarmSceneId=displayed;}
+    if(field){const id=activeSceneId(themeFarm()),theme=sceneVisualTheme(themeFarm());if([theme.portrait,theme.landscape].every(key=>scene.textures.exists(key))){requested=id+':'+theme.portrait;displayed=id;displayedTheme=theme;}scene.displayedFarmSceneId=displayed;}
     const syncTheme=()=>{
         if(!field)return;
-        const id=activeSceneId(themeFarm());if(id===requested)return;
-        requested=id;const generation=++token,item=FARM_SCENES[id];
-        const show=()=>{if(alive&&generation===token){displayed=id;scene.displayedFarmSceneId=id;resize();}};
+        const id=activeSceneId(themeFarm()),item=sceneVisualTheme(themeFarm()),key=id+':'+item.portrait;if(key===requested)return;
+        requested=key;const generation=++token;
+        const show=()=>{if(alive&&generation===token){displayed=id;displayedTheme=item;scene.displayedFarmSceneId=id;resize();}};
         if([item.portrait,item.landscape].every(key=>scene.textures.exists(key)))show();
         else import('./assets.js').then(({ensureAssets})=>ensureAssets(scene,[item.portrait,item.landscape])).then(show).catch(()=>{
             // Keep the usable previous background; a later explicit retry can load again.
@@ -30,18 +30,21 @@ export function addFarmBackground(scene, field = false) {
             return;
         }
         const map = getFarmMapLayout(scene);
-        image.setData('farmSceneId',displayed).setTexture(FARM_SCENES[displayed][map.texture==='farm_map'?'portrait':'landscape']).setPosition(map.offsetX, map.offsetY).setDisplaySize(map.width * map.artScale, map.height * map.artScale);
+        image.setData('farmSceneId',displayed).setTexture(displayedTheme[map.texture==='farm_map'?'portrait':'landscape']).setPosition(map.offsetX, map.offsetY).setDisplaySize(map.width * map.artScale, map.height * map.artScale);
         if (previous && (previous.texture !== map.texture || previous.artScale !== map.artScale || previous.artId !== map.artId)) reflowFarm(scene, previous, map);
         previous = map;
     };
-    resize();syncTheme();
-    scene.events.on('farm-theme-change',syncTheme);
-    scene.registry.events.on('changedata-myFarmData',syncTheme);
+    const schedulePhase=()=>{clearTimeout(phaseTimer);if(alive&&field&&FARM_SCENES[activeSceneId(themeFarm())].night)phaseTimer=setTimeout(()=>{syncTheme();schedulePhase();},nextScenePhaseDelay());};
+    const refreshPhase=()=>{syncTheme();schedulePhase();};
+    resize();refreshPhase();
+    scene.events.on('farm-theme-change',refreshPhase);
+    scene.registry.events.on('changedata-myFarmData',refreshPhase);
     scene.events.on('farm-viewport-resize', resize);
     // Explicit retry after an optional art-load failure, without a new subscription.
-    const retryTheme=()=>{requested=null;syncTheme();};
+    const retryTheme=()=>{requested=null;refreshPhase();};
     scene.events.on('farm-scene-retry',retryTheme);
-    onSceneExit(scene, () => {alive=false;token++;scene.events.off('farm-theme-change',syncTheme);scene.registry.events.off('changedata-myFarmData',syncTheme);scene.events.off('farm-viewport-resize', resize);scene.events.off('farm-scene-retry',retryTheme);});
+    if(field){window.addEventListener('focus',refreshPhase);document.addEventListener('visibilitychange',refreshPhase);}
+    onSceneExit(scene, () => {alive=false;token++;clearTimeout(phaseTimer);if(field){window.removeEventListener('focus',refreshPhase);document.removeEventListener('visibilitychange',refreshPhase);}scene.events.off('farm-theme-change',refreshPhase);scene.registry.events.off('changedata-myFarmData',refreshPhase);scene.events.off('farm-viewport-resize', resize);scene.events.off('farm-scene-retry',retryTheme);});
     return image;
 }
 
@@ -69,7 +72,7 @@ function interpolate(value, inverse = false, knots = yKnots) {
     return a[to] + (value - a[from]) / (b[from] - a[from]) * (b[to] - a[to]);
 }
 export function getFarmMapLayout(scene) {
-    const view = farmView(scene),artId=scene.displayedFarmSceneId||'default',fuji=artId==='fuji',hallstatt=artId==='hallstatt';
+    const view = farmView(scene),artId=scene.displayedFarmSceneId||'default',fuji=['fuji','tokyo'].includes(artId),hallstatt=artId==='hallstatt';
     const portraitKnots=fuji?fujiPortraitKnots:hallstatt?hallstattPortraitKnots:null;
     const portraitY=y=>portraitKnots?interpolate(y,false,portraitKnots):y;
     const portraitReference=y=>portraitKnots?interpolate(y,true,portraitKnots):y;

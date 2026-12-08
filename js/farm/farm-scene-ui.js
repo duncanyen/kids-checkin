@@ -1,4 +1,4 @@
-import { FARM_SCENES, ownedSceneIds, activeSceneId } from './farm-scenes-core.js';
+import { FARM_SCENES, ownedSceneIds, activeSceneId, sceneArtKeys } from './farm-scenes-core.js';
 import { farmDialog } from './poultry-housing-ui.js';
 import { farmCommand } from './backend-client.js';
 import { ensureAssets } from './assets.js';
@@ -10,7 +10,7 @@ const picture=(parent,scene)=>{
 export function openScenePurchase(scene,id) {
     const item=FARM_SCENES[id];if(!item||id==='default')return;
     const dialog=farmDialog(scene,'購買場景');dialog.panel.classList.add('farm-scenes-panel');picture(dialog.panel,item);
-    dialog.message.textContent=`${item.name}：${item.price.toLocaleString('zh-TW')} 金幣。永久收藏，不占倉庫容量；購買後可在設定切換。`;
+    dialog.message.textContent=`${item.name}：${item.price.toLocaleString('zh-TW')} 金幣。永久收藏，不占倉庫容量；購買後可在設定切換。${item.schedule?`日夜景色包含在同一次購買中，${item.schedule}。`:``}`;
     let busy=false;
     const buy=dialog.button('確認購買',async()=>{
         if(busy||item.purchasable===false)return;busy=true;buy.disabled=true;buy.textContent='購買中…';
@@ -43,7 +43,7 @@ export function openSceneSettings(scene) {
             if(busy)return;busy=true;controls.forEach(b=>b.disabled=true);dialog.message.textContent='載入場景…';
             try{
                 // Prepare both orientations before saving so rotating needs no new wait.
-                await ensureAssets(scene,[item.portrait,item.landscape]).catch(()=>{throw Error('場景圖片載入失敗，請重試；目前場景未變更');});
+                await ensureAssets(scene,sceneArtKeys(item)).catch(()=>{throw Error('場景圖片載入失敗，請重試；目前場景未變更');});
                 if(!dialog.root.isConnected)return;
                 await farmCommand('setScene',{sceneId:id});
                 scene.events.emit('farm-scene-retry');
