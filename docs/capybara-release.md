@@ -31,3 +31,9 @@
 ### 正式報表來源保留
 
 本次移除 reporting.cjs 的兩處水豚報表增補，完整保留正式來源，不再比對或覆寫報表內部清單。水豚戰鬥、掉落、出售與每日擊退／排行榜計分沿用各自交易路徑；本次不新增營運報表水豚專用欄位。報表擷取觸發器也不在這次八個 HTTP Functions 的部署範圍。新增測試確認不同正式報表來源皆逐位元保留；共七項離線發布工具測試。
+
+### 各入口依職責更新
+
+八入口唯讀診斷顯示兩區 FarmTransaction 符合戰鬥增補基準，Admin 的戰鬥協定較舊，Redeem／DailyChallenges 的共用模型也較舊。改為 FarmTransaction 修改十模組；Admin 修改七模組（管理商品／容量、怪物設定及共用驗算模型），不碰其排行榜、戰鬥交易或 session；Redeem／DailyChallenges 僅修改 domain.cjs 與 game/inventory-core.js，讓獎勵商品與倉庫容量認得水豚橘。INVENTORY_KEYS 只在宣告起點加入水豚橘，不增刪既有商品。
+
+來源 ZIP 與 metadata 改在增補前保存，以便準備失敗時仍可診斷。新增不同入口舊版來源保留測試，八項發布工具測試通過。診斷比對通過不等同正式部署或端到端人工驗收。

@@ -11,8 +11,8 @@
   ],
   "game/inventory-core.js": [
     {
-      "before": "export const INVENTORY_KEYS = ['moonstones','ancientStones', 'onagadoriEggs', 'silkieEggs', 'bresseEggs', 'inventoryEggs', 'worms', 'earthworms', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs'];\n",
-      "after": "export const INVENTORY_KEYS = ['capybaraOranges','moonstones','ancientStones', 'onagadoriEggs', 'silkieEggs', 'bresseEggs', 'inventoryEggs', 'worms', 'earthworms', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs'];\n"
+      "before": "export const INVENTORY_KEYS = [",
+      "after": "export const INVENTORY_KEYS = ['capybaraOranges',"
     }
   ],
   "game/verified-combat.js": [

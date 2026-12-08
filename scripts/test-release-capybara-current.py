@@ -59,6 +59,24 @@ class Checks(unittest.TestCase):
     url='data:text/javascript;base64,'+base64.b64encode(actual.encode()).decode()
     javascript="const m=await import("+json.dumps(url)+");const f={[m.MONSTER_RANKING_FIELD]:4};const p=m.monsterRankingPatch(f,{monster:'capybara',now:m.THEFT_RANKING_START+3600000,publicVillage:true});if(p['farm.'+m.MONSTER_RANKING_FIELD]!==5)throw Error('capybara must count in the preserved contest');"
     subprocess.run(['node','--input-type=module','-e',javascript],check=True,capture_output=True)
+ def test_noncombat_functions_preserve_older_unrelated_combat_sources(self):
+  for name in ['gameOpsAdmin','gameOpsRedeem','gameOpsDailyChallenges']:
+   files=baseline_files()
+   for f in ['game/ranking-core.js','farm-combat.cjs','farm-transactions.cjs']:
+    files[f]=b'// older live version preserved verbatim\n'
+   if name!='gameOpsAdmin':
+    for f in ['game/combat-rules.js','refinement-stone-rewards.cjs']:
+     files[f]=b'// older noncombat version preserved verbatim\n'
+   files['game/inventory-core.js']=files['game/inventory-core.js'].replace(b"'kingbow',",b'')
+   buf=io.BytesIO()
+   with zipfile.ZipFile(buf,'w') as z:
+    for f,v in files.items():z.writestr(f,v)
+   patched,_=R.patch_archive(buf.getvalue(),R.SPEC['patches'],ZipHelper,name)
+   with zipfile.ZipFile(io.BytesIO(patched)) as z:
+    for f,v in files.items():
+     if f not in R.SPEC['targetFiles'][name]:self.assertEqual(z.read(f),v,(name,f))
+    self.assertIn(b"'capybaraOranges'",z.read('game/inventory-core.js'))
+    self.assertNotIn(b"'kingbow'",z.read('game/inventory-core.js'))
  def test_unknown_or_missing_source_is_rejected(self):
   for missing in [False,True]:
    files=baseline_files()
