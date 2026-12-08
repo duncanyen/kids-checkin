@@ -8,8 +8,8 @@ import {hitResult,battleAttackAvailable} from './combat-damage.js';
 export const INPUT_PROTOCOL=1;
 export const INPUT_LIMITS=Object.freeze({batch:64,total:4096,physicsMs:10,maxLagMs:3000,futureMs:100,meleePerSecond:20,meleeBurst:4,bowIntervalMs:250,arrowLifetimeMs:2500,maxArrows:12});
 export const ARENA=Object.freeze({width:390,height:844,scale:844/1280,offsetX:195-360*844/1280,coop:{x:195+10*844/1280,top:210*844/1280,bottom:435*844/1280,left:195-120*844/1280},garden:{left:195-215*844/1280,right:195+236*844/1280,top:900*844/1280,bottom:1194*844/1280},bow:{x:195,y:844*.76}});
-const hitboxes={wolf:[24/256,16/256,208/256,224/256],tiger:[24/256,16/256,208/256,224/256],gorilla:[12/314,12/314,290/314,290/314],mole:[12/314,12/314,290/314,290/314],cobra:[12/256,12/256,232/256,232/256],giant:[12/224,12/224,200/224,200/224]};
-const sizes={wolf:192,tiger:192,dragon:176,eagle:160,hornet:104,gorilla:208,cobra:160,giant:208};
+const hitboxes={capybara:[.04,.04,.92,.92],wolf:[24/256,16/256,208/256,224/256],tiger:[24/256,16/256,208/256,224/256],gorilla:[12/314,12/314,290/314,290/314],mole:[12/314,12/314,290/314,290/314],cobra:[12/256,12/256,232/256,232/256],giant:[12/224,12/224,200/224,200/224]};
+const sizes={capybara:208,wolf:192,tiger:192,dragon:176,eagle:160,hornet:104,gorilla:208,cobra:160,giant:208};
 function fail(reason){const e=Error(reason);e.reason=reason;e.code='invalid-argument';throw e;}
 function number(n){if(!Number.isFinite(n))fail('INPUT_NUMBER');return n;}
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -27,7 +27,7 @@ export function monsterBodies(b,at,state=b.inputState){
  }else if(kind==='dragon'||kind==='eagle'){
   const dest={x:c.x+75,y:c.top+70};if(elapsed<arrival){const q=1-(1-clamp(elapsed/arrival,0,1))**3;x=lerp(335,dest.x,q);y=lerp(704,dest.y,q);}else{const q=aerialPatrolPoint(t,c.x,c.top);x=q.x;y=q.y;flip=kind==='dragon'?!q.flipX:q.flipX;pose=q.dive&&kind==='eagle'?'dive':'fly';}if(elapsed<arrival)pose='fly';
  }else if(kind==='hornet'){const q=hornetPosition(elapsed,{coop:c,view:{left:0,top:0,width:390,height:844},hen:b.inputRules.henTarget});x=q.x;y=q.y;pose=q.phase==='dive'?'attack':'fly';}
- else if(kind==='gorilla'){const q=1-(1-clamp(elapsed/arrival,0,1))**3;x=lerp(94,Math.max(94,c.left-22),q);y=lerp(704,c.bottom+10,q);pose=elapsed<arrival?'run':'attack';}
+ else if(kind==='gorilla'||kind==='capybara'){const q=1-(1-clamp(elapsed/arrival,0,1))**3;x=lerp(94,Math.max(94,c.left-22),q);y=lerp(704,c.bottom+10,q);pose=elapsed<arrival?'run':'attack';}
  else if(kind==='cobra'){const center=(p.left+p.right)/2;if(elapsed<arrival){x=lerp(470,center,elapsed/arrival);y=p.y;}else{x=center+Math.sin(t*1.05)*(p.right-p.left)/2;const phase=t%5;y=p.y+(phase>=4?Math.sin((phase-4)*Math.PI)*65:0);pose=phase>=4?(Math.floor(t/5)%2?'sweep':'poison'):Math.cos(t*1.05)<0?'back':'walk';}if(elapsed<arrival)pose='walk';}
  else if(kind==='giant'){const area={x:(g.left+g.right)/2,y:(c.bottom+g.top)/2,r:Math.min(55,(g.right-g.left)/4)};if(elapsed<arrival){x=lerp(500,area.x,elapsed/arrival);y=lerp(110,area.y,elapsed/arrival);}else{const phase=t%8;x=area.x+Math.sin(t*.8)*area.r+(phase>=7.3?Math.sin((phase-7.3)/.7*Math.PI)*18:0);y=area.y;flip=Math.cos(t*.8)<0;pose=phase<4?'walk':phase>=4.8&&phase<5.8?'smash':phase>=6.3&&phase<7.3?'throw':'idle';}if(elapsed<arrival)pose='walk';}
  else fail('MONSTER_MODEL_UNKNOWN');
