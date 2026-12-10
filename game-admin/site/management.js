@@ -67,10 +67,30 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
                 const farms=node('div',undefined,'full table-wrap');farms.append(node('h3','目前農場'));
                 farms.append(table(['村落','金幣','雞隻','雞舍','操作'],p.farms.map(f=>{
                     const adjust=button('調整金幣',()=>{dialog.close();adjustCoins(p,f);});adjust.disabled=!f.hasFarm||f.coins===null;
-                    return[f.groupName,f.hasFarm?(f.coins??'數值需檢查'):'尚無農場',f.hens??'—',f.coopLevel??'—',adjust];
+                    const cards=button('圖鑑卡現況／修改',()=>{dialog.close();void playerCards(p,f);});cards.disabled=!f.hasFarm;const actions=node('div',undefined,'actions');actions.append(adjust,cards);
+                    return[f.groupName,f.hasFarm?(f.coins??'數值需檢查'):'尚無農場',f.hens??'—',f.coopLevel??'—',actions];
                 })));if(p.moreGroups)farms.append(node('p','僅列出前 20 個村落，其他村落未載入。','muted'));fields.append(farms);
             },v=>({action:'savePlayerControl',value:{uid:p.uid,blocked:v.blocked==='true',notes:v.notes,reason:v.reason,expectedRevision:p.control.revision}}),'確認更新這位玩家的營運功能與備註？');
         }catch(error){status(error.message||'玩家讀取失敗',true);}
+    }
+    async function playerCards(p,f){
+        status('正在讀取圖鑑卡…');
+        try{
+            const collection=await api('playerCardCollection',{uid:p.uid,groupId:f.groupId});status('');
+            edit(`圖鑑卡 · ${p.accountId} · ${collection.groupName}`,fields=>{
+                fields.append(node('p',`群組：${collection.groupId}。僅修改此農場；數量歸零保留曾解鎖紀錄，能力依現有持卡重新計算。`,'full muted'));
+                const wrap=node('div',undefined,'full player-card-summaries');
+                for(const type of collection.types){
+                    const counts=collection.cards[type.id],highest=counts.reduce((tier,n,i)=>n>0?i:tier,-1),summary=node('section',undefined,'player-card-summary'),list=node('dl',undefined,'player-card-counts');
+                    summary.append(node('h3',type.name));collection.rarities.forEach((rarity,tier)=>{const item=node('div');item.append(node('dt',rarity.name),node('dd',String(counts[tier])));list.append(item);});
+                    summary.append(list,node('p',highest<0?'尚未持有':`目前能力：${type.effectLabel} ${type.effect==='dirtReductionBp'?'−':'+'}${type.values[highest]/100}%`,'muted'));wrap.append(summary);
+                }fields.append(wrap);
+                const select=input(fields,'cardId','調整卡片','select',collection.types[0].id,true,Object.fromEntries(collection.types.map(t=>[t.id,t.name])));
+                const controls=collection.rarities.map((r,tier)=>{const control=input(fields,'tier'+tier,r.name+'持有張數','number',collection.cards[select.value][tier]);control.min='0';control.max=String(collection.maxCopies);control.step='1';return control;});
+                select.onchange=()=>controls.forEach((control,tier)=>control.value=collection.cards[select.value][tier]);
+                input(fields,'reason','調整原因','textarea','');
+            },v=>({action:'setPlayerCardCounts',value:{uid:p.uid,groupId:f.groupId,cardId:v.cardId,counts:collection.rarities.map((_,i)=>Number(v['tier'+i])),expectedRevision:collection.revision,reason:v.reason}}),payload=>`確認修改 ${p.accountId} 在「${collection.groupName}」的圖鑑卡數量為 ${payload.value.counts.join('／')}？`);
+        }catch(error){status(error.message||'圖鑑卡讀取失敗',true);}
     }
     function adjustCoins(p,f){
         edit(`調整金幣 · ${p.accountId}`,fields=>{

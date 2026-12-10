@@ -1,4 +1,4 @@
-import {createManagementUI} from './management.js?v=20261126-chain-critical';
+import {createManagementUI} from './management.js?v=player-cards-v1';
 import * as runtime from './runtime.js?v=20261116-taiwan';
 const $=id=>document.getElementById(id);
 const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(className)n.className=className;return n;};
@@ -97,18 +97,19 @@ function field(key,label,type,value,full=false,options){
     wrap.append(input);$('editorFields').append(wrap);return input;
 }
 function rewardRow(initial={kind:'coins',amount:100}){
-    const row=node('div',undefined,'reward-row'),kind=node('select'),target=node('select'),amount=node('input');amount.type='number';amount.min='1';amount.required=true;amount.value=initial.amount;amount.setAttribute('aria-label','獎勵數量');kind.setAttribute('aria-label','獎勵種類');target.setAttribute('aria-label','獎勵項目');
-    fillSelect(kind,{coins:'金幣',eggs:'雞蛋',chicken:'母雞',item:'遊戲道具'});
+    const row=node('div',undefined,'reward-row'),kind=node('select'),target=node('select'),rarity=node('select'),amount=node('input');amount.type='number';amount.min='1';amount.required=true;amount.value=initial.amount;amount.setAttribute('aria-label','獎勵數量');kind.setAttribute('aria-label','獎勵種類');target.setAttribute('aria-label','獎勵項目');
+    fillSelect(kind,{coins:'金幣',eggs:'雞蛋',chicken:'母雞',item:'遊戲道具',...(catalog.cards?{card:'圖鑑卡'}:{})});
+    rarity.setAttribute('aria-label','圖鑑卡階級');for(const r of catalog.cardRarities||[]){const option=node('option',r.name);option.value=String(r.tier);rarity.append(option);}
     const future=node('option','寶石（遊戲模型未支援）');future.disabled=true;kind.append(future);kind.value=initial.kind;
     function targets(){
-        target.replaceChildren();target.hidden=kind.value==='coins';
-        const values=kind.value==='eggs'?catalog.eggs:kind.value==='chicken'?catalog.chickens:catalog.items;
+        target.replaceChildren();target.hidden=kind.value==='coins';rarity.hidden=kind.value!=='card';row.classList.toggle('has-card-reward',kind.value==='card');
+        const values=kind.value==='eggs'?catalog.eggs:kind.value==='chicken'?catalog.chickens:kind.value==='card'?catalog.cards:catalog.items;
         for(const item of values||[]){const option=node('option',(item.name||item.key)+(item.enabled?'':`（${item.reason}）`));option.value=item.key;option.disabled=!item.enabled;target.append(option);}
-        if(initial.breed||initial.itemKey)target.value=initial.breed||initial.itemKey;
+        if(initial.breed||initial.itemKey||initial.cardId)target.value=initial.breed||initial.itemKey||initial.cardId;rarity.value=String(initial.tier??0);
         amount.max=String(catalog.limits[kind.value]);
     }
     kind.onchange=()=>{initial={};targets();};targets();
-    row.append(kind,target,amount,button('移除',()=>row.remove()));row.read=()=>({kind:kind.value,amount:Number(amount.value),...(kind.value==='eggs'||kind.value==='chicken'?{breed:target.value}:kind.value==='item'?{itemKey:target.value}:{})});return row;
+    row.append(kind,target,rarity,amount,button('移除',()=>row.remove()));row.read=()=>({kind:kind.value,amount:Number(amount.value),...(kind.value==='eggs'||kind.value==='chicken'?{breed:target.value}:kind.value==='item'?{itemKey:target.value}:kind.value==='card'?{cardId:target.value,tier:Number(rarity.value)}:{})});return row;
 }
 async function openEditor(record){
     if(busy)return;

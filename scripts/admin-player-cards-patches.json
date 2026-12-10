@@ -1,0 +1,46 @@
+{
+  "domain.cjs": [
+    {
+      "before": "const kind=enumValue(r.kind,['coins','eggs','chicken','item']);",
+      "after": "const kind=enumValue(r.kind,['coins','eggs','chicken','item','card']);"
+    },
+    {
+      "before": "if(kind==='coins')return{kind,amount};",
+      "after": "if(kind==='coins')return{kind,amount};\n        if(kind==='card')return{kind,cardId:id(r.cardId),tier:integer(r.tier,0,4),amount};"
+    },
+    {
+      "before": "const additions=rewards(value),result=structuredClone(farm);",
+      "after": "const additions=rewards(value),result=structuredClone(farm);\n    if(additions.some(r=>r.kind==='card'))fail('failed-precondition','圖鑑卡須由專用發放流程處理');"
+    }
+  ],
+  "service.cjs": [
+    {
+      "before": "const value=isGift?D.gift(payload):D.announcement(payload);",
+      "after": "const value=isGift?D.gift(payload):D.announcement(payload);\n        if(isGift)await require('./card-adjustments.cjs').validate(value.rewards);"
+    },
+    {
+      "before": "if(action==='cardConfig')return require('./cards.cjs').adminRead(db);",
+      "after": "if(action==='playerCardCollection')return require('./admin-player-cards.cjs').read({db,payload});\n        if(action==='cardConfig')return require('./cards.cjs').adminRead(db);"
+    },
+    {
+      "before": "if(action==='saveCardConfig')return await require('./cards.cjs').adminSave",
+      "after": "if(action==='setPlayerCardCounts')return await require('./admin-player-cards.cjs').write({db,uid,payload,requestId,stamp:now()});\n            if(action==='saveCardConfig')return await require('./cards.cjs').adminSave"
+    },
+    {
+      "before": "return{coins:{enabled:true},eggs:",
+      "after": "return{...await require('./card-adjustments.cjs').rewardCatalog(),coins:{enabled:true},eggs:"
+    },
+    {
+      "before": "limits:{coins:1000000,eggs:1000,chicken:20,item:1000}",
+      "after": "limits:{coins:1000000,eggs:1000,chicken:20,item:1000,card:1000}"
+    },
+    {
+      "before": "const awarded=await D.award(cardFarm,g.rewards,stamp,{allowRefinementStones:!!stoneReward});",
+      "after": "const normalRewards=g.rewards.filter(r=>r.kind!=='card');\n                let awarded=normalRewards.length?await D.award(cardFarm,normalRewards,stamp,{allowRefinementStones:!!stoneReward}):structuredClone(cardFarm);\n                const cardGrant=await require('./card-adjustments.cjs').grant({db,t,actor:current,farm:awarded,stamp,rewards:g.rewards});\n                Object.assign(awarded,Object.fromEntries(Object.entries(cardGrant.patch).map(([key,value])=>[key.slice(5),value])));"
+    },
+    {
+      "before": "                weaponWrite();\n                t.update(ownerRef,{farm:awarded});",
+      "after": "                cardGrant.commit();weaponWrite();\n                t.update(ownerRef,{farm:awarded});"
+    }
+  ]
+}
