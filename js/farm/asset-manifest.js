@@ -40,10 +40,10 @@ export const ASSET_MANIFEST = {
     guard_collie: {type:'atlas',image:'guard-collie-sheet.png',json:'guard-collie-sheet.json'},
     guard_mastiff: {type:'atlas',image:'guard-mastiff-sheet.png',json:'guard-mastiff-sheet.json'},
     guard_corgi: {type:'atlas',image:'guard-corgi-sheet.png',json:'guard-corgi-sheet.json'},
-    ...Object.fromEntries(['hen','silkie','bresse','onagadori','eagle','gorilla','tiger','wolf','cobra'].map(key => [key,{type:'atlas',image:`${key}-sheet.png`,json:`${key}-sheet.json`}])),
+    ...Object.fromEntries(['hen','silkie','bresse','onagadori','araucana','eagle','gorilla','tiger','wolf','cobra'].map(key => [key,{type:'atlas',image:`${key}-sheet.png`,json:`${key}-sheet.json`}])),
     cobra_fang: {type:'image',image:'cobra-fang.png'},
     dragon: {type:'sheet',image:'dragon-sheet.webp'},
-    ...Object.fromEntries(Object.entries({egg:'egg.png',silkie_egg:'silkie-egg.png',bresse_egg:'bresse-egg.png',coin:'coin.png',worm:'worm.png',earthworm:'earthworm.png',fang:'wolf-fang.png',tiger_pelt:'tiger-pelt.png'}).map(([key,image]) => [key,{type:'image',image}])),
+    ...Object.fromEntries(Object.entries({egg:'egg.png',silkie_egg:'silkie-egg.png',bresse_egg:'bresse-egg.png',araucana_egg:'araucana-egg.png',coin:'coin.png',worm:'worm.png',earthworm:'earthworm.png',fang:'wolf-fang.png',tiger_pelt:'tiger-pelt.png'}).map(([key,image]) => [key,{type:'image',image}])),
     ...Object.fromEntries(Object.entries({farm_background:'background.webp',farm_map:'farm-map.jpg',farm_panorama:'farm-panorama.webp',ui_wood:'ui-wood.webp',ui_wood_selected:'ui-wood-selected.webp',ui_parchment:'ui-parchment.webp',ui_page:'ui-page.webp',shortbow:'shortbow.png',huntingbow:'huntingbow.png',paladinbow:'paladinbow.png',kingbow:'kingbow.png','eagle-feather':'eagle-feather.png',arrow:'arrow.png',mace:'mace.png',battleaxe:'battleaxe.png',katana:'katana.png',coop:'coop.webp',dragon_scale:'dragon-scale.webp',gorilla_fang:'gorilla-fang.png',signboard:'signboard.webp'}).map(([key,image]) => [key,{type:'image',image}])),
     ...CATALOG_ICONS
 };
