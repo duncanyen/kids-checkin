@@ -46,3 +46,20 @@ The browser uses the shared table contract with a mocked read-only Admin API;
 it does not access live player data. Node syntax checks and an offline bounded
 patch preservation check passed. Formal Admin browser acceptance remains pending
 until publication; this change has not deployed.
+
+## Approved Hosting release preparation
+
+`release-admin-playtime-sort.py` is a standalone fixed-source release tool for
+Cloud Shell. It prepares private source/gzip/hash evidence from the current live
+Hosting version. It changes playtime.js plus three cascading cache references;
+all other hosted files and current version config are carried forward. It never
+calls Firestore, Functions deployment, IAM, or GitHub main publication APIs.
+
+Eight offline release tests passed: reviewed-source bindings and missing-global
+checks, bounded source preservation, unknown/duplicate context rejection,
+prepare/single-release flow, uncertain-version no-resubmit behavior, unexpected
+old-file upload rejection, live-version drift and artifact tampering. These are
+mocked lifecycle tests and do not constitute a production deployment. The formal
+script preserves the previous Hosting version and reserves an attempt marker
+before the first cloud mutation. Use only read-only postcheck after uncertainty;
+there is no automatic retry or rollback.
