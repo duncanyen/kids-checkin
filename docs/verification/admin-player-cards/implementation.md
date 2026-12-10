@@ -39,3 +39,26 @@ scripts/admin-player-cards-hosting-patches.json只允許營運中心app.js/manag
 ## 回退
 
 未發放卡片前可回復本次Admin/Redeem來源與介面。若已有card類型禮包，先停用這類禮包的新兌換，再處理在途請求與收據；不能恢復到不認識kind=card的後端又保留啟用中的卡片禮包。已取得卡片、能力及解鎖沿用既有資料格式，不刪除或回滾玩家資產。若已有成功調整，不因回退程式而還原舊數量。
+
+## Production release preparation
+
+`release-admin-player-cards.py` pins the reviewed feature source at
+`b01bbdd5b678d623bf7f3d293463ae248d78093a` and the player baseline at
+`64d1cab1a4b8f5a48bbd72cb5604cc5d95fddb92`.
+
+The authorized sequence is four existing Admin/Redeem Functions across the two
+retained regions, a bounded four-file Admin Hosting overlay, then two player
+reward-label files on main. Each downloaded function archive is patched locally;
+all other source files and service settings remain bound to the live baseline.
+Hosting retains every other file and its current config. Preparation creates
+private local evidence without cloud mutations. Execution reserves attempt
+markers before mutation; uncertain outcomes permit only a read-only postcheck.
+The deploy tool does not write player assets, card configuration, gifts, feature
+gates, IAM or Rules. It records the old Hosting version and original source ZIPs;
+there is no automatic rollback.
+
+Thirteen offline release tests cover source/module bindings, missing globals,
+custom card pools, all four source patches, unrelated source preservation,
+Hosting overlays and configuration preservation, low disk space rejection,
+read-only preparation, and stopping after an uncertain first Function update.
+These are mocked release tests, not a production deployment or manual acceptance.
