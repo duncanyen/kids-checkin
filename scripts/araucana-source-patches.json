@@ -7,8 +7,8 @@
   ],
   "game/inventory-core.js": [
     {
-      "before": "// Refinement materials use a separate stack; they never occupy ordinary item slots.\nexport { REFINEMENT_STONE, refinementStoneBalance } from './refinement-material.js';\nexport const INVENTORY_KEYS = ['capybaraOranges','moonstones','ancientStones', 'onagadoriEggs', 'silkieEggs', 'bresseEggs', 'inventoryEggs', 'worms', 'earthworms', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs'];\n\n// 動態計算倉庫目前使用容量\n",
-      "after": "// Refinement materials use a separate stack; they never occupy ordinary item slots.\nexport { REFINEMENT_STONE, refinementStoneBalance } from './refinement-material.js';\nexport const INVENTORY_KEYS = ['capybaraOranges','moonstones','ancientStones', 'araucanaEggs', 'onagadoriEggs', 'silkieEggs', 'bresseEggs', 'inventoryEggs', 'worms', 'earthworms', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs'];\n\n// 動態計算倉庫目前使用容量\n"
+      "before": "export const INVENTORY_KEYS = [",
+      "after": "export const INVENTORY_KEYS = ['araucanaEggs', "
     }
   ],
   "game/save-core.js": [
@@ -17,8 +17,8 @@
       "after": "const SAVE_BREEDS = ['hen', 'silkie', 'bresse', 'onagadori', 'araucana'];\n// 複製可變記錄時保留 SDK Timestamp 與具 toMillis／toDate 的 RTDB 時間物件。\nexport function copyFarmSave(value) {\n"
     },
     {
-      "before": "    if ('refinementStones' in farm && (!Number.isSafeInteger(farm.refinementStones) || farm.refinementStones < 0)) return false;\n    if (!Number.isFinite(farm.coins) || !Number.isInteger(farm.hens)) return false;\n    const counts = ['coins', 'hens', 'inventoryEggs', 'silkieEggs', 'bresseEggs', 'onagadoriEggs', 'eggsReady', 'worms', 'earthworms',\n        'ancientStones', 'giantLastMilestone', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs', 'gardenCatchCount', 'moleLastMilestone', 'cobraLastMilestone', 'warehouseLimit'];\n    if (counts.some(key => key in farm && (!Number.isFinite(farm[key]) || farm[key] < 0))) return false;\n",
-      "after": "    if ('refinementStones' in farm && (!Number.isSafeInteger(farm.refinementStones) || farm.refinementStones < 0)) return false;\n    if (!Number.isFinite(farm.coins) || !Number.isInteger(farm.hens)) return false;\n    const counts = ['coins', 'hens', 'inventoryEggs', 'silkieEggs', 'bresseEggs', 'onagadoriEggs', 'araucanaEggs', 'eggsReady', 'worms', 'earthworms',\n        'ancientStones', 'giantLastMilestone', 'wolfFangs', 'tigerPelts', 'dragonScales', 'gorillaFangs', 'medicines', 'mace', 'battleaxe', 'katana', 'shortbow', 'huntingbow', 'paladinbow','kingbow', 'eagleFeathers', 'honey', 'sweetPotatoes', 'ironhammer', 'cobraFangs', 'gardenCatchCount', 'moleLastMilestone', 'cobraLastMilestone', 'warehouseLimit'];\n    if (counts.some(key => key in farm && (!Number.isFinite(farm[key]) || farm[key] < 0))) return false;\n"
+      "before": "    const counts = [",
+      "after": "    const counts = ['araucanaEggs', "
     },
     {
       "before": "        if (!Array.isArray(farm.hensState) || farm.hensState.length !== farm.hens) return false;\n        if (!farm.readyEggs || ['hen', 'silkie', 'bresse'].some(key => !Number.isInteger(farm.readyEggs[key]) || farm.readyEggs[key] < 0)) return false;\n        if ('onagadori' in farm.readyEggs && (!Number.isInteger(farm.readyEggs.onagadori) || farm.readyEggs.onagadori < 0)) return false;\n        if (['hen', 'silkie', 'bresse', 'onagadori'].reduce((sum, key) => sum + (farm.readyEggs[key] || 0), 0) !== farm.eggsReady) return false;\n    }\n    return true;\n",

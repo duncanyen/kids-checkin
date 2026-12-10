@@ -84,3 +84,20 @@ and player scope, existing live additions, custom config preservation, low disk,
 main drift, failed/uncertain deployments, and read-only postcheck. Actual isolated
 Git index preparation and hash validation of all fifteen fixed player files also
 passed; it did not push main. These checks do not constitute live deployment.
+
+### Compatibility correction after prepare-only source mismatch
+
+A user prepare stopped on `gameOpsRedeem:game/inventory-core.js` before plan
+completion or deployment. The original inventory patch matched the complete
+current-player inventory list, which was too broad for independently versioned
+Functions source. The correction adds `araucanaEggs` immediately inside the exact
+`export const INVENTORY_KEYS = [` declaration and the exact save validator
+`const counts = [` declaration. Every prior key, its relative order, and all code
+outside the reviewed insertions remain intact. If the new field is already
+present, preparation stops rather than adding a duplicate.
+
+Fifteen release tests now pass. Added tests patch three actual historical
+inventory/save revisions (pre-kingbow, kingbow and the latest player baseline),
+compare the complete old/new key lists and run Node syntax checks. The source
+patches still target only four modules; no unrelated source or player files were
+replaced, and no production mutation was performed by these offline checks.

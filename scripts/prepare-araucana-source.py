@@ -31,6 +31,8 @@ def prepare(source, output):
         if not path.is_file() or path.is_symlink():
             raise ValueError('MISSING_SOURCE:' + name)
         text = path.read_text()
+        if name in ['game/inventory-core.js', 'game/save-core.js'] and 'araucanaEggs' in text:
+            raise ValueError('ARAUCANA_ALREADY_PRESENT_REVIEW_REQUIRED:' + name)
         for chunk in chunks:
             if not chunk['before'] or text.count(chunk['before']) != 1 or chunk['after'] in text:
                 raise ValueError('UNREVIEWED_SOURCE_CONTEXT:' + name)

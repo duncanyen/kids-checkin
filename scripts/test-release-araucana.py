@@ -1,5 +1,5 @@
 """Offline release lifecycle tests; no production credentials or network calls."""
-import builtins,contextlib,copy,hashlib,importlib.util,io,json,os,subprocess,symtable,tempfile,time,unittest,zipfile
+import ast,re,builtins,contextlib,copy,hashlib,importlib.util,io,json,os,subprocess,symtable,tempfile,time,unittest,zipfile
 from pathlib import Path
 from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
@@ -56,6 +56,25 @@ class Checks(unittest.TestCase):
     self.assertTrue(z.read('domain.cjs').endswith(b'// newer live card rewards retained\n'))
    self.assertEqual(manifest,W.archive_map(result))
    with self.assertRaises(R.Stop):R.patch_archive(result,R.SPEC['patches'],W,name)
+ def test_historical_inventory_and_save_variants_keep_every_existing_key_and_other_code(self):
+  versions=['0e2c9f1e48dd1362a6237df36db844ee0da9a1e4','ff1f7931561a48761c3b6289157f32dd80d7d8f3','1613f407073dd3ecfc3334de6b5a18d153813af5']
+  for commit in versions:
+   files=archive_files()
+   for name in ['inventory-core.js','save-core.js']:files['game/'+name]=subprocess.check_output(['git','-C',str(ROOT),'show',commit+':js/farm/'+name])
+   result,_=R.patch_archive(packed(files),R.SPEC['patches'],W,'gameOpsRedeem')
+   with zipfile.ZipFile(io.BytesIO(result))as z:
+    for name,declaration in [('game/inventory-core.js','export const INVENTORY_KEYS'),('game/save-core.js','const counts')]:
+     old=files[name].decode();new=z.read(name).decode()
+     pattern=re.escape(declaration)+r' = (\[[^\]]+\])'
+     oldkeys=ast.literal_eval(re.search(pattern,old)[1]);newkeys=ast.literal_eval(re.search(pattern,new)[1])
+     self.assertEqual(newkeys,['araucanaEggs',*oldkeys]);self.assertEqual(len(newkeys),len(set(newkeys)))
+    self.assertIn(b'// live card adjustments',z.read('service.cjs'))
+    with tempfile.TemporaryDirectory()as directory:
+     for name in R.SPEC['patches']:
+      target=Path(directory)/Path(name).name;target.write_bytes(z.read(name));subprocess.run(['node','--check',str(target)],capture_output=True,check=True)
+ def test_preexisting_new_egg_in_another_position_is_not_added_twice(self):
+  files=archive_files();files['game/inventory-core.js']+=b"\n// araucanaEggs already exists in an unreviewed version\n"
+  with self.assertRaisesRegex(R.Stop,'ALREADY_PRESENT'):R.patch_archive(packed(files),R.SPEC['patches'],W,'gameOpsRedeem')
  def test_missing_and_unknown_source_fail_closed(self):
   for missing in [True,False]:
    f=archive_files()
