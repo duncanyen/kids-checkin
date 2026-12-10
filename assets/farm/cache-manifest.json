@@ -1,7 +1,10 @@
 {
   "version": 1,
-  "revision": "bc9eedb7db47b0a66437",
+  "revision": "805f095aeed80fc0e51f",
   "files": {
+    "assets/farm/araucana-egg.png": "9e216f199c3772ae0eaf",
+    "assets/farm/araucana-sheet.json": "31032d679df43f6b1473",
+    "assets/farm/araucana-sheet.png": "66219ace690f8d3a9fc0",
     "assets/farm/arrow.png": "bd46dad3607d1a7a60a6",
     "assets/farm/background.webp": "d8f6a8b344ad59cbb207",
     "assets/farm/battle-reward/v1/battle_reward_close.png": "c2fa3d4abd225ee5bcb7",
@@ -37,6 +40,8 @@
     "assets/farm/cards/v3/harvest-onagadori-oil.webp": "b6d3714971122ba284c4",
     "assets/farm/cards/v3/harvest-silkie-oil.webp": "b42b3e7a1fbf6a490a0e",
     "assets/farm/catalog/v1/ancient_stone.webp": "cb3e8c2a2860ed3b16b6",
+    "assets/farm/catalog/v1/araucana.webp": "353cf97c99b09b57c968",
+    "assets/farm/catalog/v1/araucana_egg.webp": "10e32838b5bdec5189c1",
     "assets/farm/catalog/v1/battleaxe.webp": "d515fce9240c8625b63c",
     "assets/farm/catalog/v1/bresse.webp": "54d0490ec3c8307974b1",
     "assets/farm/catalog/v1/bresse_egg.webp": "3bf90010c189cd07c17b",

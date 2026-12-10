@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 const ROOT = path.resolve(__dirname, '..');
-const BREEDS = ['hen', 'silkie', 'bresse', 'onagadori'];
+const BREEDS = ['hen', 'silkie', 'bresse', 'onagadori', 'araucana'];
 // Omit the decorative flying feathers in this idle pose, using a clean pose.
 const sourceFrame = (breed, index) => breed === 'silkie' && index === 4 ? 5 : index;
 

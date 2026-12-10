@@ -42,7 +42,7 @@ function rewards(value){
         if(kind==='chicken'){
             if(r.breed!=='hen')fail('invalid-argument','第一階段僅支援母雞獎勵，其他雞種尚未開放');return{kind,breed:'hen',amount};
         }
-        if(kind==='eggs')return{kind,breed:enumValue(r.breed,['hen','silkie','bresse','onagadori']),amount};
+        if(kind==='eggs')return{kind,breed:enumValue(r.breed,['hen','silkie','bresse','onagadori','araucana']),amount};
         return{kind,itemKey:enumValue(r.itemKey,ITEMS),amount};
     });
 }
