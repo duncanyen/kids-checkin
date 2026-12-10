@@ -62,3 +62,25 @@ No live credentials, production player reads/writes, deployment or main push was
 used for this implementation. Formal rollback must retain original per-Function
 ZIPs and the preceding player/Hosting versions; after a real Araucana purchase,
 removing breed support would require an explicit data-compatible rollback plan.
+
+## Production release tool
+
+`release-araucana.py` pins the reviewed feature commit
+`31305c49b198c55b6c9ed370cd22fc74a4711d33` and player baseline
+`0e2c9f1e48dd1362a6237df36db844ee0da9a1e4`.
+
+It targets the existing FarmTransaction, Admin, Redeem and DailyChallenges
+Functions in both retained regions (eight total), applying only the four reviewed
+module patches to each saved live ZIP. Current GuardDog handles lease changes
+without settling poultry; it and all other Functions remain protected. All eight
+source/config/IAM checks must pass before one scoped main push of fifteen player
+files. Admin Hosting, Rules, IAM, card/chest/encounter settings and refinement
+controls are captured and preserved. No player data is read or written by the
+tool. Source ZIPs, before/after metadata and the previous main commit are retained.
+There is no automatic retry or rollback, including after a timeout.
+
+Thirteen offline release tests passed, covering complete preparation, exact source
+and player scope, existing live additions, custom config preservation, low disk,
+main drift, failed/uncertain deployments, and read-only postcheck. Actual isolated
+Git index preparation and hash validation of all fifteen fixed player files also
+passed; it did not push main. These checks do not constitute live deployment.
