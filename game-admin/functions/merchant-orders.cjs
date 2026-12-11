@@ -21,9 +21,10 @@ async function prepare({db,t,actor,farm,stamp,action,p={},session}){
   const c=await config(db,t),breeds=M.ownedMerchantBreeds(farm,stamp).filter(b=>P.BREEDS[b]);
   if(!c.enabled||breeds.length<3)return {patch,result:{order:null},commit:write};
   const selected=breeds.sort((a,b)=>D.hash(scope(actor)+day+a).localeCompare(D.hash(scope(actor)+day+b))).slice(0,3);
-  // Old cached clients still display fixed 3x / three eggs. Keep their quotes consistent until refresh.
-  const multiplier=p.quoteProtocol===2?2:3;
-  const requirements=selected.map(breed=>{const b=P.BREEDS[breed];return {breed,eggKey:b.eggKey,name:b.eggName,icon:b.eggIcon,quantity:p.quoteProtocol===2?crypto.randomInt(2,6):3,unitPrice:b.eggPrice};});
+  // Old cached clients need a refresh before a new quote; existing orders above remain usable.
+  if(p.quoteProtocol!==2)D.fail('failed-precondition','小商人已更新，請重新進入村落再接新任務');
+  const multiplier=2;
+  const requirements=selected.map(breed=>{const b=P.BREEDS[breed];return {breed,eggKey:b.eggKey,name:b.eggName,icon:b.eggIcon,quantity:crypto.randomInt(2,6),unitPrice:b.eggPrice};});
   const coins=requirements.reduce((n,r)=>n+r.unitPrice*r.quantity*multiplier,0);
   if(!Number.isSafeInteger(coins)||coins<=0)D.fail('failed-precondition','雞蛋收購價格未確認');
   order={day,merchantId:M.merchantAt(stamp).id,status:'offered',priceMultiplier:multiplier,requirements,coins,chestCount:c.chestCount,chest:c.chest,configRevision:c.revision,createdAt:stamp,expiresAt:M.merchantExpires(stamp)};

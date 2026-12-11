@@ -10,6 +10,7 @@ const P=await import(path.join(root,'game/save-core.js')),farm={...P.initialFarm
 const farmRef=db.doc(`groups/test/users/${account}`),sessionRef=db.doc('ops_farm_active/'+D.hash(account+':test'));
 await farmRef.set({farm});await sessionRef.set({targetGroupId:'test',targetAccountId:account,result:{outcome:'clear'}});await db.doc(M.CONFIG).set({enabled:true,chestCount:2,chest:{dropRate:100,coins:{enabled:true,min:100,max:200},items:[]},revision:1});
 const service=createFarmTransactions({db,player:async()=>actor,now:()=>stamp,enabled:()=>true,random:()=>.5}),req=(action,p={})=>({auth:{uid:account},data:{action,requestId:crypto.randomUUID(),...p}});
+await assert.rejects(service.handle(req('getMerchantOrder')),/重新進入村落/);
 const offer=(await service.handle(req('getMerchantOrder',{quoteProtocol:2}))).result.order;assert.equal(offer.coins,offer.requirements.reduce((sum,r)=>sum+r.unitPrice*r.quantity*2,0));await service.handle(req('acceptMerchantOrder',{day:offer.day}));
 await assert.rejects(service.handle(req('deliverMerchantOrder',{day:offer.day})),/再加油/);
 await farmRef.update({'farm.readyEggs':{hen:5,silkie:5,bresse:5},'farm.eggsReady':15});await sessionRef.update({harvestPermit:true});const harvest=req('collectEggs');await service.handle(harvest);await service.handle(harvest);assert.equal((await service.handle(req('getMerchantOrder',{quoteProtocol:2}))).result.order.eligibleEggs.inventoryEggs,5);
