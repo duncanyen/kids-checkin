@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "805f095aeed80fc0e51f",
+  "revision": "d205d318f1db219f6958",
   "files": {
     "assets/farm/araucana-egg.png": "9e216f199c3772ae0eaf",
     "assets/farm/araucana-sheet.json": "31032d679df43f6b1473",
@@ -218,6 +218,8 @@
     "assets/farm/mailbox/v1/gifts.webp": "6930bd7df5a587d912f1",
     "assets/farm/mailbox/v1/system.webp": "0d2d856807b3c9762d5b",
     "assets/farm/mailbox/v1/visitors.webp": "55cc13fef812850ff4ee",
+    "assets/farm/merchants/v1/merchants.json": "5a9e167fa129fddf9a11",
+    "assets/farm/merchants/v1/merchants.webp": "f77218f76cc4fce0fffc",
     "assets/farm/mole-sheet.json": "46cc61a9b83657a2fbea",
     "assets/farm/mole-sheet.png": "8a81a70ff679c0bb2114",
     "assets/farm/onagadori-sheet.json": "61f8d937d90036e4f280",

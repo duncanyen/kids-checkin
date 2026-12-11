@@ -1,0 +1,57 @@
+{
+  "unitAndRegressionTests": {
+    "passed": 47,
+    "failed": 0
+  },
+  "browser": {
+    "engine": "Chromium / Phaser",
+    "productionMerchantModules": true,
+    "backend": "mock",
+    "mobileWidths": [
+      390,
+      320
+    ],
+    "stationaryNPC": true,
+    "localJokesNoRequests": true,
+    "adminFormPassed": true,
+    "sceneCleanupPassed": true,
+    "eligibleEggProgressPassed": true
+  },
+  "deployed": false,
+  "productionDataWrites": false,
+  "previousVersionVerification": {
+    "currentSourceIncrementalTests": {
+      "passed": 14,
+      "failed": 0
+    },
+    "firestoreEmulator": {
+      "project": "demo-egg-merchants",
+      "concurrentDeliveries": 5,
+      "committedDelivery": 1,
+      "createdBoxes": 2,
+      "transactionCalls": 9,
+      "transactionCallbacks": 13,
+      "observedSDKRetries": 4,
+      "duplicateOpenPreserved": true,
+      "expiredDeliveryPreserved": true
+    }
+  },
+  "merchantTestsPassed": 19,
+  "latestAcquisitionRuleEmulatorRetested": true,
+  "latestAcquisitionRuleLiveSourceRetested": false,
+  "firestoreEmulator": {
+    "project": "demo-egg-merchants",
+    "concurrentDeliveries": 5,
+    "committedDelivery": 1,
+    "createdBoxes": 2,
+    "transactionCalls": 9,
+    "transactionCallbacks": 14,
+    "observedSDKRetries": 5,
+    "postAcceptHarvestOnlyVerified": true,
+    "repeatedHarvestDoesNotDoubleCount": true,
+    "duplicateOpenPreserved": true,
+    "expiredDeliveryPreserved": true
+  },
+  "releaseToolOfflineTestsPassed": 6,
+  "productionDeploymentExecuted": false
+}

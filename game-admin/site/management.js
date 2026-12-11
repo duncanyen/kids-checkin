@@ -94,10 +94,11 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         },v=>({action:'saveGuardConfig',value:{breedId:id,dayPrice:Number(v.dayPrice),weekPrice:Number(v.weekPrice),rentable:v.rentable==='true',reason:v.reason,expectedRevision:data.guardDogs.revision}}),'確認更新租犬商品？新價格將在玩家下次讀取商品或確認交易時生效。');
     }
     function editChest(kind){
-        const chests=data.chests,value=chests.monsters[kind];
+        const merchant=kind==='merchant',chests=merchant?{...data.chests,names:{merchant:'商人寶箱'},revision:data.merchant.revision}:data.chests,value=merchant?{...data.merchant.chest,dropRate:100}:chests.monsters[kind];
         edit(`寶箱設定 · ${chests.names[kind]}`,fields=>{
             fields.append(node('p','新設定只套用到儲存後掉落的寶箱。金幣等機率抽整數；物品清單為每次開箱全部發放，沒有額外抽選。','full muted'));
-            const rate=input(fields,'dropRate','寶箱掉落機率（%）','number',value.dropRate);rate.min='0';rate.max='100';rate.step='0.01';
+            if(merchant){input(fields,'merchantEnabled','新商人訂單','select',String(data.merchant.enabled),true,{true:'開放新訂單',false:'暫停新訂單'});const count=input(fields,'chestCount','完成委託額外發放寶箱數','number',data.merchant.chestCount);count.min='0';count.max='5';count.step='1';fields.append(node('p','每日 06:00 換日；三種蛋各三顆；收購款為商店蛋價的 3 倍。寶箱不附加圖鑑卡或精煉石。調整不影響已開出的訂單。','full muted'));}
+            const rate=input(fields,'dropRate','寶箱掉落機率（%）','number',value.dropRate);rate.min='0';rate.max='100';rate.step='0.01';if(merchant){rate.disabled=true;rate.closest('label')?.setAttribute('hidden','');}
             const enabled=input(fields,'coinsEnabled','金幣獎勵','select',String(value.coins.enabled),true,{true:'啟用',false:'停用'});
             const min=input(fields,'coinMin','最少金幣（含）','number',value.coins.min),max=input(fields,'coinMax','最多金幣（含）','number',value.coins.max);
             for(const field of [min,max]){field.min='0';field.max=String(chests.maxCoins);field.step='1';}
@@ -117,7 +118,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
             items.append(button('新增物品',()=>add()));
             fields.append(node('p','限時護衛犬租約、場景及升級服務目前沒有寶箱交付流程；選單已標示並停用。雞隻與道具在開箱時仍檢查雞舍／倉庫容量。','full muted'));
             input(fields,'reason','寶箱設定修改原因','textarea','');
-        },(v,form)=>({action:'saveChestConfig',value:{monster:kind,expectedRevision:chests.revision,reason:v.reason,config:{dropRate:Number(v.dropRate),coins:{enabled:v.coinsEnabled==='true',min:Number(v.coinMin),max:Number(v.coinMax)},items:[...form.querySelectorAll('[data-chest-item-row]')].map(row=>({itemId:row.querySelector('[data-chest-item]').value,quantity:Number(row.querySelector('[data-chest-quantity]').value)}))}}}),`確認更新「${chests.names[kind]}」之後掉落的寶箱？既有寶箱內容保持原樣。`);
+        },(v,form)=>{const chest={dropRate:merchant?100:Number(v.dropRate),coins:{enabled:v.coinsEnabled==='true',min:Number(v.coinMin),max:Number(v.coinMax)},items:[...form.querySelectorAll('[data-chest-item-row]')].map(row=>({itemId:row.querySelector('[data-chest-item]').value,quantity:Number(row.querySelector('[data-chest-quantity]').value)}))};return{action:merchant?'saveMerchantConfig':'saveChestConfig',value:{...(merchant?{}:{monster:kind}),expectedRevision:chests.revision,reason:v.reason,config:merchant?{enabled:v.merchantEnabled==='true',chestCount:Number(v.chestCount),chest}:chest}};},`確認更新「${chests.names[kind]}」之後掉落的寶箱？既有寶箱內容保持原樣。`);
     }
     function editEncounter(kind){
         const settings=data.encounters,value=settings.monsters[kind],milestone=['cobra','giant','mole'].includes(kind);
@@ -157,6 +158,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         },v=>({action:'saveCombatConfig',value:{type,id,expectedRevision:settings.revision,reason:v.reason,config:monster?{hp:Number(v.hp)}:{attack:Number(v.attack),criticalRate:Number(v.criticalRate),chainCriticalRate:Number(v.chainCriticalRate)}}}),`確認更新「${name}」的新戰鬥數值？`);
     }
     function balance(){
+        if(data.merchant){const m=section('每日收蛋商人 · 獨立寶箱設定','訂單開出時固定蛋價與獎勵。暫停新訂單不會取消已開出的委託。');m.append(node('p',`新訂單：${data.merchant.enabled?'開放':'暫停'} · 每份委託額外 ${data.merchant.chestCount} 個商人寶箱`),button('編輯商人與寶箱',()=>editChest('merchant')));}
         let card=section('護衛犬 · 可即時調整','這些設定已接到新版村落商店與後端租用交易。全域暫停租用時，個別商品仍保留自己的開放設定。');
         let wrap=node('div',undefined,'table-wrap');wrap.append(table(['犬種','日租','週租','攔截率','目前狀態','操作'],Object.entries(data.guardDogs.breeds).map(([id,b])=>[b.name,b.dayPrice,b.weekPrice,`${Math.round(b.biteChance*100)}%`,b.availability==='paused'?'租用服務暫停':b.rentable?'可租用':'尚未開放',button('編輯',()=>editGuard(id,b))])));card.append(wrap,button('重新讀取數值',()=>load()));
         if(data.encounters){

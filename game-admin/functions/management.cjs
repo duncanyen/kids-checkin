@@ -1,11 +1,12 @@
 const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
+const Merchant=require('./merchant-orders.cjs');
 const Encounters=require('./encounters.cjs');
 const Combat=require('./combat-balance.cjs');
 const DEFAULT_SETTINGS=Object.freeze({announcementsEnabled:true,redemptionEnabled:true,guardDogRentalsEnabled:true,pauseMessage:'此營運功能暫停開放，請稍後再試。'});
 const READ_ACTIONS=['listPlayers','playerDetail','gameBalance','combatBalance','listEvents','getSettings'];
-const WRITE_ACTIONS=['savePlayerControl','adjustPlayerCoins','saveGuardConfig','saveChestConfig','saveEncounterConfig','saveCombatConfig','saveEvent','saveSettings'];
+const WRITE_ACTIONS=['saveMerchantConfig','savePlayerControl','adjustPlayerCoins','saveGuardConfig','saveChestConfig','saveEncounterConfig','saveCombatConfig','saveEvent','saveSettings'];
 const boolean=value=>{if(typeof value!=='boolean')D.fail('invalid-argument','開關格式不正確');return value;};
 const revision=value=>D.integer(value,0,Number.MAX_SAFE_INTEGER-1);
 const profile=(snap)=>{const p=snap.data()||{};return{uid:snap.id,accountId:p.accountId||'',name:p.name||p.accountId||'',role:p.role||'member'};};
@@ -82,7 +83,7 @@ function createManagement({db,now}){
             const weaponDamageForGuide=(w,enemy)=>(w.damageByEnemy?.[enemy]??w.damage)>0;
             const [{BREEDS},{WEAPONS_CONFIG,ENEMY_HEALTH},dogs]=await Promise.all([import('./game/poultry.js'),import('./game/combat-rules.js'),guardCatalog()]);
             const combat=await Combat.config(db);
-            return{combat:{...combat,maxHP:Combat.MAX_HP,maxAttack:Combat.MAX_ATTACK},encounters:{...await Encounters.config(db),names:Encounters.NAMES,killTypes:Encounters.KILL_TYPES},chests:{...await Chests.config(db),names:Chests.MONSTERS,catalog:await Chests.catalog(),maxCoins:Chests.MAX_COINS},chickens:BREEDS,weapons:Object.fromEntries(Object.entries(WEAPONS_CONFIG).map(([id,w])=>[id,{...w,attack:combat.weapons[id].attack,criticalRate:combat.weapons[id].criticalRate}])),enemyHealth:Object.fromEntries(Object.entries(combat.monsters).map(([id,v])=>[id,v.hp])),weaponHitCounts:Object.fromEntries(Object.entries(WEAPONS_CONFIG).map(([id,w])=>[id,Object.fromEntries(Object.keys(ENEMY_HEALTH).map(enemy=>{const hits=weaponDamageForGuide(w,enemy)?Math.ceil(combat.monsters[enemy].hp/combat.weapons[id].attack):Infinity;return[enemy,Number.isFinite(hits)?hits:null];}))])),guardDogs:dogs};
+            return{merchant:await Merchant.config(db),combat:{...combat,maxHP:Combat.MAX_HP,maxAttack:Combat.MAX_ATTACK},encounters:{...await Encounters.config(db),names:Encounters.NAMES,killTypes:Encounters.KILL_TYPES},chests:{...await Chests.config(db),names:Chests.MONSTERS,catalog:await Chests.catalog(),maxCoins:Chests.MAX_COINS},chickens:BREEDS,weapons:Object.fromEntries(Object.entries(WEAPONS_CONFIG).map(([id,w])=>[id,{...w,attack:combat.weapons[id].attack,criticalRate:combat.weapons[id].criticalRate}])),enemyHealth:Object.fromEntries(Object.entries(combat.monsters).map(([id,v])=>[id,v.hp])),weaponHitCounts:Object.fromEntries(Object.entries(WEAPONS_CONFIG).map(([id,w])=>[id,Object.fromEntries(Object.keys(ENEMY_HEALTH).map(enemy=>{const hits=weaponDamageForGuide(w,enemy)?Math.ceil(combat.monsters[enemy].hp/combat.weapons[id].attack):Infinity;return[enemy,Number.isFinite(hits)?hits:null];}))])),guardDogs:dogs};
         }
         D.fail('invalid-argument','未知管理查詢');
     }
@@ -101,7 +102,11 @@ function createManagement({db,now}){
             if(prior.exists){if(prior.data().fingerprint!==fingerprint)D.fail('invalid-argument','請求識別碼已用於其他操作');return{...prior.data().response,replayed:true};}
             const stamp=now();let before,after,target,commit,response;
             const reason=D.text(payload.reason,500);
-            if(action==='savePlayerControl'||action==='adjustPlayerCoins'){
+            if(action==='saveMerchantConfig'){
+                const ref=db.doc(Merchant.CONFIG),old=await t.get(ref);requireVersion(old.data(),payload.expectedRevision);
+                before=old.data()||null;after={...await Merchant.validateConfig(payload.config),revision:(old.data()?.revision||0)+1,updatedAt:stamp,updatedBy:uid};target=ref.path;
+                commit=()=>t.set(ref,after);response={revision:after.revision};
+            }else if(action==='savePlayerControl'||action==='adjustPlayerCoins'){
                 const player=await t.get(db.doc('users/'+D.id(payload.uid)));if(!player.exists)D.fail('not-found','找不到玩家');
                 const p=profile(player);
                 if(action==='savePlayerControl'){

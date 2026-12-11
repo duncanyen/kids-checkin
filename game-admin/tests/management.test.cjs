@@ -94,3 +94,4 @@ test('event scheduling, expiry, idempotency and stale revisions cannot create du
  await assert.rejects(f.admin('saveEvent',{...payload,id:made.id,expectedRevision:0}),{code:'failed-precondition'});
  assert.equal((await f.db.doc('ops_events/'+made.id).get()).data().revision,1);
 });
+test('merchant configuration uses existing Admin claim and MFA boundary',async()=>{const f=await fixture();for(const auth of [null,{uid:'alice',token:{role:'player'}},{uid:'admin',token:{role:'admin'}}])await assert.rejects(f.admin('saveMerchantConfig',{}, {auth}));await f.admin('saveMerchantConfig',{reason:'商人功能開發驗證',expectedRevision:0,config:{enabled:false,chestCount:0,chest:{coins:{enabled:false,min:0,max:0},items:[]}}});assert.equal(f.db.data.get('ops_game_config/merchant-orders').enabled,false);f.revoke();await assert.rejects(f.admin('saveMerchantConfig',{}),{code:'permission-denied'});});

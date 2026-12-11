@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
+const Merchant=require('./merchant-orders.cjs');
 const {reuseTransactionReads}=require('./transaction-reads.cjs');
 const {assertBattlePage,changeBattlePage}=require('./battle-page.cjs');
 const pendingBattleOf=session=>session&&!session.result?{...session}:null;
@@ -12,7 +13,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
  const requireFarm=farm=>{if(!farm||typeof farm!=='object'||!Number.isSafeInteger(farm.coins)||farm.coins<0)D.fail('failed-precondition','農場存檔未確認');return farm;};
  async function handle(request,{admit}={}){
   let admission;
-  const p=request.data||{},action=D.enumValue(p.action,['openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
+  const p=request.data||{},action=D.enumValue(p.action,['getMerchantOrder','acceptMerchantOrder','deliverMerchantOrder','openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
   if(action==='buySceneAtPrice')D.integer(p.expectedPrice,0,Number.MAX_SAFE_INTEGER);
   if(action==='homeEncounter'&&p.collectWhenClear!==undefined&&typeof p.collectWhenClear!=='boolean')D.fail('invalid-argument','收蛋模式格式不正確');
   if(action==='visitEncounter'&&p.stealWhenClear!==undefined&&typeof p.stealWhenClear!=='boolean')D.fail('invalid-argument','偷蛋模式格式不正確');
@@ -63,11 +64,12 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     const fresh=save.initialFarm(stamp),response={result:fresh,serverNow:stamp};t.create(farmRef,{farm:fresh});t.create(creation,{groupId:actor.groupId,accountId:actor.accountId,createdAt:stamp});t.create(receiptRef,{fingerprint,response,createdAt:stamp});return response;
    }
    const farm=requireFarm(owner.data()?.farm),session=sessionSnapshot.data()||null;
+   if(action==='getMerchantOrder'){const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session});m.commit();return{serverNow:stamp,result:m.result};}
    if(action==='listChests')return{serverNow:stamp,result:await Chests.list({db,t,actor,status:p.status,cursor:p.cursor})};
    if(!['openChest','openChests'].includes(action))assertBattlePage(session,p.battlePageId);
    if(!save.isFarmSave(farm))D.fail('failed-precondition','存檔資料不完整，停止交易');
    let patch={},result={},event=null,targetRef=null,targetPatch=null,targetFarm=null,nextSession=session;
-   const mailWrites=[];
+   const mailWrites=[];let merchantEggSource=null;
    const apply=(old,changes)=>{const value=structuredClone(old);for(const [path,next]of Object.entries(changes)){const keys=path.split('.').slice(1);let at=value;for(const key of keys.slice(0,-1))at=at[key]||=( {} );at[keys.at(-1)]=next;}return value;};
    const combatActions=['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'];
    if(session&&!session.result&&!combatActions.includes(action)&&!['openChest','openChests','settlePoultry','settleTarget','ensureWelcome','readMail','deleteMail'].includes(action))D.fail('failed-precondition','請先完成怪物戰鬥結算');
@@ -90,7 +92,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     const collected=P.collectPoultry(farm,stamp);if(!collected.total)D.fail('failed-precondition',collected.remaining?'倉庫空間不足':'沒有可收取的雞蛋');
     Object.assign(patch,collected.patch,{'farm.reportHarvestedEggs':(farm.reportHarvestedEggs||0)+collected.total});
     if(nextSession.result)nextSession={...nextSession,harvested:true};
-    event={type:'COLLECT_EGG_ACTION',collected:collected.total};return collected;
+    merchantEggSource='home';event={type:'COLLECT_EGG_ACTION',collected:collected.total};return collected;
    };
    // 直接偷蛋與確認後偷蛋共用相同交易邏輯，不接受客戶端指定成功、數量或冷卻。
    const steal=async(target,rollOffset=0)=>{
@@ -110,7 +112,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
      patch['farm.'+breed.eggKey]=(farm[breed.eggKey]||0)+1;Object.assign(patch,ranking.theftRankingPatch(farm,{now:stamp,publicVillage:(await t.get(db.doc('groups/'+actor.groupId))).data()?.farmVillageVisibility==='public'}));
      patch['farm.reportStolenEggs']=(farm.reportStolenEggs||0)+1;
      // 待收蛋只按品種存放，沒有蛋→母雞 ID 關聯；只能回傳實際品種，不能從雞群猜來源。
-     result.eggName=breed.eggName;result.eggBreed=egg.breed;result.totalEggs=egg.quantity;result.eggSources=[{henId:null,breed:egg.breed,quantity:egg.quantity}];mailWrites.push(()=>t.create(notice,{type:'visitor',title:'訪客來訪',note:'訪客來偷蛋',createdAt:stamp,readAt:null}));
+     merchantEggSource='theft';result.eggName=breed.eggName;result.eggBreed=egg.breed;result.totalEggs=egg.quantity;result.eggSources=[{henId:null,breed:egg.breed,quantity:egg.quantity}];mailWrites.push(()=>t.create(notice,{type:'visitor',title:'訪客來訪',note:'訪客來偷蛋',createdAt:stamp,readAt:null}));
     }else{
      const body=`${target.name||target.accountId}的${interception.breed.name}成功攔截${actor.name||actor.accountId}偷蛋，保護了雞蛋！對方 ${blockMs/3600000} 小時內無法再偷這座雞舍。`;
      const config=(await t.get(db.doc('groups/'+target.groupId+'/settings/gameConfig'))).data(),roomRef=typeof config?.targetRoomId==='string'&&!config.targetRoomId.includes('/')?db.doc('rooms/'+config.targetRoomId):null,room=roomRef?await t.get(roomRef):null;
@@ -118,7 +120,9 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     }
     return result;
    };
-   if(action==='openChest'){
+   if(['acceptMerchantOrder','deliverMerchantOrder'].includes(action)){
+    const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session});patch=m.patch;result=m.result;mailWrites.push(m.commit);
+   }else if(action==='openChest'){
     const opened=await Chests.open({db,t,actor,farm,id:p.chestId,stamp,roll:rolls[19],blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
    }else if(action==='openChests'){
     const opened=await Chests.openMany({db,t,actor,farm,ids:p.chestIds,stamp,rolls,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
@@ -223,6 +227,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     if(farm[item]===1){if(farm.equippedWeapon===item)patch['farm.equippedWeapon']='club';if(farm.equippedBow===item)patch['farm.equippedBow']=null;}
    }
    const chestWrite=await Chests.drop({db,t,actor,farm,patch,session:nextSession,event,stamp,roll:rolls[18]});if(chestWrite)mailWrites.push(chestWrite);
+   const merchantEggWrite=await Merchant.trackEggs({db,t,actor,farm,patch,stamp,action,source:merchantEggSource});if(merchantEggWrite)mailWrites.push(merchantEggWrite);
    const response={transactionId:receiptRef.id,action,serverNow:stamp,result};
    if(['openChest','openChests'].includes(action))response.result={...result,farm:apply(farm,patch)};
    const progressWrite=event&&prepareProgress?await prepareProgress(t,actor,{...event,id:receiptRef.id,producer:'farm-transactions-v1',occurredAt:stamp},stamp):null;

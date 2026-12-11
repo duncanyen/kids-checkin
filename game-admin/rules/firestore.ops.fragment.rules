@@ -20,3 +20,6 @@ match /ops_settings/{path=**} { allow read, write: if false; }
 // 後端觀測的報表事件與收集起點；只有 Admin SDK 可存取。
 match /ops_farm_report_events/{path=**} { allow read, write: if false; }
 match /ops_report_meta/{path=**} { allow read, write: if false; }
+
+// Daily order price/reward snapshots and completion receipts: server only.
+match /ops_farm_merchant_orders/{path=**} { allow read, write: if false; }
