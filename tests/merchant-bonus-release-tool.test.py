@@ -37,9 +37,15 @@ class BonusRelease(unittest.TestCase):
  def test_old_merchant_preserved_except_bonus(self):
   files=synthetic();files['merchant-orders.cjs']=old('game-admin/functions/merchant-orders.cjs');new,_=R.patch_archive(zipped(files),R.SPEC['patches'],Helper,'gameOpsAdmin')
   with zipfile.ZipFile(io.BytesIO(new)) as z:self.assertEqual(z.read('merchant-orders.cjs'),(ROOT/'game-admin/functions/merchant-orders.cjs').read_bytes())
+ def test_admin_does_not_replace_unused_gameplay_modules(self):
+  files=synthetic();files['chests.cjs']=b'live Admin legacy chest source, intentionally preserved';files['farm-transactions.cjs']=b'live Admin unused transaction source'
+  new,_=R.patch_archive(zipped(files),R.SPEC['patches'],Helper,'gameOpsAdmin')
+  with zipfile.ZipFile(io.BytesIO(new)) as z:
+   for name in ['chests.cjs','farm-transactions.cjs']:self.assertEqual(z.read(name),files[name])
+  self.assertEqual(R.SPEC['targetFiles']['gameOpsAdmin'],['management.cjs','merchant-orders.cjs'])
  def test_unknown_source_stops(self):
   files=synthetic();files['chests.cjs']=b'unreviewed source'
-  with self.assertRaisesRegex(R.Stop,'UNREVIEWED_SOURCE_CONTEXT'):R.patch_archive(zipped(files),R.SPEC['patches'],Helper,'gameOpsAdmin')
+  with self.assertRaisesRegex(R.Stop,'UNREVIEWED_SOURCE_CONTEXT'):R.patch_archive(zipped(files),R.SPEC['patches'],Helper,'gameOpsFarmTransaction')
  def test_duplicate_submission_stops(self):
   new,_=R.patch_archive(zipped(synthetic()),R.SPEC['patches'],Helper,'gameOpsAdmin')
   with self.assertRaisesRegex(R.Stop,'ALREADY_EXISTS'):R.patch_archive(new,R.SPEC['patches'],Helper,'gameOpsAdmin')

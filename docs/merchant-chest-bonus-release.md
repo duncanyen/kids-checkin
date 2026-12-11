@@ -21,15 +21,15 @@
 * 10,000 個機率格的確定性單元驗證：500 個中獎格，卡片／精煉石各 250 格。這是機率邊界驗證，不是線上抽樣統計。
 * Firestore Emulator 實測：兩個寶箱、五個併發批次請求及重播，最後僅增加一張卡、一顆石與兩箱基本金幣；分頁通過。該測試採 100% 中獎覆蓋兩種入帳路徑，正式預設維持 5%。
 * Chromium／Phaser 商人介面與營運中心表單測試通過；新增預設 5%／50% 與修改成 7.25%／60% 的 payload 已核對。
-* 發布工具離線邊界測試 7 項通過：精確增量、未知來源停止、重複套用停止、三檔 Hosting 疊加、禁止 main 推送。
+* 發布工具離線邊界測試 8 項通過：精確增量、未知來源停止、重複套用停止、三檔 Hosting 疊加、禁止 main 推送。
 
-完整來源測試使用本地既有卡片／材料服務來源組合，不代表已查核最新正式來源。發布工具會另下載兩個現行 Functions 原始碼，只套用固定區塊，再分別執行 32 項離線契約測試；來源不符就停止，不擴大替換範圍。
+完整來源測試使用本地既有服務來源組合，不代表已查核最新正式來源。發布工具會另下載兩個現行 Functions 原始碼，只套用固定區塊：FarmTransaction 執行 33 項測試（原 32 項及實際 callable 路由），Admin 執行 5 項管理設定與路由測試，皆不略過。來源、entryPoint 或路由不符就停止。
 
 ## 發布範圍
 
 `scripts/release-merchant-chest-bonus.py`：先準備，再以既有 gcloud OAuth 執行。
 
-1. 台灣 `gameOpsFarmTransaction`、`gameOpsAdmin`：僅增量更新 `farm-transactions.cjs`、`chests.cjs`、`management.cjs`、`merchant-orders.cjs`，新增 `merchant-chest-bonus.cjs`。沿用正式區卡片／材料服務及其他來源。
+1. 台灣 `gameOpsFarmTransaction`：僅增量更新 `farm-transactions.cjs`、`chests.cjs`、`management.cjs`、`merchant-orders.cjs`，新增 `merchant-chest-bonus.cjs`。沿用正式區卡片／材料服務及其他來源。`gameOpsAdmin` 僅更新 `management.cjs`、`merchant-orders.cjs` 並新增同一 Bonus 模組，不修改其未對玩家提供的 FarmTransaction／Chests 來源。
 2. 營運中心僅疊加 `management.js`、`app.js`、`index.html`，保留其餘現行網站檔案及 Hosting 設定。
 3. 不推送玩家 main，不部署新加坡，不改 IAM、Rules、資料庫結構、白名單、現有商人或全域卡片／精煉石設定，不補發玩家資產。
 
@@ -42,3 +42,13 @@
 發生營運異常時，先在營運中心停用商人寶箱額外獎勵，停止新寶箱附加新快照。這不會改動已發出的寶箱；其仍需新版結算服務。勿直接全面還原成舊後端，否則新狀態寶箱會暫時不可開。需要程式回退時保留新狀態與既有快照結算相容性，單獨審查修正版本；不刪除種子、寶箱或玩家入帳紀錄。
 
 發布完成後仍須人工驗收：營運中心顯示／儲存設定、商人領箱、單箱與批次開箱、圖鑑／材料庫存。發布工具不代替玩家測試。
+
+## 首次準備失敗的修正
+
+使用者回傳 `nexus-merchant-bonus.FNCiXh` 報告：FarmTransaction 32 項通過；Admin 26 項通過、6 項失敗，失敗均來自玩家開箱結果沒有 `cards` 欄位或卡片入帳紀錄。尚未建立完整發布計畫，未執行部署。
+
+原工具錯將 Admin 封裝內的未公開玩家交易模組，視為與 FarmTransaction 等同的開箱實作。修正為依實際 callable 職責部署與驗證；沒有將缺失的 `cards` 改成空陣列來放寬獎勵斷言，也沒有把 FarmTransaction 的完整獎勵測試取消。原始失敗報告、兩個原來源 ZIP 與作業目錄均保留。
+
+新的 Admin 契約直接走 `management.query('gameBalance')` 與 `mutate('saveMerchantConfig')`，檢查 5% 預設、自訂比例、revision、稽核、重播、舊編輯器保留及已發寶箱不變。路由測試讀取各現行來源的 `callables.cjs`，以隔離的 SDK 包裝驗證 Admin → adminAPI、開箱 → farmTransaction；另檢查 Admin dispatcher 沒有委派玩家交易。Function metadata 的 entryPoint 亦須符合目標名稱。
+
+本地重現以保留舊無卡片開箱模組的 Admin 來源，通過 5 項管理／路由測試；FarmTransaction 完整來源通過 33 項。正式來源仍由 Cloud Shell 下載後再跑同一套職責測試。沒有更動玩家掉落程式、機率、既有設定或發布順序。
