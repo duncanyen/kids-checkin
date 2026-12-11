@@ -1,0 +1,36 @@
+{
+  "farm-combat.cjs": [
+    {
+      "before": "raven:{health:50000,durationMs:120000,flightMs:0,item:null,penalty:0}",
+      "after": "raven:{health:50000,durationMs:120000,flightMs:0,item:'moonstones',penalty:0}"
+    }
+  ],
+  "chests.cjs": [
+    {
+      "before": "const Cards=require('./cards.cjs');",
+      "after": "const Cards=require('./cards.cjs');\nconst RavenLoot=require('./raven-loot-policy.cjs');"
+    },
+    {
+      "before": "if(kind==='raven')return[kind,{dropRate:100,coins:{enabled:true,min:1000,max:3000},items:[{itemId:'moonstones',quantity:1}]}];",
+      "after": "if(kind==='raven')return[kind,{dropRate:100,coins:{enabled:true,min:1000,max:3000},items:[]}];"
+    },
+    {
+      "before": "async function validate(value){",
+      "after": "async function validate(value,{monster=null}={}){"
+    },
+    {
+      "before": " const products=await catalog(),seen=new Set();",
+      "after": " RavenLoot.assertNewChestItems(monster,value.items);\n const products=await catalog(),seen=new Set();"
+    },
+    {
+      "before": "const monsters={};for(const kind of Object.keys(MONSTERS))monsters[kind]=await validate(raw.monsters?.[kind]??DEFAULTS[kind]);",
+      "after": "const monsters={};for(const kind of Object.keys(MONSTERS))monsters[kind]=RavenLoot.newChestConfig(kind,await validate(raw.monsters?.[kind]??DEFAULTS[kind]));"
+    }
+  ],
+  "management.cjs": [
+    {
+      "before": "const value=await Chests.validate(payload.config);",
+      "after": "const value=await Chests.validate(payload.config,{monster:kind});"
+    }
+  ]
+}

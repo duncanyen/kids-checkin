@@ -11,7 +11,7 @@ export function registerRavenAnimations(scene){
 }
 export class RavenEncounter extends BossEncounter{
  constructor(scene){
-  super(scene,{key:'raven',flying:true,name:'蝕月烏鴉',size:220,frameSize:256,config:{health:RAVEN_RULES.health,flightMs:0,durationMs:RAVEN_RULES.durationMs},travel:'land',attack:'fly',attackPhase:'circle',reward:'蝕月烏鴉寶箱',settle:id=>settleBackendBattle(id),lossText:'蝕月烏鴉飛離了村落。',destination:()=>({x:205,y:200})});
+  super(scene,{key:'raven',flying:true,name:'蝕月烏鴉',size:220,frameSize:256,config:{health:RAVEN_RULES.health,flightMs:0,durationMs:RAVEN_RULES.durationMs},travel:'land',attack:'fly',attackPhase:'circle',reward:'月光石',settle:id=>settleBackendBattle(id),lossText:'蝕月烏鴉飛離了村落。',destination:()=>({x:205,y:200})});
   this.core=scene.add.graphics().setDepth(29);this.phaseLabel=scene.add.text(195,140,'',{fontSize:'13px',color:'#fff1b6',backgroundColor:'#36263f',padding:{x:9,y:5}}).setOrigin(.5).setDepth(35);
   this.motion=()=>this.updateRaven();scene.events.on('postupdate',this.motion);onSceneExit(scene,()=>this.destroy());this.updateRaven();
  }

@@ -97,6 +97,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         const chests=data.chests,value=chests.monsters[kind];
         edit(`寶箱設定 · ${chests.names[kind]}`,fields=>{
             fields.append(node('p','新設定只套用到儲存後掉落的寶箱。金幣等機率抽整數；物品清單為每次開箱全部發放，沒有額外抽選。','full muted'));
+            if(kind==='raven')fields.append(node('p','勝利直接取得月光石 1 顆，不再放入新寶箱；舊寶箱依原內容發放。舊設定若只有月光石且未啟用金幣，新寶箱掉落率會視為 0%，請設定其他獎勵後再開放。','full muted'));
             const rate=input(fields,'dropRate','寶箱掉落機率（%）','number',value.dropRate);rate.min='0';rate.max='100';rate.step='0.01';
             const enabled=input(fields,'coinsEnabled','金幣獎勵','select',String(value.coins.enabled),true,{true:'啟用',false:'停用'});
             const min=input(fields,'coinMin','最少金幣（含）','number',value.coins.min),max=input(fields,'coinMax','最多金幣（含）','number',value.coins.max);
@@ -107,7 +108,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
                 const index=++serial,wrap=node('div',undefined,'chest-setting-row');wrap.dataset.chestItemRow='';
                 const label=node('label',`商品 ${index}`),select=node('select');select.required=true;select.setAttribute('aria-label',`寶箱商品 ${index}`);select.dataset.chestItem='';
                 const placeholder=node('option','請選擇商品');placeholder.value='';select.append(placeholder);
-                for(const item of chests.catalog){const option=node('option',item.name+(item.enabled?'':`（不可交付：${item.reason}）`));option.value=item.id;option.disabled=!item.enabled;option.title=item.reason;select.append(option);}
+                for(const item of chests.catalog){const directOnly=kind==='raven'&&item.id==='moonstones',reason=directOnly?'擊敗蝕月烏鴉直接取得，不放入其寶箱':item.reason;const option=node('option',item.name+(directOnly?'（勝利直接取得）':item.enabled?'':`（不可交付：${item.reason}）`));option.value=item.id;option.disabled=directOnly||!item.enabled;option.title=reason;select.append(option);}
                 select.value=row?.itemId||'';label.append(select);
                 const quantityLabel=node('label',`數量 ${index}`),quantity=node('input');quantity.type='number';quantity.required=true;quantity.min='1';quantity.step='1';quantity.value=String(row?.quantity||1);quantity.setAttribute('aria-label',`寶箱數量 ${index}`);quantity.dataset.chestQuantity='';quantityLabel.append(quantity);
                 const limit=()=>{quantity.max=String(chests.catalog.find(item=>item.id===select.value)?.maxQuantity||1000);};select.onchange=limit;limit();
