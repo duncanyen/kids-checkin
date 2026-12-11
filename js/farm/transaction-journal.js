@@ -1,8 +1,8 @@
 /** Scoped recovery pointers only. No credentials, balance, or client-awarded outcome. */
 export const JOURNAL_PREFIX='nexus.farm.journal.v1:';
 export const farmScope=c=>JSON.stringify([c.user?.docId||null,c.accountId,c.groupId]);
-const readonly=new Set(['listCards','getFarmTransactionResult','ensureFarm','ensureWelcome','listWeapons','getWeapon','listChests','getRefinementCapabilities','getWeaponDetails','previewRefinement','previewRefinementReset','getRefinementStats','getRefinementResult','getRefinementResetResult','settlePoultry','settleTarget']);
-const writes=new Set(['mergeCards','openChest','openChests','buyScene','buySceneAtPrice','setScene','collectEggs','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','searchGarden','stealEgg','claimWelcome','readMail','deleteMail','refineWeapon','resetRefinement']);
+const readonly=new Set(['getMerchantOrder','listCards','getFarmTransactionResult','ensureFarm','ensureWelcome','listWeapons','getWeapon','listChests','getRefinementCapabilities','getWeaponDetails','previewRefinement','previewRefinementReset','getRefinementStats','getRefinementResult','getRefinementResetResult','settlePoultry','settleTarget']);
+const writes=new Set(['acceptMerchantOrder','deliverMerchantOrder','mergeCards','openChest','openChests','buyScene','buySceneAtPrice','setScene','collectEggs','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','searchGarden','stealEgg','claimWelcome','readMail','deleteMail','refineWeapon','resetRefinement']);
 export const recoverableCommand=(action,p={})=>writes.has(action)||action==='homeEncounter'&&p.collectWhenClear===true||action==='visitEncounter'&&p.stealWhenClear===true;
 export const readOnlyCommand=action=>readonly.has(action);
 // Pure battle commands use the server's page/session and idempotent settlement.

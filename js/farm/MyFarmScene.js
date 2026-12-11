@@ -1,3 +1,4 @@
+import {mountMerchantNPC} from './merchant-npc.js';
 import {CapybaraEncounter} from './capybara.js';
 import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
@@ -242,6 +243,7 @@ export default class MyFarmScene extends Phaser.Scene {
         this.registry.events.on('changedata-myFarmData', onFarm);
         this.registry.events.on('changedata-farmLoadState', onState);
         this.registry.events.on('setdata', onFirst);
+        mountMerchantNPC(this);
         apply(this.registry.get('myFarmData'));
         showState(this.registry.get('farmLoadState'));
         this.unsubscribe = () => {
