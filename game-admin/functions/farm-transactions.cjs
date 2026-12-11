@@ -3,10 +3,11 @@ const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
 const Merchant=require('./merchant-orders.cjs');
+const MerchantBonus=require('./merchant-chest-bonus.cjs');
 const {reuseTransactionReads}=require('./transaction-reads.cjs');
 const {assertBattlePage,changeBattlePage}=require('./battle-page.cjs');
 const pendingBattleOf=session=>session&&!session.result?{...session}:null;
-function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabled=()=>false,prepareProgress=null}){
+function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabled=()=>false,stoneRewards=null,prepareProgress=null,merchantBonusTestEnvironment=false,merchantBonusRandomInt=null}){
  let models;
  const load=()=>models||=Promise.all([import('./game/poultry.js'),import('./game/inventory-core.js'),import('./game/combat-rules.js'),import('./game/poultry-housing.js'),import('./game/gorilla-rules.js'),import('./game/giant-rules.js'),import('./game/cobra-rules.js'),import('./game/mole-rules.js'),import('./game/combat-progress.js'),import('./game/garden-core.js'),import('./game/guard-dog-core.js'),import('./game/ranking-core.js'),import('./game/save-core.js'),import('./game/farm-scenes-core.js'),import('./game/combat-damage.js')]);
  const positive=value=>D.integer(value,1,1000);
@@ -25,6 +26,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
   // 交易重試沿用相同雞隻 ID／疾病亂數，避免 Firestore 重試重新抽獎。
   const ids=qty&&qty<=20?Array.from({length:qty},()=>crypto.randomUUID()):[];
   const rolls=Array.from({length:20},()=>random()),damageSeed=crypto.randomBytes(16).toString('hex');
+  const merchantDraw=MerchantBonus.sampler({randomInt:merchantBonusRandomInt,testEnvironment:merchantBonusTestEnvironment});
   return db.runTransaction(async transaction=>{
    const t=reuseTransactionReads(transaction);
    if(!await enabled(t))D.fail('failed-precondition','共用交易正在維護');
@@ -64,7 +66,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     const fresh=save.initialFarm(stamp),response={result:fresh,serverNow:stamp};t.create(farmRef,{farm:fresh});t.create(creation,{groupId:actor.groupId,accountId:actor.accountId,createdAt:stamp});t.create(receiptRef,{fingerprint,response,createdAt:stamp});return response;
    }
    const farm=requireFarm(owner.data()?.farm),session=sessionSnapshot.data()||null;
-   if(action==='getMerchantOrder'){const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session});m.commit();return{serverNow:stamp,result:m.result};}
+   if(action==='getMerchantOrder'){const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session,stoneRewards});m.commit();return{serverNow:stamp,result:m.result};}
    if(action==='listChests')return{serverNow:stamp,result:await Chests.list({db,t,actor,status:p.status,cursor:p.cursor})};
    if(!['openChest','openChests'].includes(action))assertBattlePage(session,p.battlePageId);
    if(!save.isFarmSave(farm))D.fail('failed-precondition','存檔資料不完整，停止交易');
@@ -121,11 +123,11 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     return result;
    };
    if(['acceptMerchantOrder','deliverMerchantOrder'].includes(action)){
-    const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session});patch=m.patch;result=m.result;mailWrites.push(m.commit);
+    const m=await Merchant.prepare({db,t,actor,farm,stamp,action,p,session,stoneRewards});patch=m.patch;result=m.result;mailWrites.push(m.commit);
    }else if(action==='openChest'){
-    const opened=await Chests.open({db,t,actor,farm,id:p.chestId,stamp,roll:rolls[19],blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
+    const opened=await Chests.open({db,t,actor,farm,merchantDraw,id:p.chestId,stamp,roll:rolls[19],blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
    }else if(action==='openChests'){
-    const opened=await Chests.openMany({db,t,actor,farm,ids:p.chestIds,stamp,rolls,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
+    const opened=await Chests.openMany({db,t,actor,farm,merchantDraw,ids:p.chestIds,stamp,rolls,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
    }else if(combatActions.includes(action)){
     // 切換雞舍時仍可能需要先結算舊戰鬥；任何損失都必須使用原戰鬥目標，不能套到新雞舍。
     const target=session&&!session.result?await readTarget(session.targetGroupId,session.targetAccountId,true):action==='homeEncounter'&&p.collectWhenClear===true?await readTarget(actor.groupId,actor.accountId):await readTarget(p.targetGroupId||actor.groupId,p.targetAccountId||actor.accountId);

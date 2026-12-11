@@ -97,7 +97,14 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         const merchant=kind==='merchant',chests=merchant?{...data.chests,names:{merchant:'商人寶箱'},revision:data.merchant.revision}:data.chests,value=merchant?{...data.merchant.chest,dropRate:100}:chests.monsters[kind];
         edit(`寶箱設定 · ${chests.names[kind]}`,fields=>{
             fields.append(node('p','新設定只套用到儲存後掉落的寶箱。金幣等機率抽整數；物品清單為每次開箱全部發放，沒有額外抽選。','full muted'));
-            if(merchant){input(fields,'merchantEnabled','新商人訂單','select',String(data.merchant.enabled),true,{true:'開放新訂單',false:'暫停新訂單'});const count=input(fields,'chestCount','完成委託額外發放寶箱數','number',data.merchant.chestCount);count.min='0';count.max='5';count.step='1';fields.append(node('p','每日 06:00 換日；三種蛋各自隨機收購 2～5 顆；收購款為商店蛋價的 2 倍。寶箱不附加圖鑑卡或精煉石。調整不影響已開出的訂單。','full muted'));}
+            if(merchant){input(fields,'merchantEnabled','新商人訂單','select',String(data.merchant.enabled),true,{true:'開放新訂單',false:'暫停新訂單'});const count=input(fields,'chestCount','完成委託額外發放寶箱數','number',data.merchant.chestCount);count.min='0';count.max='5';count.step='1';fields.append(node('p','每日 06:00 換日；三種蛋各自隨機收購 2～5 顆；收購款為商店蛋價的 2 倍。額外獎勵每箱最多一種，圖鑑卡與精煉石不會同時附加；精煉石仍須符合農場准入。收購報酬保留原委託內容；額外獎勵依寶箱取得時設定。','full muted'));}
+            if(merchant){
+                const bonus=data.merchant.bonus||{enabled:true,chanceBp:500,cardShareBp:5000};
+                input(fields,'bonusEnabled','額外圖鑑卡／精煉石','select',String(bonus.enabled),true,{true:'啟用合計抽選',false:'停用額外獎勵'});
+                const chance=input(fields,'bonusChance','每箱額外獎勵合計機率（%）','number',bonus.chanceBp/100);chance.min='0';chance.max='100';chance.step='0.01';
+                const share=input(fields,'bonusCardShare','中獎後圖鑑卡比例（%）','number',bonus.cardShareBp/100);share.min='0';share.max='100';share.step='0.01';
+                const hint=node('p',undefined,'full muted'),update=()=>{hint.textContent=`中獎後精煉石比例 ${100-Number(share.value)}%；每箱最多一張卡或一顆精煉石。僅從該農場已開放的來源抽選；若只開放一種，抽中後由該種類發放。卡種及階級沿用圖鑑設定；只套用新取得的寶箱；已發出的寶箱不補抽。`;};share.oninput=update;update();fields.append(hint);
+            }
             const rate=input(fields,'dropRate','寶箱掉落機率（%）','number',value.dropRate);rate.min='0';rate.max='100';rate.step='0.01';if(merchant){rate.disabled=true;rate.closest('label')?.setAttribute('hidden','');}
             const enabled=input(fields,'coinsEnabled','金幣獎勵','select',String(value.coins.enabled),true,{true:'啟用',false:'停用'});
             const min=input(fields,'coinMin','最少金幣（含）','number',value.coins.min),max=input(fields,'coinMax','最多金幣（含）','number',value.coins.max);
@@ -118,7 +125,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
             items.append(button('新增物品',()=>add()));
             fields.append(node('p','限時護衛犬租約、場景及升級服務目前沒有寶箱交付流程；選單已標示並停用。雞隻與道具在開箱時仍檢查雞舍／倉庫容量。','full muted'));
             input(fields,'reason','寶箱設定修改原因','textarea','');
-        },(v,form)=>{const chest={dropRate:merchant?100:Number(v.dropRate),coins:{enabled:v.coinsEnabled==='true',min:Number(v.coinMin),max:Number(v.coinMax)},items:[...form.querySelectorAll('[data-chest-item-row]')].map(row=>({itemId:row.querySelector('[data-chest-item]').value,quantity:Number(row.querySelector('[data-chest-quantity]').value)}))};return{action:merchant?'saveMerchantConfig':'saveChestConfig',value:{...(merchant?{}:{monster:kind}),expectedRevision:chests.revision,reason:v.reason,config:merchant?{enabled:v.merchantEnabled==='true',chestCount:Number(v.chestCount),chest}:chest}};},`確認更新「${chests.names[kind]}」之後掉落的寶箱？既有寶箱內容保持原樣。`);
+        },(v,form)=>{const chest={dropRate:merchant?100:Number(v.dropRate),coins:{enabled:v.coinsEnabled==='true',min:Number(v.coinMin),max:Number(v.coinMax)},items:[...form.querySelectorAll('[data-chest-item-row]')].map(row=>({itemId:row.querySelector('[data-chest-item]').value,quantity:Number(row.querySelector('[data-chest-quantity]').value)}))};return{action:merchant?'saveMerchantConfig':'saveChestConfig',value:{...(merchant?{}:{monster:kind}),expectedRevision:chests.revision,reason:v.reason,config:merchant?{enabled:v.merchantEnabled==='true',chestCount:Number(v.chestCount),chest,bonus:{enabled:v.bonusEnabled==='true',chanceBp:Math.round(Number(v.bonusChance)*100),cardShareBp:Math.round(Number(v.bonusCardShare)*100)}}:chest}};},`確認更新「${chests.names[kind]}」之後掉落的寶箱？既有寶箱內容保持原樣。`);
     }
     function editEncounter(kind){
         const settings=data.encounters,value=settings.monsters[kind],milestone=['cobra','giant','mole'].includes(kind);

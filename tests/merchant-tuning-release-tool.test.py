@@ -6,6 +6,8 @@ def load(name,p):
  spec=importlib.util.spec_from_file_location(name,p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 R=load('merchant_tuning_release',ROOT/'scripts/release-egg-merchants-tuning.py')
 V1='63fbccc434731b956f61931899c0a0eb168b41ba'
+V2='cf62e8599b229275d15836ab2833f8a5cf991bcf'
+def v2(file):return subprocess.check_output(['git','show',V2+':'+file],cwd=ROOT)
 def old(file):return subprocess.check_output(['git','show',V1+':'+file],cwd=ROOT)
 def baseline():return {'merchant-orders.cjs':old('game-admin/functions/merchant-orders.cjs'),'game/merchant-core.js':old('js/farm/merchant-core.js'),'preserve-other-policy.cjs':b'module.exports={preserveExistingEconomy:true};'}
 def zipped(files):
@@ -27,7 +29,7 @@ class TuningRelease(unittest.TestCase):
   before=baseline();after,manifest=R.patch_archive(zipped(before),R.SPEC['patches'],Helper,'gameOpsFarmTransaction')
   self.assertEqual(set(before),set(manifest))
   with zipfile.ZipFile(io.BytesIO(after)) as z:
-   self.assertEqual(z.read('merchant-orders.cjs'),(ROOT/'game-admin/functions/merchant-orders.cjs').read_bytes());self.assertEqual(z.read('game/merchant-core.js'),(ROOT/'js/farm/merchant-core.js').read_bytes());self.assertEqual(z.read('preserve-other-policy.cjs'),before['preserve-other-policy.cjs'])
+   self.assertEqual(z.read('merchant-orders.cjs'),v2('game-admin/functions/merchant-orders.cjs'));self.assertEqual(z.read('game/merchant-core.js'),v2('js/farm/merchant-core.js'));self.assertEqual(z.read('preserve-other-policy.cjs'),before['preserve-other-policy.cjs'])
  def test_unknown_source_stops(self):
   files=baseline();files['merchant-orders.cjs']=files['merchant-orders.cjs'].replace(b'quantity:3',b'quantity:7')
   with self.assertRaisesRegex(R.Stop,'UNREVIEWED_SOURCE_CONTEXT'):R.patch_archive(zipped(files),R.SPEC['patches'],Helper,'gameOpsAdmin')
@@ -36,11 +38,11 @@ class TuningRelease(unittest.TestCase):
   with self.assertRaisesRegex(R.Stop,'UNREVIEWED_SOURCE_CONTEXT'):R.patch_archive(after,R.SPEC['patches'],Helper,'gameOpsAdmin')
  def test_four_pinned_player_files(self):
   self.assertEqual(set(R.PLAYER_FILES),{'js/farm/merchant-core.js','js/farm/merchant-ui.js','js/farm/merchant-npc.js','js/farm/client-release.js'})
-  for name,digest in R.PLAYER_FILES.items():self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),digest)
+  for name,digest in R.PLAYER_FILES.items():self.assertEqual(hashlib.sha256(v2(name)).hexdigest(),digest)
  def test_bounded_hosting_and_new_cache_key(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'hosting.py';p.write_text(R.HOSTING_SOURCE.replace('__MERCHANT_CANDIDATE__','b'*40));h=load('tuning_hosting_test',p)
-   self.assertEqual(h.apply_patch('management.js',old('game-admin/site/management.js')),(ROOT/'game-admin/site/management.js').read_bytes())
+   self.assertEqual(h.apply_patch('management.js',old('game-admin/site/management.js')),v2('game-admin/site/management.js'))
    self.assertIn(b'egg-merchants-tuning-v2',h.apply_patch('app.js',b"import {createManagementUI} from './management.js?v=old';"))
    self.assertIn(b'egg-merchants-tuning-v2',h.apply_patch('index.html',b'<script type="module" src="app.js?v=old"></script>'))
  def test_v1_attempt_markers_do_not_block_v2(self):

@@ -104,7 +104,7 @@ function createManagement({db,now}){
             const reason=D.text(payload.reason,500);
             if(action==='saveMerchantConfig'){
                 const ref=db.doc(Merchant.CONFIG),old=await t.get(ref);requireVersion(old.data(),payload.expectedRevision);
-                before=old.data()||null;after={...await Merchant.validateConfig(payload.config),revision:(old.data()?.revision||0)+1,updatedAt:stamp,updatedBy:uid};target=ref.path;
+                before=old.data()||null;after={...await Merchant.validateConfig({...payload.config,bonus:payload.config?.bonus===undefined?old.data()?.bonus:payload.config?.bonus}),revision:(old.data()?.revision||0)+1,updatedAt:stamp,updatedBy:uid};target=ref.path;
                 commit=()=>t.set(ref,after);response={revision:after.revision};
             }else if(action==='savePlayerControl'||action==='adjustPlayerCoins'){
                 const player=await t.get(db.doc('users/'+D.id(payload.uid)));if(!player.exists)D.fail('not-found','找不到玩家');

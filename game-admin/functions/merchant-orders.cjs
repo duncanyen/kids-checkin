@@ -1,5 +1,6 @@
 /** Daily merchant orders. All reads finish before the returned commit is called. */
 const D=require('./domain.cjs'),Chests=require('./chests.cjs'),crypto=require('node:crypto');
+const Bonus=require('./merchant-chest-bonus.cjs');
 const CONFIG='ops_game_config/merchant-orders';
 const load=()=>Promise.all([import('./game/merchant-core.js'),import('./game/poultry.js')]);
 const scope=a=>D.hash(JSON.stringify([a.uid,a.groupId,a.accountId]));
@@ -8,10 +9,10 @@ async function validateConfig(value){
  if(typeof value?.enabled!=='boolean')D.fail('invalid-argument','商人開關格式不正確');
  const chestCount=D.integer(value.chestCount,0,5);
  const chest=await Chests.validate({...value.chest,dropRate:chestCount?100:0});
- return {enabled:value.enabled,chestCount,chest};
+ return {enabled:value.enabled,chestCount,chest,bonus:Bonus.validate(value.bonus)};
 }
-async function config(db,t){const s=await (t?t.get(db.doc(CONFIG)):db.doc(CONFIG).get());const v=s.data();return v?{...await validateConfig(v),revision:count(v.revision)}:{enabled:false,chestCount:0,chest:{dropRate:0,coins:{enabled:false,min:0,max:0},items:[]},revision:0};}
-async function prepare({db,t,actor,farm,stamp,action,p={},session}){
+async function config(db,t){const s=await (t?t.get(db.doc(CONFIG)):db.doc(CONFIG).get());const v=s.data();return v?{...await validateConfig(v),revision:count(v.revision)}:{enabled:false,chestCount:0,chest:{dropRate:0,coins:{enabled:false,min:0,max:0},items:[]},revision:0,bonus:Bonus.validate()};}
+async function prepare({db,t,actor,farm,stamp,action,p={},session,stoneRewards=null}){
  const [M,P]=await load(),day=M.merchantDay(stamp),ref=db.doc(`ops_farm_merchant_orders/${scope(actor)}/days/${day}`),snap=await t.get(ref);
  let order=snap.data(),patch={},write=()=>{};
  if(action!=='getMerchantOrder'&&p.day!==day)D.fail('failed-precondition','商人任務已換日，請重新查看今日任務');
@@ -43,6 +44,9 @@ async function prepare({db,t,actor,farm,stamp,action,p={},session}){
   if(order.status==='accepted'){
    if(order.requirements.some(r=>!Number.isSafeInteger(farm[r.eggKey])||farm[r.eggKey]<r.quantity||count(order.eligibleEggs?.[r.eggKey])<r.quantity))D.fail('failed-precondition',M.MERCHANT_DIALOGUE.short);
    if(farm.chestCount!==undefined&&!Number.isSafeInteger(farm.chestCount)||farm.chestCount<0||!Number.isSafeInteger(farm.coins)||!Number.isSafeInteger(farm.coins+order.coins)||!Number.isSafeInteger(count(farm.chestCount)+order.chestCount))D.fail('failed-precondition','農場資產數值異常');
+   const bonusConfig=order.chestCount?await config(db,t):null;
+   const captured=bonusConfig?await Bonus.capture({db,t,actor,stamp,config:bonusConfig.bonus,stoneRewards}):null;
+   const bonusSnapshot=captured?{...captured,configRevision:bonusConfig.revision}:null;
    const boxes=Array.from({length:order.chestCount},(_,i)=>{const id=D.hash(scope(actor)+':'+day+':'+i);return db.doc(Chests.ownerPath(actor)+'/'+id);});
    const existing=await Promise.all(boxes.map(r=>t.get(r)));
    if(existing.some(s=>s.exists))D.fail('failed-precondition','商人寶箱收據需要核對，未重複發放');
@@ -52,11 +56,11 @@ async function prepare({db,t,actor,farm,stamp,action,p={},session}){
    patch['farm.coins']=farm.coins+order.coins;patch['farm.chestCount']=count(farm.chestCount)+order.chestCount;
    patch['farm.merchantOrderDay']=day;patch['farm.merchantOrderStatus']='completed';
    order={...order,eligibleEggs,status:'completed',completedAt:stamp,boxIds:boxes.map(r=>r.id)};
-   write=()=>{t.set(ref,order);for(const r of boxes)t.create(r,{id:r.id,uid:actor.uid,groupId:actor.groupId,accountId:actor.accountId,monster:'merchant',source:'merchant-order',merchantId:order.merchantId,orderDay:day,droppedAt:stamp,configRevision:order.configRevision,status:'unopened',snapshot:order.chest});};
+   write=()=>{t.set(ref,order);for(const r of boxes)t.create(r,{id:r.id,uid:actor.uid,groupId:actor.groupId,accountId:actor.accountId,monster:'merchant',source:'merchant-order',merchantId:order.merchantId,orderDay:day,droppedAt:stamp,configRevision:order.configRevision,status:bonusSnapshot?Bonus.UNOPENED:'unopened',snapshot:order.chest,...(bonusSnapshot?{merchantBonus:Bonus.forBox(bonusSnapshot,stamp)}:{})});};
   }
  }
  // Do not disclose chest contents or private reward snapshots to the client.
- const {chest,...publicOrder}=order;
+ const {chest,bonusSnapshot,...publicOrder}=order;
  return {patch,result:{order:publicOrder},commit:write};
 }
 /** Track only server-confirmed gains, and clamp eligible stock when eggs are spent.
