@@ -60,3 +60,31 @@ historical Git app/index/management, which would remove newer Admin features.
 - Offline source overlay verified every unrelated module byte-for-byte.
 
 These are local isolated checks, not a production or Firestore Emulator run.
+
+## Formal release preparation
+
+`release-raven-direct-drop.py` pins implementation commit
+`cf576d475764aeafe7ac01b3279fde63d0bc7749` and player baseline
+`cdc059d7b6b07ac792bcc4ec83f9791773e0ec13`.
+
+The authorized sequence is existing FarmTransaction/Admin endpoints in both
+retained regions (four Functions), a bounded three-file Admin Hosting overlay,
+then two player files. It downloads and patches each live Function archive,
+verifies its complete source manifest and unchanged config/invoker policy,
+preserves all other Functions, and binds current control documents, Rules and
+project IAM. The raw stored raven chest configuration remains unchanged; only
+runtime effective NEW chest generation and future admin validation are corrected.
+It performs no historical player migration or compensation.
+
+The Hosting overlay changes only management.js chest-editor guidance/options and
+app/index cache references. It preserves current card management, playtime,
+report features, other hosted files and Hosting configuration. The prior Hosting
+version, original Function archives and previous main commit remain in evidence.
+No automated rollback is attempted; legacy issued chest snapshots remain valid.
+
+Twelve offline release tests passed, covering missing globals, exact module/new
+file bindings, live source preservation, preparation with zero cloud mutations,
+uncertain-update stopping, source/hosting protection, preservation of stored old
+chest settings, and final postcheck completeness. Actual isolated Git index
+preparation and hash validation of both player artifacts passed without a main
+push. These checks do not constitute production deployment or browser acceptance.
