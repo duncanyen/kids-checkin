@@ -6,7 +6,7 @@ export const MERCHANTS=Object.freeze([
  {id:'rabbit',name:'小兔',joke:'我一直提醒自己別把蛋當紅蘿蔔，還好今天沒有帶錯籃子。'},
  {id:'otter',name:'小乖',joke:'你問我為什麼一直坐在這裡？因為雞蛋還沒有收夠！'}
 ]);
-export const MERCHANT_DIALOGUE=Object.freeze({offer:'今天想向你收購這三種雞蛋，各三顆。準備好後，再來找我吧！',accepted:'任務完成了嗎？是否要繳交成果',short:'再加油一點，你很快就可以完成這項任務的。',success:'你表現的太棒了，我就知道你一定可以完成這項任務',complete:'今日任務已完成，明天請早',joke:'你是想要我講笑話是嗎？'});
+export const MERCHANT_DIALOGUE=Object.freeze({offer:'今天想向你收購這三種雞蛋，數量都列在下方。準備好後，再來找我吧！',accepted:'任務完成了嗎？是否要繳交成果',short:'再加油一點，你很快就可以完成這項任務的。',success:'你表現的太棒了，我就知道你一定可以完成這項任務',complete:'今日任務已完成，明天請早',joke:'你是想要我講笑話是嗎？'});
 const DAY=86400000,SHIFT=7200000,ANCHOR=Math.floor((Date.parse('2026-12-10T22:00:00Z')+SHIFT)/DAY);
 export const merchantDay=now=>new Date(now+SHIFT).toISOString().slice(0,10);
 export const merchantExpires=now=>(Math.floor((now+SHIFT)/DAY)+1)*DAY-SHIFT;
