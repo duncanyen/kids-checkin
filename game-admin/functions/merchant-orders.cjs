@@ -1,5 +1,5 @@
 /** Daily merchant orders. All reads finish before the returned commit is called. */
-const D=require('./domain.cjs'),Chests=require('./chests.cjs');
+const D=require('./domain.cjs'),Chests=require('./chests.cjs'),crypto=require('node:crypto');
 const CONFIG='ops_game_config/merchant-orders';
 const load=()=>Promise.all([import('./game/merchant-core.js'),import('./game/poultry.js')]);
 const scope=a=>D.hash(JSON.stringify([a.uid,a.groupId,a.accountId]));
@@ -21,10 +21,12 @@ async function prepare({db,t,actor,farm,stamp,action,p={},session}){
   const c=await config(db,t),breeds=M.ownedMerchantBreeds(farm,stamp).filter(b=>P.BREEDS[b]);
   if(!c.enabled||breeds.length<3)return {patch,result:{order:null},commit:write};
   const selected=breeds.sort((a,b)=>D.hash(scope(actor)+day+a).localeCompare(D.hash(scope(actor)+day+b))).slice(0,3);
-  const requirements=selected.map(breed=>{const b=P.BREEDS[breed];return {breed,eggKey:b.eggKey,name:b.eggName,icon:b.eggIcon,quantity:3,unitPrice:b.eggPrice};});
-  const coins=requirements.reduce((n,r)=>n+r.unitPrice*r.quantity*3,0);
+  // Old cached clients still display fixed 3x / three eggs. Keep their quotes consistent until refresh.
+  const multiplier=p.quoteProtocol===2?2:3;
+  const requirements=selected.map(breed=>{const b=P.BREEDS[breed];return {breed,eggKey:b.eggKey,name:b.eggName,icon:b.eggIcon,quantity:p.quoteProtocol===2?crypto.randomInt(2,6):3,unitPrice:b.eggPrice};});
+  const coins=requirements.reduce((n,r)=>n+r.unitPrice*r.quantity*multiplier,0);
   if(!Number.isSafeInteger(coins)||coins<=0)D.fail('failed-precondition','雞蛋收購價格未確認');
-  order={day,merchantId:M.merchantAt(stamp).id,status:'offered',requirements,coins,chestCount:c.chestCount,chest:c.chest,configRevision:c.revision,createdAt:stamp,expiresAt:M.merchantExpires(stamp)};
+  order={day,merchantId:M.merchantAt(stamp).id,status:'offered',priceMultiplier:multiplier,requirements,coins,chestCount:c.chestCount,chest:c.chest,configRevision:c.revision,createdAt:stamp,expiresAt:M.merchantExpires(stamp)};
   write=()=>t.create(ref,order);
  }
  if(stamp>=order.expiresAt)D.fail('failed-precondition','商人任務已過期，請重新查看');

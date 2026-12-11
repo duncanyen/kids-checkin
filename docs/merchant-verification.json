@@ -1,57 +1,95 @@
 {
-  "unitAndRegressionTests": {
-    "passed": 47,
-    "failed": 0
+  "previousRelease": {
+    "status": "EGG_MERCHANTS_RELEASE_VERIFIED",
+    "publicationCommit": "539a04eaf4b995347d76c00555b033fc268abe05",
+    "evidence": "user-provided Cloud Shell log",
+    "verificationBeforeTuning": {
+      "unitAndRegressionTests": {
+        "passed": 47,
+        "failed": 0
+      },
+      "browser": {
+        "engine": "Chromium / Phaser",
+        "productionMerchantModules": true,
+        "backend": "mock",
+        "mobileWidths": [
+          390,
+          320
+        ],
+        "stationaryNPC": true,
+        "localJokesNoRequests": true,
+        "adminFormPassed": true,
+        "sceneCleanupPassed": true,
+        "eligibleEggProgressPassed": true
+      },
+      "deployed": false,
+      "productionDataWrites": false,
+      "previousVersionVerification": {
+        "currentSourceIncrementalTests": {
+          "passed": 14,
+          "failed": 0
+        },
+        "firestoreEmulator": {
+          "project": "demo-egg-merchants",
+          "concurrentDeliveries": 5,
+          "committedDelivery": 1,
+          "createdBoxes": 2,
+          "transactionCalls": 9,
+          "transactionCallbacks": 13,
+          "observedSDKRetries": 4,
+          "duplicateOpenPreserved": true,
+          "expiredDeliveryPreserved": true
+        }
+      },
+      "merchantTestsPassed": 19,
+      "latestAcquisitionRuleEmulatorRetested": true,
+      "latestAcquisitionRuleLiveSourceRetested": false,
+      "firestoreEmulator": {
+        "project": "demo-egg-merchants",
+        "concurrentDeliveries": 5,
+        "committedDelivery": 1,
+        "createdBoxes": 2,
+        "transactionCalls": 9,
+        "transactionCallbacks": 14,
+        "observedSDKRetries": 5,
+        "postAcceptHarvestOnlyVerified": true,
+        "repeatedHarvestDoesNotDoubleCount": true,
+        "duplicateOpenPreserved": true,
+        "expiredDeliveryPreserved": true
+      },
+      "releaseToolOfflineTestsPassed": 6,
+      "productionDeploymentExecuted": false
+    }
   },
-  "browser": {
-    "engine": "Chromium / Phaser",
-    "productionMerchantModules": true,
-    "backend": "mock",
-    "mobileWidths": [
+  "currentCandidate": {
+    "name": "merchant-tuning-v2",
+    "deployed": false,
+    "mainPushed": false,
+    "productionDataWrites": false,
+    "unitAndRegressionTestsPassed": 49,
+    "merchantTestsPassed": 21,
+    "browserWidths": [
       390,
       320
     ],
-    "stationaryNPC": true,
-    "localJokesNoRequests": true,
-    "adminFormPassed": true,
-    "sceneCleanupPassed": true,
-    "eligibleEggProgressPassed": true
-  },
-  "deployed": false,
-  "productionDataWrites": false,
-  "previousVersionVerification": {
-    "currentSourceIncrementalTests": {
-      "passed": 14,
-      "failed": 0
-    },
-    "firestoreEmulator": {
-      "project": "demo-egg-merchants",
+    "floatingStatusRemoved": true,
+    "singleNameHeader": true,
+    "completionCaptionRemoved": true,
+    "newPriceMultiplier": 2,
+    "quantityRangePerBreed": [
+      2,
+      5
+    ],
+    "previousOrdersPreserved": true,
+    "emulator": {
+      "passed": true,
       "concurrentDeliveries": 5,
       "committedDelivery": 1,
-      "createdBoxes": 2,
       "transactionCalls": 9,
-      "transactionCallbacks": 13,
-      "observedSDKRetries": 4,
-      "duplicateOpenPreserved": true,
-      "expiredDeliveryPreserved": true
-    }
-  },
-  "merchantTestsPassed": 19,
-  "latestAcquisitionRuleEmulatorRetested": true,
-  "latestAcquisitionRuleLiveSourceRetested": false,
-  "firestoreEmulator": {
-    "project": "demo-egg-merchants",
-    "concurrentDeliveries": 5,
-    "committedDelivery": 1,
-    "createdBoxes": 2,
-    "transactionCalls": 9,
-    "transactionCallbacks": 14,
-    "observedSDKRetries": 5,
-    "postAcceptHarvestOnlyVerified": true,
-    "repeatedHarvestDoesNotDoubleCount": true,
-    "duplicateOpenPreserved": true,
-    "expiredDeliveryPreserved": true
-  },
-  "releaseToolOfflineTestsPassed": 6,
-  "productionDeploymentExecuted": false
+      "transactionCallbacks": 14,
+      "observedSDKRetries": 5
+    },
+    "cachedClientQuotesCompatible": true,
+    "releaseToolOfflineTestsPassed": 7
+  }
 }

@@ -97,7 +97,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         const merchant=kind==='merchant',chests=merchant?{...data.chests,names:{merchant:'商人寶箱'},revision:data.merchant.revision}:data.chests,value=merchant?{...data.merchant.chest,dropRate:100}:chests.monsters[kind];
         edit(`寶箱設定 · ${chests.names[kind]}`,fields=>{
             fields.append(node('p','新設定只套用到儲存後掉落的寶箱。金幣等機率抽整數；物品清單為每次開箱全部發放，沒有額外抽選。','full muted'));
-            if(merchant){input(fields,'merchantEnabled','新商人訂單','select',String(data.merchant.enabled),true,{true:'開放新訂單',false:'暫停新訂單'});const count=input(fields,'chestCount','完成委託額外發放寶箱數','number',data.merchant.chestCount);count.min='0';count.max='5';count.step='1';fields.append(node('p','每日 06:00 換日；三種蛋各三顆；收購款為商店蛋價的 3 倍。寶箱不附加圖鑑卡或精煉石。調整不影響已開出的訂單。','full muted'));}
+            if(merchant){input(fields,'merchantEnabled','新商人訂單','select',String(data.merchant.enabled),true,{true:'開放新訂單',false:'暫停新訂單'});const count=input(fields,'chestCount','完成委託額外發放寶箱數','number',data.merchant.chestCount);count.min='0';count.max='5';count.step='1';fields.append(node('p','每日 06:00 換日；三種蛋各自隨機收購 2～5 顆；收購款為商店蛋價的 2 倍。寶箱不附加圖鑑卡或精煉石。調整不影響已開出的訂單。','full muted'));}
             const rate=input(fields,'dropRate','寶箱掉落機率（%）','number',value.dropRate);rate.min='0';rate.max='100';rate.step='0.01';if(merchant){rate.disabled=true;rate.closest('label')?.setAttribute('hidden','');}
             const enabled=input(fields,'coinsEnabled','金幣獎勵','select',String(value.coins.enabled),true,{true:'啟用',false:'停用'});
             const min=input(fields,'coinMin','最少金幣（含）','number',value.coins.min),max=input(fields,'coinMax','最多金幣（含）','number',value.coins.max);
