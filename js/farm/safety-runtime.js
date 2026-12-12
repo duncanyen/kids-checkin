@@ -18,35 +18,46 @@ export function createFarmSafetyRuntime({context,request,page,storage=localStora
  function scheduleRecovery(){
   if(closed||recoveryTimer!==null||recoveryAttempts>=recoveryDelays.length||blocked!=='recovery')return;
   recoveryTimer=setTimeout(async()=>{recoveryTimer=null;if(closed||blocked!=='recovery')return;recoveryAttempts++;
-   try{await recover();}catch(error){notify(error);if(blocked==='recovery')ui.sync?.('連線恢復中，部分操作暫時無法使用');}
+   try{await recover();}catch(error){notify(error);}
    if(blocked==='recovery')scheduleRecovery();
   },recoveryDelays[recoveryAttempts]);recoveryTimer?.unref?.();
  }
  function showRecovery(){
-  if(blocked&&blocked!=='recovery')return;
+  if(closed||blocked&&blocked!=='recovery')return;
   if(blocked!=='recovery')recoveryAttempts=0;blocked='recovery';
-  ui.sync?.('正在同步遊戲資料…');scheduleRecovery();
+  // Receipt checks are background work, not a persistent homepage loading state.
+  scheduleRecovery();
  }
  function recoveryFinished(){
   clearRecoveryTimer();recoveryAttempts=0;ui.sync?.(null);
   if(blocked==='recovery'){blocked=null;initialized=null;events.dispatchEvent(new CustomEvent('nexus-farm-sync-ready'));}
  }
  function showUpdate(){blocked='update';onPause();ui.show('遊戲需要更新','請先更新遊戲程式再繼續。未完成交易會保留原編號；不會清除登入、存檔或自動建立新交易。',[{label:'檢查並更新',run:update}]);}
- function notify(error){if(requiresFarmUpdate(error))showUpdate();else if(staleFarmPage(error)){blocked='stale';onPause();ui.show('此遊戲頁面已失效','其他分頁或裝置已開啟遊戲。舊戰鬥不會恢復，也不會補發獎勵。未完成的操作會在背景確認。',[{label:'重新進入遊戲',run:update}]);}else if(error?.code==='ops/recovery-pending')showRecovery();}
+ function notify(error){if(closed)return;if(requiresFarmUpdate(error))showUpdate();else if(staleFarmPage(error)){blocked='stale';onPause();ui.show('此遊戲頁面已失效','其他分頁或裝置已開啟遊戲。舊戰鬥不會恢復，也不會補發獎勵。未完成的操作會在背景確認。',[{label:'重新進入遊戲',run:update}]);}else if(error?.code==='ops/recovery-pending')showRecovery();}
  async function recover(){
+  if(closed)return false;
   if(restoring)return restoring;
   restoring=(async()=>{
    // Do not recover requests that this page is still legitimately executing.
    scope();const rows=journal.importLegacy().filter(row=>!activeIds.has(row.id));if(rows.length>100)throw Error('待同步資料過多，請保留資料並聯絡管理員');
+   const errors=[];
    for(const row of rows){
-    const response=await raw('getFarmTransactionResult',{transactionId:row.id,originalAction:row.action,originalPayload:row.payload});scope();
-    if(!['completed','rejected','pending','unknown'].includes(response.result?.status))throw Error('暫時無法取得同步結果，請稍後再試');
-    if(['completed','rejected'].includes(response.result.status)){
-     journal.remove(row);recoveredResults.set(row.id,response.result);
-     if(recoveredResults.size>100)recoveredResults.delete(recoveredResults.keys().next().value);
-     events.dispatchEvent(new CustomEvent('nexus-farm-transaction-recovered',{detail:{action:row.action,status:response.result.status}}));
+    try{
+     const response=await raw('getFarmTransactionResult',{transactionId:row.id,originalAction:row.action,originalPayload:row.payload});if(closed)return false;scope();
+     if(!['completed','rejected','pending','unknown'].includes(response.result?.status))throw Error('暫時無法取得同步結果，請稍後再試');
+     if(['completed','rejected'].includes(response.result.status)){
+      journal.remove(row);recoveredResults.set(row.id,response.result);
+      if(recoveredResults.size>100)recoveredResults.delete(recoveredResults.keys().next().value);
+      events.dispatchEvent(new CustomEvent('nexus-farm-transaction-recovered',{detail:{action:row.action,status:response.result.status}}));
+     }
+    }catch(error){
+     // A bad/unavailable receipt must not prevent confirmed receipts behind it from clearing.
+     // Ownership/version failures still stop the whole page immediately.
+     if(requiresFarmUpdate(error)||staleFarmPage(error)||['ops/safety-paused','ops/other-tab','functions/unauthenticated','functions/permission-denied','functions/resource-exhausted'].includes(error?.code))throw error;
+     errors.push(error);
     }
    }
+   if(errors.length)throw errors[0];
    if(journal.list().some(row=>!activeIds.has(row.id))){showRecovery();return false;}
    recoveryFinished();return true;
   })().catch(error=>{showRecovery();throw error;}).finally(()=>{restoring=null;});return restoring;
@@ -71,11 +82,14 @@ export function createFarmSafetyRuntime({context,request,page,storage=localStora
  const wake=()=>{if(closed||blocked!=='recovery'||Date.now()-lastWake<2000)return;lastWake=Date.now();clearRecoveryTimer();recoveryAttempts=0;scheduleRecovery();};
  events.addEventListener('online',wake);events.addEventListener('focus',wake);
  events.addEventListener('pagehide',()=>{closed=true;clearRecoveryTimer();ui.sync?.(null);events.removeEventListener('online',wake);events.removeEventListener('focus',wake);coordinator.close();});
- return{journal,coordinator,notify,recover,update,get blocked(){return blocked;},get combatBlocked(){return blocked!==null&&blocked!=='recovery';},async execute(action,payload,id,work){
+ return{journal,coordinator,notify,recover,update,get blocked(){return blocked;},get combatBlocked(){return blocked!==null&&blocked!=='recovery';},async execute(action,payload,id,work,{prepare}={}){
   try{await initialize({allowPendingRecovery:readOnlyCommand(action)||independentBattleCommand(action,payload)});}catch(error){notify(error);if(!blocked){blocked='verification';ui.show('暫時無法確認遊戲狀態','連線或遊戲資料尚未確認，請保留瀏覽器資料並重新檢查。',[{label:'重新檢查',run:async()=>{blocked=null;initialized=null;await initialize();reloadFresh();}}]);}throw error;}
   scope();const old=journal.find(action,payload);if(old&&old.id!==id){showRecovery();throw failure('ops/recovery-pending','資料仍在同步，請稍候再操作');}
   let row,started=false;
   try{
+   // Resolve Auth and battle-page setup before recording an economic request.
+   // A preflight timeout cannot mean this purchase/harvest was submitted.
+   await prepare?.();scope();
    row=journal.begin(action,payload,id,{concurrentIds:[...activeIds]});if(row)activeIds.add(row.id);
    return await coordinator.run(async()=>{scope();started=true;const value=await work();scope();if(row)journal.remove(row);return value;});
   }catch(error){
