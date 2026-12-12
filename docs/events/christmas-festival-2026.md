@@ -105,3 +105,9 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8087 node --test game-admin/tests/christmas-ev
 - 驗證：24 項活動／管理／來源轉接測試通過；2 項真實 Firestore Emulator 測試通過，含併發儲存不同飾品。真實 Phaser 瀏覽器測試涵蓋 320／390 寬手機觸控拖曳、大小儲存、重新進入還原、800×450 橫向座標換算、編輯中旋轉、取消／失敗還原及場景清理。瀏覽器使用隔離測試 API，沒有連正式 Firebase；不宣稱已在實機或正式玩家資料驗證。
 - 畫面：[拖曳與大小](../christmas-free-placement-previews/02-drag-and-resize.png)、[儲存後](../christmas-free-placement-previews/03-saved.png)、[重新進入](../christmas-free-placement-previews/04-reentered.png)、[320 寬觸控](../christmas-free-placement-previews/touch-320.png)。
 - 本次尚未部署，不可拿舊版發布工具部署這些新檔案。正式發布須基於已完成的 `91d6d6245d10e2ceb023da1814dd3d0656e317e8` 玩家版本及當時 live Functions 來源另做受限更新，先確認後端支援自由座標，再發布玩家檔案；保留現行活動開關、日期、門檻、進度及領獎收據。
+
+## 活動視窗調整（v3，尚未部署）
+
+活動名稱維持「咕咕暖心聖誕季」，移除視窗內的「禮物」分頁及其佔位內容，直接呈現今日心願／聖誕收藏／我的飾品。關閉按鈕改用村落圖鑑現有的綠色素材及「關閉」文字，點擊範圍 62×40；窄螢幕保留標題與按鈕之間空間。村落主頁的活動入口繼續開啟此視窗。
+
+真實 Phaser 隔離瀏覽器測試通過，包含 320／390 寬觸控、關閉後輸入還原、標題不重疊、原有自由放置與重新進入還原。僅修改玩家 UI／樣式／快取版本，沒有更動後端、活動設定或玩家資料。畫面：[新版活動首頁](../christmas-window-polish-previews/00-event-home.png)。
