@@ -1,11 +1,12 @@
 const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
+const Christmas=require('./christmas-event.cjs');
 const Encounters=require('./encounters.cjs');
 const Combat=require('./combat-balance.cjs');
 const DEFAULT_SETTINGS=Object.freeze({announcementsEnabled:true,redemptionEnabled:true,guardDogRentalsEnabled:true,pauseMessage:'此營運功能暫停開放，請稍後再試。'});
-const READ_ACTIONS=['listPlayers','playerDetail','gameBalance','combatBalance','listEvents','getSettings'];
-const WRITE_ACTIONS=['savePlayerControl','adjustPlayerCoins','saveGuardConfig','saveChestConfig','saveEncounterConfig','saveCombatConfig','saveEvent','saveSettings'];
+const READ_ACTIONS=['christmasConfig','listPlayers','playerDetail','gameBalance','combatBalance','listEvents','getSettings'];
+const WRITE_ACTIONS=['saveChristmasConfig','savePlayerControl','adjustPlayerCoins','saveGuardConfig','saveChestConfig','saveEncounterConfig','saveCombatConfig','saveEvent','saveSettings'];
 const boolean=value=>{if(typeof value!=='boolean')D.fail('invalid-argument','開關格式不正確');return value;};
 const revision=value=>D.integer(value,0,Number.MAX_SAFE_INTEGER-1);
 const profile=(snap)=>{const p=snap.data()||{};return{uid:snap.id,accountId:p.accountId||'',name:p.name||p.accountId||'',role:p.role||'member'};};
@@ -70,6 +71,7 @@ function createManagement({db,now}){
         return{rows:docs.map(s=>{const d=s.data();return{...d,id:s.id,effectiveStatus:['active','scheduled'].includes(d.status)?stamp>=d.endAt?'ended':stamp>=d.startAt?'active':'scheduled':d.status};}),nextCursor:snap.size>25?docs.at(-1).id:null};
     }
     async function query(action,payload){
+        if(action==='christmasConfig')return Christmas.config(db);
         if(action==='listPlayers')return listPlayers(payload);
         if(action==='playerDetail')return playerDetail(payload);
         if(action==='listEvents')return listEvents(payload);
@@ -101,7 +103,11 @@ function createManagement({db,now}){
             if(prior.exists){if(prior.data().fingerprint!==fingerprint)D.fail('invalid-argument','請求識別碼已用於其他操作');return{...prior.data().response,replayed:true};}
             const stamp=now();let before,after,target,commit,response;
             const reason=D.text(payload.reason,500);
-            if(action==='savePlayerControl'||action==='adjustPlayerCoins'){
+            if(action==='saveChristmasConfig'){
+                const ref=db.doc(Christmas.CONFIG),old=await t.get(ref);requireVersion(old.data(),payload.expectedRevision);
+                before=old.data()||null;after={...await Christmas.validate(payload.config),revision:(old.data()?.revision||0)+1,updatedAt:stamp,updatedBy:uid};target=ref.path;
+                commit=()=>t.set(ref,after);response={revision:after.revision};
+            }else if(action==='savePlayerControl'||action==='adjustPlayerCoins'){
                 const player=await t.get(db.doc('users/'+D.id(payload.uid)));if(!player.exists)D.fail('not-found','找不到玩家');
                 const p=profile(player);
                 if(action==='savePlayerControl'){

@@ -1,3 +1,4 @@
+import {createChristmasController} from './christmas-controller.js';
 import { poultryState } from './poultry.js';
 
 import { FARM_DOCK, placeFarmDockButton, splitFarmCountdown, styleFarmDockSprite, farmDockMaskURL } from './hud-layout.js';
@@ -43,7 +44,7 @@ export function hasFarmHudEncounter(scene) {
  * 將既有通知與排行榜入口接到固定圖示導覽；生命週期隨 Phaser.Game 結束。
  * @param {Phaser.Game} game - 已掛載通知與排行榜的遊戲實例。
  */
-export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={}) {
+export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false,christmasController=null}={}) {
     const root = document.createElement('div'); root.className = 'farm-hud'; root.hidden = true;
     const top = document.createElement('section'); top.className = 'farm-hud-status'; top.setAttribute('aria-label', '農莊資源');
     for (const [kind, label, key] of [['coins','金幣','coins'],['eggs','待採收雞蛋（所有雞種）','eggs'],['cleanliness','雞舍髒亂值','dirt']]) {
@@ -59,7 +60,8 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
     ranking.classList.add('farm-hud-button'); ranking.innerHTML = icon('trophy');
     const tasks=button('tasks','每日任務',!dailyChallenges);
     if(dailyChallenges)tasks.addEventListener('click',()=>dailyChallenges.open());
-    side.append(tasks, ranking, button('gift','活動',true));
+    const christmas=christmasController||createChristmasController(game),gift=button('gift','活動與聖誕季');christmas.bindGift(gift);
+    side.append(tasks, ranking, gift);
     const bottom = document.createElement('nav'); bottom.className = 'farm-hud-bottom'; bottom.setAttribute('aria-label', '咕咕村落功能');
     const village = button('village','村落'), shop = button('shop','商店'), warehouse = button('warehouse','倉庫');
     const mail = document.querySelector('.farm-mail-launcher') || button('mail','通知',true);
@@ -227,6 +229,7 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
         const key = scene?.scene.key;
         syncCountdown(scene);
         const inEncounter = hasPendingBattle() || game.scene.getScenes(true).some(hasFarmHudEncounter);
+        christmas.tick(inEncounter?null:scene);
         const sideWasHidden = side.hidden;
         // 導覽只屬於自家農場；拜訪結束或戰鬥結算後，也須回到自家才恢復。
         side.hidden = inEncounter || key !== 'MyFarmScene';
@@ -258,6 +261,7 @@ export function mountFarmHud(game,{dailyChallenges,hasPendingBattle=()=>false}={
     game.events.on('step',step); refresh();
     game.events.once('destroy', () => {
         game.registry.events.off('setdata',onSet); game.registry.events.off('changedata-myFarmData',refresh); game.registry.events.off('changedata-farmLoadState',refresh);
+        christmas.destroy();
         restoreTimerPresentation();
         game.events.off('step',step); clearTimeout(toastTimer); resizeObserver.disconnect(); root.remove(); top.remove(); document.body.classList.remove('farm-hud-mounted');
     });

@@ -1,3 +1,4 @@
+import {mountChristmasDecorations} from './christmas-world.js';
 import {CapybaraEncounter} from './capybara.js';
 import {warmOptionalSceneUI} from './optional-scene-warmup.js';
 import {farmPresentationAssets} from './farm-presentation.js';
@@ -130,6 +131,7 @@ export default class VisitScene extends Phaser.Scene {
         this.nextHenAvoidanceAt = 0;
 
         addFarmBackground(this, true);
+        mountChristmasDecorations(this);
         this.gardenFeedback = new GardenFeedback(this);
         attachFarmAtmosphere(this, { groupId: this.targetGroupId });
 

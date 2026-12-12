@@ -1,0 +1,12 @@
+import {CHRISTMAS_DECORATIONS as DECOR,CHRISTMAS_SLOTS as SLOTS,CHRISTMAS_FIXED as FIXED} from './christmas-core.js';
+import {getFarmMapLayout} from './scenery.js';
+import {onSceneExit} from './scene-cleanup.js';
+export function christmasCoordinates(scene,anchor){const map=getFarmMapLayout(scene),p=map.point(anchor.x,anchor.y),canvas=scene.game.canvas.getBoundingClientRect(),camera=scene.cameras.main,ratio=canvas.width/scene.scale.width;return{x:canvas.left+(p.x-camera.worldView.x)*camera.zoom*ratio,y:canvas.top+(p.y-camera.worldView.y)*camera.zoom*ratio,width:(anchor.width||110)*map.scale*camera.zoom*ratio};}
+/** Reads existing farm snapshots only; never a new listener, timer, or backend call. */
+export function mountChristmasDecorations(scene){let alive=true,lastValue=null,lastJSON='',sprites=[],generation=0;
+ const farm=()=>scene.sys.settings.key==='VisitScene'?scene.targetFarmData:scene.registry.get('myFarmData');
+ const clear=()=>{for(const s of sprites)s.destroy();sprites=[];};
+ const paint=async(force=false)=>{const value=farm()?.seasonalDecorations;if(!force&&value===lastValue)return;lastValue=value;const json=JSON.stringify(value||{});if(!force&&json===lastJSON)return;lastJSON=json;const token=++generation;clear();const rows=[];for(const [slot,id]of Object.entries(value?.slots||{}))if(SLOTS[slot]&&DECOR[id]&&!DECOR[id].fixed)rows.push([id,SLOTS[slot]]);for(const [id,visible]of Object.entries(value?.fixed||{}))if(visible&&FIXED[id])rows.push([id,FIXED[id]]);if(!rows.length)return;
+  try{if(!scene.textures.exists('christmas_decorations')){const {ensureAssets}=await import('./assets.js');await ensureAssets(scene,['christmas_decorations']);}}catch{return;}if(!alive||token!==generation)return;const map=getFarmMapLayout(scene);for(const [id,anchor]of rows){const p=map.point(anchor.x,anchor.y),width=(anchor.width||110)*map.scale;const image=scene.add.image(p.x,p.y,'christmas_decorations',id).setOrigin(.5,.94).setDisplaySize(width,width*4/3).setDepth(2);sprites.push(image);}
+ };
+ const update=()=>{void paint();},resize=()=>{void paint(true);};scene.events.on('update',update);scene.events.on('farm-viewport-resize',resize);scene.events.on('farm-theme-change',resize);scene.registry.events.on('changedata-myFarmData',update);void paint(true);onSceneExit(scene,()=>{alive=false;generation++;clear();scene.events.off('update',update);scene.events.off('farm-viewport-resize',resize);scene.events.off('farm-theme-change',resize);scene.registry.events.off('changedata-myFarmData',update);});return{refresh:resize,destroy:clear};}

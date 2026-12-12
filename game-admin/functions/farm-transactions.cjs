@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const D=require('./domain.cjs');
 const Chests=require('./chests.cjs');
+const Christmas=require('./christmas-event.cjs');
 const {reuseTransactionReads}=require('./transaction-reads.cjs');
 const {assertBattlePage,changeBattlePage}=require('./battle-page.cjs');
 const pendingBattleOf=session=>session&&!session.result?{...session}:null;
@@ -12,7 +13,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
  const requireFarm=farm=>{if(!farm||typeof farm!=='object'||!Number.isSafeInteger(farm.coins)||farm.coins<0)D.fail('failed-precondition','農場存檔未確認');return farm;};
  async function handle(request,{admit}={}){
   let admission;
-  const p=request.data||{},action=D.enumValue(p.action,['openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
+  const p=request.data||{},action=D.enumValue(p.action,['getChristmasEvent','christmasClaim','christmasBless','christmasDecorate','openChest','openChests','listChests','buyScene','buySceneAtPrice','setScene','beginBattlePage','abandonBattlePage','collectEggs','settlePoultry','cleanOwn','helpClean','tradePoultry','buyWeapon','buyMedicine','sellItem','upgradeCoop','expandWarehouse','feedPoultry','treatHen','setHousing','equipWeapon','discardItem','ensureFarm','settleTarget','searchGarden','stealEgg','homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle','ensureWelcome','claimWelcome','readMail','deleteMail']);
   if(action==='buySceneAtPrice')D.integer(p.expectedPrice,0,Number.MAX_SAFE_INTEGER);
   if(action==='homeEncounter'&&p.collectWhenClear!==undefined&&typeof p.collectWhenClear!=='boolean')D.fail('invalid-argument','收蛋模式格式不正確');
   if(action==='visitEncounter'&&p.stealWhenClear!==undefined&&typeof p.stealWhenClear!=='boolean')D.fail('invalid-argument','偷蛋模式格式不正確');
@@ -63,6 +64,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     const fresh=save.initialFarm(stamp),response={result:fresh,serverNow:stamp};t.create(farmRef,{farm:fresh});t.create(creation,{groupId:actor.groupId,accountId:actor.accountId,createdAt:stamp});t.create(receiptRef,{fingerprint,response,createdAt:stamp});return response;
    }
    const farm=requireFarm(owner.data()?.farm),session=sessionSnapshot.data()||null;
+   if(action==='getChristmasEvent'){const x=await Christmas.prepare({db,t,actor,farm,stamp,action,p});x.commit();return{serverNow:stamp,result:x.result};}
    if(action==='listChests')return{serverNow:stamp,result:await Chests.list({db,t,actor,status:p.status,cursor:p.cursor})};
    if(!['openChest','openChests'].includes(action))assertBattlePage(session,p.battlePageId);
    if(!save.isFarmSave(farm))D.fail('failed-precondition','存檔資料不完整，停止交易');
@@ -118,7 +120,10 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     }
     return result;
    };
-   if(action==='openChest'){
+   if(['christmasClaim','christmasBless','christmasDecorate'].includes(action)){
+    const target=action==='christmasBless'?await readTarget(p.targetGroupId,p.targetAccountId):null;
+    const x=await Christmas.prepare({db,t,actor,farm,stamp,action,p,target});patch=x.patch;result=x.result;mailWrites.push(x.commit);
+   }else if(action==='openChest'){
     const opened=await Chests.open({db,t,actor,farm,id:p.chestId,stamp,roll:rolls[19],blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
    }else if(action==='openChests'){
     const opened=await Chests.openMany({db,t,actor,farm,ids:p.chestIds,stamp,rolls,blocked:!!session&&!session.result});patch=opened.patch;result=opened.result;mailWrites.push(opened.commit);
@@ -222,13 +227,15 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
     if(!(farm[item]>0))D.fail('failed-precondition','物品不足');patch['farm.'+item]=farm[item]-1;
     if(farm[item]===1){if(farm.equippedWeapon===item)patch['farm.equippedWeapon']='club';if(farm.equippedBow===item)patch['farm.equippedBow']=null;}
    }
+   const christmasWrite=await Christmas.track({db,t,actor,stamp,event,result,action});
    const chestWrite=await Chests.drop({db,t,actor,farm,patch,session:nextSession,event,stamp,roll:rolls[18]});if(chestWrite)mailWrites.push(chestWrite);
    const response={transactionId:receiptRef.id,action,serverNow:stamp,result};
+   if(christmasWrite?.progress)response.christmasProgress=christmasWrite.progress;
    if(['openChest','openChests'].includes(action))response.result={...result,farm:apply(farm,patch)};
    const progressWrite=event&&prepareProgress?await prepareProgress(t,actor,{...event,id:receiptRef.id,producer:'farm-transactions-v1',occurredAt:stamp},stamp):null;
    if(progressWrite?.dailyProgress)response.dailyProgress=progressWrite.dailyProgress;
    if(Object.keys(patch).length){const next=apply(farm,patch);if(!Number.isSafeInteger(next.coins)||next.coins<0||inventory.INVENTORY_KEYS.some(key=>key in next&&(!Number.isSafeInteger(next[key])||next[key]<0)))D.fail('failed-precondition','存檔數值不正確，未變更資源');t.update(farmRef,{farm:next});}if(targetRef)t.update(targetRef,{farm:apply(targetFarm,targetPatch)});
-   if(nextSession!==session)t.set(sessionRef,nextSession);for(const write of mailWrites)write();progressWrite?.();
+   if(nextSession!==session)t.set(sessionRef,nextSession);for(const write of mailWrites)write();progressWrite?.();christmasWrite?.();
    t.create(receiptRef,{uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,fingerprint,createdAt:stamp,response});
    // 此流水與經濟變更原子提交，但在所有經濟欄位完成 Rules 保護前不啟用每日任務 consumer。
    if(event)t.create(db.doc('ops_verified_farm_events/'+receiptRef.id),{...event,uid:actor.uid,accountId:actor.accountId,groupId:actor.groupId,success:true,producer:'farm-transactions-v1',occurredAt:stamp});

@@ -1,3 +1,4 @@
+import {mountChristmasSettings} from './christmas.js';
 import {createFarmReportUI} from './report.js?v=20261114-report';
 // 管理工作區沿用已驗證的 API 及共用表格／表單樣式。
 /**
@@ -205,6 +206,7 @@ export function createManagementUI({root,api,node,button,table,formatTime,wallTi
         },(v,form)=>({action:'saveEvent',value:{...v,...(event?{id:event.id}:{}),priority:Number(v.priority),startAt:utc(v.startAt),endAt:utc(v.endAt),targetAccountIds:v.targetAccountIds.split(/[,，\n]/).map(s=>s.trim()).filter(Boolean),showPopup:form.elements.showPopup.checked,expectedRevision:event?.revision||0}}),'確認儲存活動？活動與連動公告將一起更新。');
     }
     function events(){
+        mountChristmasSettings({parent:root,api,node,button,edit,formatTime,wallTime,utc});
         const card=section('活動管理','活動與對應公告以同一筆交易儲存。排程會依伺服器時間生效，到期不再提供玩家讀取。');
         const tools=node('div',undefined,'management-toolbar');tools.append(button('新增活動',()=>eventEditor(), 'primary'));card.append(tools);
         searchBar(card,'活動名稱前綴','輸入活動名稱開頭',{'':'全部設定狀態',...names});
