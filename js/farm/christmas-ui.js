@@ -8,15 +8,14 @@ export function starlight(){const img=el('img','christmas-star');img.src=BASE+'s
 const art=(src,cls='')=>{const img=el('img',cls);img.src=src;img.alt='';img.draggable=false;return img;};
 const format=stamp=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(stamp);
 export function openChristmasDialog(scene,{state,request,onState=()=>{},position=()=>{},onClose=()=>{}}){
- if(scene.eggResultDialog)return null;const d=createFarmDialog(scene,{kind:'christmas',panelClass:'christmas-panel',label:state.config.title}),panel=d.panel;let tab='today',outer='season',busy=false;
- const header=el('header','christmas-heading'),title=el('h2','',state.config.title),dismiss=button('×',()=>{if(!busy)d.close();},'christmas-close');dismiss.setAttribute('aria-label','關閉聖誕季');header.append(title,dismiss);
- const outerTabs=el('nav','christmas-tabs christmas-outer'),innerTabs=el('nav','christmas-tabs'),content=el('div','christmas-content'),status=el('p','christmas-status');status.setAttribute('role','status');panel.append(outerTabs,header,innerTabs,content,status);d.protectScroll(content);d.onClose=onClose;
+ if(scene.eggResultDialog)return null;const d=createFarmDialog(scene,{kind:'christmas',panelClass:'christmas-panel',label:state.config.title}),panel=d.panel;let tab='today',busy=false;
+ const header=el('header','christmas-heading'),title=el('h2','',state.config.title),dismiss=button('關閉',()=>{if(!busy)d.close();},'christmas-close');dismiss.setAttribute('aria-label','關閉聖誕季');header.append(title,dismiss);
+ const innerTabs=el('nav','christmas-tabs'),content=el('div','christmas-content'),status=el('p','christmas-status');status.setAttribute('role','status');panel.append(header,innerTabs,content,status);d.protectScroll(content);d.onClose=onClose;
  const apply=s=>{state=s;onState(s);};
  async function act(action,payload,message){if(busy)return;busy=true;status.textContent='正在確認…';panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{const next=await request(action,{...payload,eventId:state.config.eventId});if(!d.isCurrent())return;apply(next);render();status.textContent=message;}catch(e){if(d.isCurrent())status.textContent=e.message||'結果同步中，請稍後再查看；不會另發一筆獎勵。';}finally{busy=false;if(d.isCurrent())renderButtons();}}
  function renderButtons(){for(const b of panel.querySelectorAll('button'))b.disabled=b.dataset.locked==='true';}
  function locked(b,value){b.dataset.locked=String(value);b.disabled=value;return b;}
- function render(){outerTabs.replaceChildren();innerTabs.replaceChildren();content.replaceChildren();status.textContent='';for(const [id,label]of [['gifts','禮物'],['season','聖誕季']]){const b=button(label,()=>{if(busy)return;outer=id;render();});b.classList.toggle('selected',outer===id);outerTabs.append(b);}
-  if(outer==='gifts'){content.append(el('p','christmas-intro','在聖誕季完成心願，領取飾品與活動寶箱。寶箱會送到「我的寶箱」。'),button('前往聖誕季',()=>{outer='season';render();},'christmas-primary'));innerTabs.hidden=true;return;}innerTabs.hidden=false;
+ function render(){innerTabs.replaceChildren();content.replaceChildren();status.textContent='';
   for(const [id,label]of [['today','今日心願'],['rewards','聖誕收藏'],['decor','我的飾品']]){const b=button(label,()=>{if(busy)return;tab=id;render();});b.classList.toggle('selected',tab===id);innerTabs.append(b);}
   const dates=el('div','christmas-dates');dates.append(el('strong','','一起點亮村落'),el('span','',`${format(state.config.startsAt)} ～ ${format(state.config.endsAt)}`),el('small','','台灣時間・每日 06:00 重置'));content.append(dates);
   if(state.phase!=='active')content.append(el('p','christmas-phase',({paused:'活動尚未開放；已擁有的飾品可繼續布置。',upcoming:'活動即將開始。',claiming:`活動已結束，可領取已達標獎勵至 ${format(state.config.claimUntil)}。`,ended:'活動已結束，已取得的飾品永久保留。'})[state.phase]||''));
