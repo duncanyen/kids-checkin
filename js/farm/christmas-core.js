@@ -10,3 +10,20 @@ export const christmasDay=stamp=>new Date(stamp+2*3600000).toISOString().slice(0
 export const christmasReset=stamp=>(Math.floor((stamp+2*3600000)/86400000)+1)*86400000-2*3600000;
 export function christmasPhase(config,stamp){return !config.enabled?'paused':stamp<config.startsAt?'upcoming':stamp<config.endsAt?'active':stamp<config.claimUntil?'claiming':'ended';}
 export const decorationName=id=>CHRISTMAS_DECORATIONS[id]?.name||id;
+
+// Stable map-relative anchors: independent of screen pixels, orientation and theme art.
+export function christmasPlacement(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Invalid decoration placement');
+ const {x,y,scale=1}=value;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(scale)||x<0||x>1||y<0||y>1||scale<.5||scale>2)throw new TypeError('Invalid decoration placement');
+ const round=n=>Math.round(n*10000)/10000;return{x:round(x),y:round(y),scale:round(scale)};
+}
+export function christmasDecorationAnchor(id,placement){const p=christmasPlacement(placement);return{x:p.x*720,y:p.y*1280,width:(CHRISTMAS_FIXED[id]?.width||110)*p.scale};}
+/** Legacy slots/fixed anchors stay visible until that specific decoration is moved. */
+export function christmasPlacedItems(value){
+ const placed={};
+ for(const [slot,id]of Object.entries(value?.slots||{})){const a=CHRISTMAS_SLOTS[slot];if(a&&CHRISTMAS_DECORATIONS[id]&&!CHRISTMAS_DECORATIONS[id].fixed)placed[id]={x:a.x/720,y:a.y/1280,scale:1};}
+ for(const [id,visible]of Object.entries(value?.fixed||{})){const a=CHRISTMAS_FIXED[id];if(visible&&a)placed[id]={x:a.x/720,y:a.y/1280,scale:1};}
+ for(const [id,p]of Object.entries(value?.placements||{}))if(CHRISTMAS_DECORATIONS[id]){try{placed[id]=christmasPlacement(p);}catch{/* Ignore malformed display data; server rejects it on write. */}}
+ return placed;
+}

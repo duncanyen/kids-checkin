@@ -3,3 +3,21 @@
 .christmas-task-icon{width:28px;height:32px;object-fit:contain}.christmas-box-icon{width:40px;height:45px;object-fit:contain}
 
 .christmas-panel,.christmas-placement-panel{box-sizing:border-box;animation:none}.farm-egg-result-overlay[data-result-kind^="christmas"]{animation:none}.christmas-panel *{box-sizing:border-box}
+
+/* Free-placement editor: same live canvas, no fixed slots and no drag-time requests. */
+.christmas-placement-overlay{padding:10px 10px max(12px,env(safe-area-inset-bottom))!important;touch-action:none}
+.christmas-placement-surface{position:fixed;inset:0;z-index:1;touch-action:none;cursor:crosshair}
+.christmas-free-preview{pointer-events:auto;touch-action:none;cursor:grab;user-select:none;outline:1px dashed #fff4bd;border-radius:12px;background-color:#ffffff0a;filter:drop-shadow(0 0 4px #86ef81)}
+.christmas-free-preview:active{cursor:grabbing}
+.christmas-placement-panel{z-index:5;max-height:45dvh!important;overflow:auto;touch-action:pan-y}
+.christmas-placement-panel h2{padding:0 15px;font-size:15px}
+.christmas-size-control{display:flex;align-items:center;justify-content:center;gap:9px;margin:9px 0;color:#714420;font:700 13px system-ui}
+.christmas-size-control input{width:min(43vw,200px);min-height:32px;accent-color:#977032}
+.christmas-size-control output{min-width:39px}
+.christmas-tools-toggle{font-size:11px!important;min-height:28px!important;padding:4px 9px!important;margin-top:5px}
+.christmas-tools-collapsed h2,.christmas-tools-collapsed .christmas-size-control,.christmas-tools-collapsed .christmas-status{display:none}
+.christmas-tools-collapsed{width:auto!important;max-width:96vw!important;padding:6px 10px!important}
+.christmas-tools-collapsed .christmas-placement-actions{margin:0}
+.christmas-editing .farm-hud,.christmas-editing .farm-hud-status,.christmas-editing .farm-hud-bottom,.christmas-editing .farm-mail-launcher{visibility:hidden!important}
+@media(max-height:500px){.christmas-placement-panel{padding:7px!important}.christmas-placement-panel h2{font-size:13px}.christmas-placement-panel .christmas-status{margin:3px 0}.christmas-size-control{margin:1px 0}.christmas-placement-panel .christmas-placement-actions{margin:2px 0}.christmas-tools-toggle{margin-top:2px}}
+.christmas-placement-panel>.christmas-tools-toggle{position:static;display:inline-block}
