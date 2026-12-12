@@ -54,7 +54,7 @@ test('unknown receipt remains durable; safe reads work and unrelated spending st
  try{await assert.rejects(f.runtime.execute('buyWeapon',{item:'mace',quantity:1},'operation-one',async()=>{writes++;throw Object.assign(Error('lost'),{code:'ops/timeout'});}));
  assert.equal(await f.runtime.execute('listWeapons',{},'read-request',async()=>{reads++;return'weapons';}),'weapons');
  await assert.rejects(f.runtime.execute('cleanOwn',{},'operation-two',async()=>writes++));
- assert.equal(writes,1);assert.equal(reads,1);assert.equal(f.runtime.journal.list()[0].id,'operation-one');assert.deepEqual(f.screens,[]);assert.ok(f.sync.some(Boolean));assert.ok(requests.every(a=>a==='getFarmTransactionResult'));
+ assert.equal(writes,1);assert.equal(reads,1);assert.equal(f.runtime.journal.list()[0].id,'operation-one');assert.deepEqual(f.screens,[]);assert.equal(f.sync.some(Boolean),false);assert.ok(requests.every(a=>a==='getFarmTransactionResult'));
  }finally{f.events.dispatchEvent(new Event('pagehide'));}
 });
 test('parallel legitimate requests are not mistaken for abandoned transactions',async()=>{
@@ -62,4 +62,42 @@ test('parallel legitimate requests are not mistaken for abandoned transactions',
  try{const first=f.runtime.execute('cleanOwn',{},'operation-one',()=>new Promise(r=>finish=r));while(!finish)await new Promise(r=>setTimeout(r,0));
  await f.runtime.execute('buyWeapon',{item:'mace',quantity:1},'operation-two',async()=>({ok:true}));finish({ok:true});await first;assert.equal(f.runtime.journal.list().length,0);assert.deepEqual(f.screens,[]);
  }finally{f.events.dispatchEvent(new Event('pagehide'));}
+});
+
+test('Auth/page preflight timeout does not create a phantom economic receipt or homepage sync status',async()=>{
+ let writes=0;const f=await runtimeFixture(async()=>{throw Error('unexpected lookup');});
+ try{
+  await assert.rejects(f.runtime.execute('buyMedicine',{quantity:1},'preflight-operation',async()=>writes++,{prepare:async()=>{throw Object.assign(Error('Auth setup timed out'),{code:'ops/timeout'});}}),{code:'ops/timeout'});
+  assert.equal(writes,0);assert.equal(f.runtime.journal.list().length,0);assert.equal(f.runtime.blocked,null);assert.equal(f.sync.some(Boolean),false);
+ }finally{f.events.dispatchEvent(new Event('pagehide'));}
+});
+test('no economic journal entry exists during page preparation; successful preparation sends the operation once',async()=>{
+ let ready,preparing=false,writes=0;const f=await runtimeFixture(async()=>{throw Error('unexpected lookup');});
+ try{
+  const promise=f.runtime.execute('buyMedicine',{quantity:1},'prepared-operation',async()=>{writes++;return{coins:90};},{prepare:()=>{preparing=true;return new Promise(r=>ready=r);}});
+  while(!preparing)await new Promise(r=>setTimeout(r,0));assert.equal(f.runtime.journal.list().length,0);ready();assert.deepEqual(await promise,{coins:90});assert.equal(writes,1);assert.equal(f.runtime.journal.list().length,0);
+ }finally{f.events.dispatchEvent(new Event('pagehide'));}
+});
+test('one unqueryable receipt does not prevent another committed receipt from clearing; background recovery stays silent',async()=>{
+ let broken=true;const calls=[];const f=await runtimeFixture(async(_action,p)=>{calls.push(p.transactionId);if(broken&&p.transactionId==='merchant-original')throw Object.assign(Error('unsupported receipt'),{code:'functions/invalid-argument'});return{result:{status:'completed',result:{ok:true}}};});
+ try{
+  f.runtime.journal.begin('deliverMerchantOrder',{day:'2026-12-12'},'merchant-original');f.runtime.journal.begin('buyMedicine',{quantity:1},'medicine-original',{concurrentIds:['merchant-original']});
+  await assert.rejects(f.runtime.recover(),{code:'functions/invalid-argument'});assert.deepEqual(calls,['merchant-original','medicine-original']);assert.deepEqual(f.runtime.journal.list().map(r=>r.id),['merchant-original']);assert.equal(f.sync.some(Boolean),false);assert.deepEqual(f.screens,[]);
+  broken=false;await f.runtime.recover();assert.equal(f.runtime.journal.list().length,0);assert.equal(f.runtime.blocked,null);
+ }finally{f.events.dispatchEvent(new Event('pagehide'));}
+});
+test('a receipt response arriving after pagehide cannot re-open sync UI or mutate the next page journal',async()=>{
+ let respond;const f=await runtimeFixture(()=>new Promise(r=>respond=r));
+ f.runtime.journal.begin('buyMedicine',{quantity:1},'late-operation');const promise=f.runtime.recover();while(!respond)await new Promise(r=>setTimeout(r,0));f.events.dispatchEvent(new Event('pagehide'));respond({result:{status:'completed',result:{ok:true}}});assert.equal(await promise,false);assert.equal(f.runtime.journal.list().length,1);assert.equal(f.sync.some(Boolean),false);assert.deepEqual(f.screens,[]);
+});
+
+test('late failed receipt check cannot reopen update UI after pagehide',async()=>{
+ let reject;const f=await runtimeFixture(()=>new Promise((_r,j)=>reject=j));f.runtime.journal.begin('buyMedicine',{quantity:1},'late-failed-operation');const promise=f.runtime.recover();while(!reject)await new Promise(r=>setTimeout(r,0));f.events.dispatchEvent(new Event('pagehide'));reject(Object.assign(Error('請更新遊戲'),{code:'ops/update-required'}));await assert.rejects(promise,{code:'ops/update-required'});f.runtime.notify({code:'ops/update-required'});assert.deepEqual(f.screens,[]);
+});
+
+test('Auth or quota denial stops receipt iteration immediately instead of querying every queued record',async()=>{
+ for(const code of ['functions/permission-denied','functions/unauthenticated','functions/resource-exhausted']){
+  let queries=0;const f=await runtimeFixture(async()=>{queries++;throw Object.assign(Error('denied'),{code});});
+  try{f.runtime.journal.begin('buyMedicine',{quantity:1},'denied-first');f.runtime.journal.begin('buyMedicine',{quantity:2},'denied-second',{concurrentIds:['denied-first']});await assert.rejects(f.runtime.recover(),{code});assert.equal(queries,1);assert.equal(f.runtime.journal.list().length,2);}finally{f.events.dispatchEvent(new Event('pagehide'));}
+ }
 });

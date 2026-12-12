@@ -26,3 +26,8 @@ test('fresh page clears only pending pure battle commands and retains economic r
  const entries=[['other-module','keep'],[key('battleAttack'),'drop'],[key('battleSettle'),'drop'],[key('homeEncounter'),'drop'],[key('visitEncounter'),'drop'],[key('claimEncounter'),'drop'],[key('homeEncounter',{collectWhenClear:true}),'keep'],[key('visitEncounter',{stealWhenClear:true}),'keep'],[key('stealEgg'),'keep'],[key('helpClean'),'keep']];
  const f=fixture(async()=>({result:{}}),entries);assert.deepEqual([...f.data.values()],['keep','keep','keep','keep','keep']);
 });
+
+test('page preflight registers once and never sends an economic action before preparation succeeds',async()=>{
+ const calls=[];let online=false;const f=fixture(async(action,payload)=>{calls.push(action);if(action==='beginBattlePage'){if(!online)throw Object.assign(Error('Auth timeout'),{code:'ops/timeout'});return{result:{protocolVersion:1,battlePageId:payload.battlePageId}};}return{result:{ok:true}};});
+ await assert.rejects(f.api.prepare(),{code:'ops/timeout'});assert.deepEqual(calls,['beginBattlePage']);online=true;await f.api.prepare();await f.api.prepare();await f.api.execute('buyMedicine',{quantity:1},'prepared-purchase');assert.deepEqual(calls,['beginBattlePage','beginBattlePage','buyMedicine']);
+});

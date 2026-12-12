@@ -62,6 +62,7 @@ export function createBattlePage({ request, storage, events, resume = () => {}, 
     events.addEventListener('pagehide', close);
     events.addEventListener('pageshow', pageshow);
     return {
+        prepare:open,
         async execute(action, payload, requestId) {
             if (closed) throw error();
             await open();

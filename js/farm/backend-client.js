@@ -55,7 +55,7 @@ export function farmCommand(action,payload={},explicitRequestId=null){
  const id=explicitRequestId||previousId||crypto.randomUUID();
  const barriers=duringSettlement.has(action)?[]:[...settlements.values()];
  let started=false;
- const execute=()=>farmSafety.execute(action,payload,id,()=>{started=true;sessionStorage.setItem(key,id);return send(action,payload,id,context);});
+ const execute=()=>farmSafety.execute(action,payload,id,()=>{started=true;sessionStorage.setItem(key,id);return send(action,payload,id,context);},{prepare:()=>battlePage.prepare()});
  const request=barriers.length?Promise.all(barriers).then(execute):execute();
  const work=request.then(result=>{sessionStorage.removeItem(key);return result;}).catch(error=>{
   // 同一 callable 處理多種交易；只記錄動作與公開錯誤，禁止記錄 payload、收據或登入憑證。
