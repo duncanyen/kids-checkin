@@ -1,11 +1,25 @@
 import {farmCommand,farmNow} from './backend-client.js';
 import {readGameContext} from '../game-context.js';
 import {openChristmasDialog,openChristmasPlacement} from './christmas-ui.js';
+
+const regularGiftArt = 'assets/farm/reference-ui/gift.png';
+const christmasGiftArt = 'assets/farm/christmas/v1/gift-button.webp';
+
 export function createChristmasController(game,{request=farmCommand,context=readGameContext,now=farmNow}={}){
  let state=null,scope='',pending=null,dialog=null,dead=false,currentScene=null,lastRefresh=0,lastSceneSignature='',version=0,toastTimer=null,boundaryTimer=null;const giftButtons=new Set();
  const key=()=>{const c=context();return JSON.stringify([c.user?.docId||null,c.groupId,c.accountId]);};
  const bind=()=>{const next=key();if(next!==scope){scope=next;state=null;pending=null;version++;dialog?.close();dialog=null;}return next;};
- function entry(){for(const b of giftButtons){b.classList.toggle('christmas-entry-active',!!state&&['upcoming','active','claiming'].includes(state.phase));b.classList.toggle('christmas-entry-unread',!!state&&(state.pendingDaily.length>0||state.rewards.some(r=>!r.claimed&&state.joined&&state.stars>=r.stars&&['active','claiming'].includes(state.phase))));}}
+ function entry() {
+  const seasonal = ['upcoming', 'active', 'claiming'].includes(state?.phase);
+  const source = seasonal ? christmasGiftArt : regularGiftArt;
+  const unread = !!state && (state.pendingDaily.length > 0 || state.rewards.some(reward =>
+   !reward.claimed && state.joined && state.stars >= reward.stars && ['active', 'claiming'].includes(state.phase)));
+  for (const button of giftButtons) {
+   const artwork = button.querySelector('.farm-hud-art--gift img');
+   if (artwork && artwork.getAttribute('src') !== source) artwork.setAttribute('src', source);
+   button.classList.toggle('christmas-entry-unread', unread);
+  }
+ }
  function schedule(){clearTimeout(boundaryTimer);if(!state||dead)return;const stamp=now(),times=[state.nextResetAt,state.config.startsAt,state.config.endsAt,state.config.claimUntil].filter(v=>Number.isFinite(v)&&v>stamp);if(!times.length)return;const delay=Math.min(...times)-stamp+100;boundaryTimer=setTimeout(()=>{if(document.hidden||dead)return;void load(true).then(value=>dialog?.update?.(value)).catch(()=>{});},Math.min(delay,2147483647));}
  function apply(next){if(dead)return;state=next;lastRefresh=now();const farm=game.registry.get('myFarmData');if(farm&&next.decorations){const projection={slots:next.decorations.slots||{},fixed:next.decorations.fixed||{},placements:next.decorations.placements||{}};if(JSON.stringify(farm.seasonalDecorations||{})!==JSON.stringify(projection))game.registry.set('myFarmData',{...farm,seasonalDecorations:projection});}entry();schedule();}
  async function load(force=false){const owner=bind();if(!force&&state)return state;if(pending)return pending;const token=version;const task=request('getChristmasEvent',{}).then(value=>{if(dead||owner!==key()||token!==version)throw Error('農莊已切換');apply(value);return value;}).finally(()=>{if(pending===task)pending=null;});pending=task;return task;}
