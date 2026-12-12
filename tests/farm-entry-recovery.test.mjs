@@ -24,12 +24,12 @@ test('entry authorizes independently; completed economic receipts are still reco
   const result=await confirmEntryEncounter(request);
   status='completed';await f.runtime.recover();
   assert.deepEqual(result,{kind:null});assert.equal(authorizations,1);
-  assert.ok(calls.every(c=>c.action==='getFarmTransactionResult'&&c.payload.transactionId==='purchase-original'));
+  assert.ok(calls.every(c=>['getFarmTransactionResult','resolveFarmTransaction'].includes(c.action)&&c.payload.transactionId==='purchase-original'));
   assert.equal(f.runtime.journal.list().length,0);assert.equal(f.runtime.blocked,null);
  }finally{f.close();}
 });
 
-test('unknown receipt does not block server-authorized entry, attacks or settlement; economic writes stay gated',async()=>{
+test('unknown receipt does not block server-authorized entry, attacks or settlement; unrelated economic writes proceed',async()=>{
  const calls=[];let authorizations=0;
  const f=fixture(async action=>{calls.push(action);return{result:{status:'unknown'}};});
  try{
@@ -41,9 +41,9 @@ test('unknown receipt does not block server-authorized entry, attacks or settlem
   assert.equal(f.runtime.journal.list()[0].id,'purchase-original');
   let spent=0;
   for(const [action,payload] of [['buyMedicine',{}],['refineWeapon',{}],['collectEggs',{}],['stealEgg',{}],['homeEncounter',{collectWhenClear:true}],['visitEncounter',{stealWhenClear:true}]]){
-   await assert.rejects(f.runtime.execute(action,payload,'another-purchase',async()=>spent++),{code:'ops/recovery-pending'});
+   await f.runtime.execute(action,payload,'another-purchase-'+spent,async()=>spent++);
   }
-  assert.equal(spent,0);assert.ok(calls.every(a=>a==='getFarmTransactionResult'));assert.equal(f.runtime.journal.list().length,1);
+  assert.equal(spent,6);assert.ok(calls.every(a=>['getFarmTransactionResult','resolveFarmTransaction'].includes(a)));assert.equal(f.runtime.journal.list().length,1);
  }finally{f.close();}
 });
 

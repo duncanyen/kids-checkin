@@ -38,6 +38,7 @@ function createFarmTransactions({db,player,now=Date.now,random=Math.random,enabl
    const receipt=await t.get(receiptRef);
    if(receipt.exists&&action!=='listChests'){
     if(receipt.data().fingerprint!==fingerprint)D.fail('already-exists','交易編號已用於其他操作');
+    if(receipt.data().recoveryRejected===true)D.fail('failed-precondition','原交易已中止，未提交資產變更，請重新操作');
     const response={...receipt.data().response,serverNow:stamp,replayed:true};
     if(['homeEncounter','visitEncounter','claimEncounter','battleAttack','battleSettle'].includes(action)&&!response.result?.harvest&&!response.result?.steal){const current=(await t.get(db.doc('ops_farm_active/'+D.hash(actor.uid+':'+actor.groupId)))).data();assertBattlePage(current,p.battlePageId);if(response.result?.challenge&&current?.id!==response.result.challenge.id)D.fail('failed-precondition','舊戰鬥已作廢，請重新進入村落');}
     // 通知準備的收據仍防重；戰鬥提示須讀取目前狀態，不能重播已結束的舊挑戰。

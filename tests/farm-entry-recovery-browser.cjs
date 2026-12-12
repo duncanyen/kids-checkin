@@ -44,9 +44,9 @@ const server=http.createServer((req,res)=>{
    await f.runtime.execute('battleSettle',{battleId:'server-battle'},'settlement-request',async()=>settlements++);
    let denied=false;try{await f.runtime.execute('buyMedicine',{},'new-purchase',async()=>spent++);}catch(e){denied=e.code==='ops/recovery-pending';}
    f.resolved=true;await f.runtime.recover();
-   return{attacks,settlements,spent,denied,pending:f.runtime.journal.list().length,blocked:f.runtime.blocked,onlyLookups:f.calls.every(c=>c.action==='getFarmTransactionResult'&&c.payload.transactionId==='original-purchase')};
+   return{attacks,settlements,spent,denied,pending:f.runtime.journal.list().length,blocked:f.runtime.blocked,onlyLookups:f.calls.every(c=>['getFarmTransactionResult','resolveFarmTransaction'].includes(c.action)&&c.payload.transactionId==='original-purchase')};
   });
-  assert.deepEqual(result,{attacks:1,settlements:1,spent:0,denied:true,pending:0,blocked:null,onlyLookups:true});
+  assert.deepEqual(result,{attacks:1,settlements:1,spent:1,denied:false,pending:0,blocked:null,onlyLookups:true});
   assert.deepEqual(errors,[]);
   await page.evaluate(()=>fixture.events.dispatchEvent(new Event('pagehide')));
   const preflight=await page.evaluate(async()=>{
@@ -57,7 +57,15 @@ const server=http.createServer((req,res)=>{
    const result={code,writes,registrations,pending:runtime.journal.list().length,blocked:runtime.blocked};events.dispatchEvent(new Event('pagehide'));return result;
   });
   assert.deepEqual(preflight,{code:'ops/timeout',writes:0,registrations:1,pending:0,blocked:null});assert.equal(await page.locator('.farm-sync-status').count(),0);
+  const resumed=await page.evaluate(async()=>{
+   const {createFarmSafetyRuntime}=await import('/js/farm/safety-runtime.js');const events=new EventTarget(),receipts=new Map(),calls=[];let writes=0,coins=100;
+   const runtime=createFarmSafetyRuntime({context:()=>({user:{docId:'resume-fixture'},accountId:'resume-user',groupId:'C'}),events,page:{close(){}},fetcher:async()=>({ok:false}),request:async(action,p)=>{calls.push(action);if(action==='resolveFarmTransaction')receipts.set(p.transactionId,'rejected');return{result:{status:receipts.get(p.transactionId)||'unknown'}};}});
+   runtime.journal.begin('buyMedicine',{quantity:1},'aborted-browser-operation');let code;try{await runtime.execute('buyMedicine',{quantity:1},'aborted-browser-operation',async()=>writes++);}catch(e){code=e.code;}
+   const firstWrites=writes;await runtime.execute('buyMedicine',{quantity:1},'fresh-browser-operation',async()=>{writes++;coins-=10;return{coins};});const result={code,firstWrites,writes,coins,pending:runtime.journal.list().length,calls};events.dispatchEvent(new Event('pagehide'));return result;
+  });
+  assert.deepEqual(resumed,{code:'ops/transaction-closed',firstWrites:0,writes:1,coins:90,pending:0,calls:['getFarmTransactionResult','resolveFarmTransaction']});assert.equal(await page.locator('.farm-sync-status').count(),0);
 
-  console.log('PASS: pending receipt permits entry and server battle, blocks new spending, then recovers without purchase replay, homepage sync banner, phantom preflight receipt or page errors.');
+
+  console.log('PASS: pending receipt permits entry and server battle, permits unrelated spending, then recovers without purchase replay, homepage sync banner, phantom preflight receipt, global transaction lock or page errors.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});

@@ -1,2 +1,2 @@
 // Compatible player release; art revision is tracked separately.
-export const FARM_CLIENT_RELEASE='20261212-remove-christmas-blessing-v1';
+export const FARM_CLIENT_RELEASE='20261212-transaction-recovery-locks-v2';
