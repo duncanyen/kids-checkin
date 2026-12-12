@@ -2,7 +2,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const D=require('../functions/domain.cjs'),{MemoryDB}=require('./memory-db.cjs'),P=require('../../scripts/lib/receipt-recovery-source-patch.cjs');
 const before=fs.readFileSync(path.join(__dirname,'fixtures/farm-recovery-v1.cjs'),'utf8');
-function reader(db,actor,source=P.recovery(before)){
+function reader(db,actor,source){
+ if(source===undefined&&process.env.RECOVERY_FUNCTIONS_ROOT)return require(path.join(process.env.RECOVERY_FUNCTIONS_ROOT,'farm-recovery.cjs')).createFarmRecovery({db,player:async()=>actor,now:()=>1234});
+ source??=P.recovery(before);
  const module={exports:{}};vm.runInNewContext(source,{module,require:id=>{if(id==='./domain.cjs')return D;if(id==='./weapon-repository.cjs')return{scope:a=>D.hash(JSON.stringify([a.uid,a.groupId,a.accountId]))};if(id==='./refinement-service.cjs')return{receiptPath:(a,id)=>'ops_refinement_transactions/'+D.hash(a.uid+':'+id),intentPath:(a,id)=>'ops_refinement_intents/'+D.hash(a.uid+':'+id)};throw Error('Unexpected dependency');}});
  return module.exports.createFarmRecovery({db,player:async()=>actor,now:()=>1234});
 }
