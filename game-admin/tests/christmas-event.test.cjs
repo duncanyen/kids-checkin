@@ -19,3 +19,37 @@ test('shortening the event does not invalidate a previously earned reward during
 test('activity chest configuration cannot mint weapons, poultry, cards or refinement materials through generic inventory',async()=>{const cfg=await X.defaults();for(const itemId of ['katana','hen','refinement_stone'])await assert.rejects(X.validate({...cfg,chest:{...cfg.chest,items:[{itemId,quantity:1}]}}));});
 
 test('safe consumables remain configurable in the activity chest',async()=>{const cfg=await X.defaults(),value=await X.validate({...cfg,chest:{...cfg.chest,items:[{itemId:'medicine',quantity:1}]}});assert.equal(value.chest.items[0].quantity,1);});
+
+test('all eight owned decorations accept free map positions and sizes; storage survives fresh reads without changing assets',async()=>{
+ const f=await fixture();await f.run('getChristmasEvent');f.state().stars=330;
+ for(const r of f.C.CHRISTMAS_REWARDS.filter(r=>r.item))await f.run('christmasClaim',{rewardId:r.id});
+ const assets={coins:f.farm().coins,boxes:f.farm().chestCount,claimed:structuredClone(f.state().claimed)};
+ for(const [i,id]of Object.keys(f.C.CHRISTMAS_DECORATIONS).entries()){
+  const placement={x:Number((.1234+i*.05).toFixed(4)),y:Number((.3456+i*.04).toFixed(4)),scale:1.5};await f.run('christmasDecorate',{item:id,placement});
+  assert.deepEqual((await f.run('getChristmasEvent')).decorations.placements[id],placement);assert.deepEqual(f.farm().seasonalDecorations.placements[id],placement);
+ }
+ assert.equal(f.decor().placements.classic_tree,undefined);assert.ok(f.decor().placements.deluxe_tree);assert.equal(f.farm().coins,assets.coins);assert.equal(f.farm().chestCount,assets.boxes);assert.deepEqual(f.state().claimed,assets.claimed);
+ assert.equal(f.state().stars,350);await f.run('christmasDecorate',{item:'wreath',placement:{x:.4,y:.3,scale:.5}});assert.equal(f.state().stars,350);
+});
+test('free placement rejects forged ownership and malformed/out-of-bounds coordinates atomically',async()=>{
+ const f=await fixture();await f.run('getChristmasEvent');await f.run('christmasClaim',{rewardId:'welcome'});
+ await assert.rejects(f.run('christmasDecorate',{item:'snowman',placement:{x:.5,y:.5,scale:1}}),{code:'permission-denied'});
+ for(const placement of [false,[],{}, {x:'0.5',y:.5,scale:1},{x:-.1,y:.5},{x:1.01,y:.5},{x:.5,y:NaN},{x:.5,y:Infinity},{x:.5,y:1.1},{x:.5,y:.5,scale:0},{x:.5,y:.5,scale:2.01}]){
+  const before=structuredClone([...f.db.data]);await assert.rejects(f.run('christmasDecorate',{item:'ribbon',placement}),{code:'invalid-argument'});assert.deepEqual([...f.db.data],before);
+ }
+ await f.run('christmasDecorate',{item:'ribbon',placement:{x:0,y:1,scale:2}});assert.deepEqual(f.decor().placements.ribbon,{x:0,y:1,scale:2});
+});
+test('legacy decorations stay visible; moving one migrates only that item and remove clears its saved position',async()=>{
+ const f=await fixture();await f.run('getChristmasEvent');f.state().stars=330;for(const rewardId of ['wreath','snowman','classic_tree'])await f.run('christmasClaim',{rewardId});
+ await f.run('christmasDecorate',{item:'wreath',visible:true});await f.run('christmasDecorate',{item:'snowman',slot:'B'});const original=structuredClone(f.decor());
+ assert.equal(f.C.christmasPlacedItems(original).snowman.x,f.C.CHRISTMAS_SLOTS.B.x/720);
+ await f.run('christmasDecorate',{item:'wreath',placement:{x:.25,y:.3,scale:1.25}});assert.deepEqual(f.decor().slots,original.slots);assert.equal(f.decor().fixed.wreath,undefined);
+ // Older clients toggling visibility on must not reset a freely saved anchor.
+ await f.run('christmasDecorate',{item:'wreath',visible:true});assert.equal(f.decor().placements.wreath.x,.25);
+ await f.run('christmasDecorate',{item:'wreath',placement:null});assert.equal(f.C.christmasPlacedItems(f.decor()).wreath,undefined);assert.ok(f.decor().owned.wreath);
+});
+test('free placement parent receipts replay once; other farm fields cannot redirect writes and failed commit changes nothing',async()=>{
+ const f=await fixture();await f.run('getChristmasEvent');await f.run('christmasClaim',{rewardId:'welcome'});
+ const req=f.req('christmasDecorate',{item:'ribbon',placement:{x:.72,y:.56,scale:1},targetGroupId:'B',targetAccountId:'bob'});await f.service.handle(req);const before=structuredClone([...f.db.data]);await f.service.handle(req);assert.deepEqual([...f.db.data],before);assert.equal(f.db.data.get('groups/A/users/bob').farm.seasonalDecorations,undefined);
+ f.db.failAward=true;await assert.rejects(f.run('christmasDecorate',{item:'ribbon',placement:{x:.3,y:.4,scale:2}}),/storage failure/);assert.deepEqual([...f.db.data],before);
+});

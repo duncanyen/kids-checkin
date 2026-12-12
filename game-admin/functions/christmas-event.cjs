@@ -22,10 +22,10 @@ function addBonuses(s){if(s.totalTasks>=10&&!s.bonuses.tasks10){s.bonuses.tasks1
 function progress(s,C,key,kind,target){const task=C.CHRISTMAS_TASKS.find(r=>r.id===kind);if(!task)return;const day=dayRow(s,key);if(kind==='bless'){if(day.blessTargets.includes(target)||day.blessTargets.length>=2)return;day.blessTargets.push(target);if(!s.blessDays.includes(key))s.blessDays.push(key);}
  day.progress[kind]=Math.min(task.target,count(day.progress[kind])+1);if(day.progress[kind]>=task.target&&!day.completed.includes(kind)&&day.completed.length<3){day.completed.push(kind);s.stars+=10;s.totalTasks++;}addBonuses(s);
 }
-function view(s,c,C,stamp,decor){const today=C.christmasDay(stamp),d=s?.days?.[today]||{progress:{},completed:[],chestClaimed:false};return{config:{eventId:c.eventId,title:c.title,enabled:c.enabled,startsAt:c.startsAt,endsAt:c.endsAt,claimUntil:c.claimUntil,revision:c.revision},phase:C.christmasPhase(c,stamp),day:today,nextResetAt:C.christmasReset(stamp),stars:s?.stars||0,joined:!!s,tasks:C.CHRISTMAS_TASKS.map(r=>({...r,progress:count(d.progress[r.id]),rewarded:d.completed.includes(r.id)})),completed:d.completed.length,dailyStars:d.completed.length*10,rewards:C.CHRISTMAS_REWARDS.map((r,i)=>({...r,stars:c.milestones[i].stars,claimed:!!s?.claimed[r.id]})),pendingDaily:Object.entries(s?.days||{}).filter(([,r])=>r.completed.length>=3&&!r.chestClaimed).map(([day])=>day).sort(),bonuses:{tasks:Math.min(10,s?.totalTasks||0),blessDays:Math.min(3,s?.blessDays?.length||0),decorated:!!s?.decorated,...s?.bonuses},decorations:decor||{owned:{},slots:{},fixed:{}}};}
+function view(s,c,C,stamp,decor){const today=C.christmasDay(stamp),d=s?.days?.[today]||{progress:{},completed:[],chestClaimed:false};return{config:{eventId:c.eventId,title:c.title,enabled:c.enabled,startsAt:c.startsAt,endsAt:c.endsAt,claimUntil:c.claimUntil,revision:c.revision},phase:C.christmasPhase(c,stamp),day:today,nextResetAt:C.christmasReset(stamp),stars:s?.stars||0,joined:!!s,tasks:C.CHRISTMAS_TASKS.map(r=>({...r,progress:count(d.progress[r.id]),rewarded:d.completed.includes(r.id)})),completed:d.completed.length,dailyStars:d.completed.length*10,rewards:C.CHRISTMAS_REWARDS.map((r,i)=>({...r,stars:c.milestones[i].stars,claimed:!!s?.claimed[r.id]})),pendingDaily:Object.entries(s?.days||{}).filter(([,r])=>r.completed.length>=3&&!r.chestClaimed).map(([day])=>day).sort(),bonuses:{tasks:Math.min(10,s?.totalTasks||0),blessDays:Math.min(3,s?.blessDays?.length||0),decorated:!!s?.decorated,...s?.bonuses},decorations:decor||{owned:{},slots:{},fixed:{},placements:{}}};}
 async function awardBoxes({db,t,actor,farm,patch,settings,stamp,key,quantity}){const refs=Array.from({length:quantity},(_,i)=>db.doc(Chests.ownerPath(actor)+'/'+D.hash('christmas:'+scope(actor)+':'+key+':'+i)));const old=await Promise.all(refs.map(r=>t.get(r)));if(old.some(r=>r.exists))D.fail('failed-precondition','活動寶箱收據需要核對，未重複發放');const chestCount=patch['farm.chestCount']??farm.chestCount??0;D.integer(chestCount,0,Number.MAX_SAFE_INTEGER-quantity);patch['farm.chestCount']=chestCount+quantity;return()=>{for(const ref of refs)t.create(ref,{id:ref.id,uid:actor.uid,groupId:actor.groupId,accountId:actor.accountId,monster:'christmas',source:'christmas-event',droppedAt:stamp,status:'unopened',configRevision:settings.revision,snapshot:structuredClone(settings.chest)});};}
 async function prepare({db,t,actor,farm,stamp,action,p={},target=null}){
- const C=await load(),c=await config(db,t),ref=db.doc(statePath(actor,c.eventId)),dref=db.doc(decorPath(actor)),[ss,ds]=await Promise.all([t.get(ref),t.get(dref)]);let s=ss.data()||null,decor=ds.data()||{owned:{},slots:{},fixed:{}},patch={},boxWrite=null,dirty=false,decorDirty=false;
+ const C=await load(),c=await config(db,t),ref=db.doc(statePath(actor,c.eventId)),dref=db.doc(decorPath(actor)),[ss,ds]=await Promise.all([t.get(ref),t.get(dref)]);let s=ss.data()||null,decor={owned:{},slots:{},fixed:{},placements:{},...ds.data()},patch={},boxWrite=null,dirty=false,decorDirty=false;
  const active=c.enabled&&stamp>=c.startsAt&&stamp<c.endsAt,claiming=c.enabled&&stamp>=c.startsAt&&stamp<c.claimUntil;
  if(p.eventId&&p.eventId!==c.eventId)D.fail('failed-precondition','活動已變更，請重新開啟');
  if(action==='getChristmasEvent'){if(active&&!s){s=seed(stamp);dirty=true;}}
@@ -38,11 +38,21 @@ async function prepare({db,t,actor,farm,stamp,action,p={},target=null}){
   if(quantity)boxWrite=await awardBoxes({db,t,actor,farm,patch,settings:c,stamp,key:c.eventId+':'+id,quantity});
  }else if(action==='christmasDecorate'){
   const id=D.enumValue(p.item,Object.keys(C.CHRISTMAS_DECORATIONS)),item=C.CHRISTMAS_DECORATIONS[id];if(!decor.owned[id])D.fail('permission-denied','尚未擁有這件飾品');
-  if(item.fixed){if(typeof p.visible!=='boolean')D.fail('invalid-argument','請確認顯示狀態');decor.fixed[id]=p.visible;}
-  else{const slot=p.slot===null?null:D.enumValue(p.slot,Object.keys(C.CHRISTMAS_SLOTS));if(slot&&decor.slots[slot]&&C.CHRISTMAS_DECORATIONS[decor.slots[slot]].kind!==item.kind)D.fail('failed-precondition','該位置已放置其他飾品');for(const [key,value]of Object.entries(decor.slots))if(C.CHRISTMAS_DECORATIONS[value].kind===item.kind)delete decor.slots[key];if(slot)decor.slots[slot]=id;}
-  decorDirty=true;if(active&&(item.fixed?p.visible:p.slot!==null)){s||=seed(stamp);s.decorated=true;addBonuses(s);dirty=true;}
+  let placed=false;
+  const remove=(itemId)=>{delete decor.placements[itemId];delete decor.fixed[itemId];for(const [slot,value]of Object.entries(decor.slots))if(value===itemId)delete decor.slots[slot];};
+  if(Object.hasOwn(p,'placement')){
+   let position=null;if(p.placement!==null){try{position=C.christmasPlacement(p.placement);}catch{D.fail('invalid-argument','飾品位置或大小不正確，請在底圖重新選擇');}}
+   remove(id);if(position){if(item.kind)for(const [other,spec]of Object.entries(C.CHRISTMAS_DECORATIONS))if(spec.kind===item.kind)remove(other);decor.placements[id]=position;placed=true;}
+  }else if(item.fixed){
+   if(typeof p.visible!=='boolean')D.fail('invalid-argument','請確認顯示狀態');
+   if(!p.visible)remove(id);else if(!decor.placements[id])decor.fixed[id]=true;placed=p.visible;
+  }else{
+   const slot=p.slot===null?null:D.enumValue(p.slot,Object.keys(C.CHRISTMAS_SLOTS));if(slot&&decor.slots[slot]&&C.CHRISTMAS_DECORATIONS[decor.slots[slot]].kind!==item.kind)D.fail('failed-precondition','該位置已放置其他飾品');
+   for(const [other,spec]of Object.entries(C.CHRISTMAS_DECORATIONS))if(spec.kind===item.kind)remove(other);if(slot)decor.slots[slot]=id;placed=slot!==null;
+  }
+  decorDirty=true;if(active&&placed){s||=seed(stamp);s.decorated=true;addBonuses(s);dirty=true;}
  }else D.fail('invalid-argument','未知聖誕季操作');
- if(decorDirty){decor={...decor,revision:count(decor.revision)+1};patch['farm.seasonalDecorations']={slots:decor.slots,fixed:decor.fixed};}
+ if(decorDirty){decor={...decor,revision:count(decor.revision)+1};patch['farm.seasonalDecorations']={slots:decor.slots,fixed:decor.fixed,placements:decor.placements};}
  const result=view(s,c,C,stamp,decor);return{patch,result,commit:()=>{if(dirty)t.set(ref,s);if(decorDirty)t.set(dref,decor);boxWrite?.();}};
 }
 /** Called only for server-produced outcomes before writes; the parent transaction receipt provides deduplication. */
