@@ -40,7 +40,7 @@ export function openChristmasPlacement(scene,{item,state,request,coordinates,fro
  const surface=el('div','christmas-placement-surface'),preview=christmasProp(item,'christmas-world-preview christmas-free-preview');surface.setAttribute('aria-label','農場飾品放置區');surface.append(preview);d.root.append(surface);
  const heading=el('h2','',`裝飾・${decorationName(item)}`),status=el('p','christmas-status','拖曳飾品或點選底圖，確認後儲存。'),sizeLabel=el('label','christmas-size-control'),size=el('input'),sizeText=el('output');
  size.type='range';size.min='.5';size.max='2';size.step='.05';size.value=String(selected.scale);size.setAttribute('aria-label','飾品大小');sizeLabel.append(el('span','','大小'),size,sizeText);
- const actions=el('div','christmas-placement-actions'),toggle=button('收起面板',()=>{d.panel.classList.toggle('christmas-tools-collapsed');toggle.textContent=d.panel.classList.contains('christmas-tools-collapsed')?'展開面板':'收起面板';},'christmas-tools-toggle');
+ const actions=el('div','christmas-placement-actions');
  const layout=()=>{if(closed)return;const p=coordinates(selected);preview.style.left=p.x+'px';preview.style.top=p.y+'px';preview.style.width=p.width+'px';preview.style.height=p.height+'px';sizeText.textContent=Math.round(selected.scale*100)+'%';};
  const release=()=>{if(pointer!==null&&d.root.hasPointerCapture(pointer))d.root.releasePointerCapture(pointer);pointer=null;};
  const move=(x,y)=>{const p=fromScreen(x-offset.x,y-offset.y);selected={...selected,...p};layout();};
@@ -51,7 +51,7 @@ export function openChristmasPlacement(scene,{item,state,request,coordinates,fro
  const cancel=button('取消',()=>{if(!busy)d.close();});
  const confirm=button('確認放置',async()=>{if(busy)return;release();const placement=christmasPlacement(selected);busy=true;size.disabled=cancel.disabled=confirm.disabled=true;status.textContent='正在儲存位置…';
   try{const next=await request('christmasDecorate',{eventId:state.config.eventId,item,placement});if(!d.isCurrent())return;onState(next);d.close();onDone(next);}catch(e){if(d.isCurrent())status.textContent=e.message||'儲存結果同步中，請稍後查看。';}finally{busy=false;size.disabled=cancel.disabled=confirm.disabled=false;}
- },'christmas-primary');actions.append(cancel,confirm);d.panel.append(heading,status,sizeLabel,actions,toggle);
+ },'christmas-primary');actions.append(cancel,confirm);d.panel.append(heading,status,sizeLabel,actions);
  d.root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy){e.preventDefault();d.close();}if(e.key==='Tab'){const nodes=[...d.root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(n=>n.getClientRects().length),i=nodes.indexOf(document.activeElement);if(nodes.length){e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}}});
  const resize=()=>{scene.game.events.off('postrender',layout);scene.game.events.once('postrender',layout);};window.addEventListener('resize',resize);scene.events.on('farm-viewport-resize',resize);scene.events.on('farm-theme-change',resize);
  d.onClose=()=>{closed=true;release();scene.game.events.off('postrender',layout);window.removeEventListener('resize',resize);scene.events.off('farm-viewport-resize',resize);scene.events.off('farm-theme-change',resize);scene.events.emit('christmas-placement-preview',null);document.body.classList.remove('christmas-editing');};
