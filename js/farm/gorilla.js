@@ -52,6 +52,8 @@ export async function settleGorillaEncounter(id, outcome, targetAccountId = CURR
 
 export class GorillaEncounter extends BossEncounter {
     constructor(scene) {
+        // Replacing an encounter also removes its old sprite and health bar.
+        scene.gorillaEncounter?.destroy();
         super(scene, {
             key: 'gorilla', name: '大金剛', config: GORILLA_CONFIG, size: 208, frameSize: 314,
             // Atlas pivots keep every run, punch, hurt and death frame grounded.
