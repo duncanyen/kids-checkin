@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Christmas festival: two Taiwan source-only Functions, bounded Admin Hosting, 14 player files; no player/config writes."""
+"""Christmas festival: two Taiwan source-only Functions, bounded Admin Hosting, 20 player files; no player/config writes."""
 
 import argparse,subprocess,copy,hashlib,importlib.util,io,json,os,re,time,urllib.request,urllib.error,zipfile,shutil
 from pathlib import Path
@@ -266,7 +266,7 @@ def main():
  out=a.output.expanduser().resolve()
  if any((p/'.git').exists() for p in [out,*out.parents]):raise Stop('PRIVATE_OUTPUT_OUTSIDE_GIT_REQUIRED')
  out.mkdir(parents=True,exist_ok=True,mode=0o700)
- if not a.postcheck and (Path.home()/'.nexus-christmas-festival-v1-attempt.json').exists():raise Stop('PRIOR_MERCHANT_ATTEMPT_POSTCHECK_ONLY')
+ if not a.postcheck and (Path.home()/'.nexus-christmas-festival-v1-attempt.json').exists():raise Stop('PRIOR_CHRISTMAS_ATTEMPT_POSTCHECK_ONLY')
  if a.prepare:prepare(out,a.repo)
  else:
   if not execute(out,a.postcheck):raise SystemExit(2)
