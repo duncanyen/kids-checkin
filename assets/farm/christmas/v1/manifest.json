@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "width": 1536,
+  "height": 1024,
+  "columns": 4,
+  "rows": 2,
+  "frameWidth": 384,
+  "frameHeight": 512,
+  "sourceSha256": {
+    "atlas": "97b2c15acbb3347573d1c09ed94e9f7d65e3c3de95d1cb858dc2d3eb9ea00922",
+    "star": "a6af3d2f53574904b97959057f44b478de12b834e2d658b93074b760ce2c8400"
+  },
+  "files": {
+    "decorations.webp": {
+      "sha256": "d9bdbaea9f1da63a84cae22320e6bda4c2468e00117498782860bdc5811d3727",
+      "bytes": 366856
+    },
+    "starlight.webp": {
+      "sha256": "5bcda961190f0d2525541c66aaecf08da81800ecdd7d9eccf31325fcf2216536",
+      "bytes": 7338
+    },
+    "atlas.json": {
+      "sha256": "76a386e1ff3559e122748f18df5969f724b02eb1a90e94fdb642d717105ef90f",
+      "bytes": 2849
+    },
+    "santa-hat.svg": {
+      "sha256": "3a053b78b1cc9cd24bbe5b3355f4c1e906718469acd0aa0848526704cbe0fd01",
+      "bytes": 480
+    }
+  }
+}

@@ -38,6 +38,7 @@ async function send(action,payload,id,context){
  }
  if(Number.isFinite(response.serverNow))offset=response.serverNow-Date.now();
  const result=response.result;
+ if(response.christmasProgress)window.dispatchEvent(new CustomEvent('nexus-farm-christmas-progress',{detail:{accountId:context.accountId,groupId:context.groupId,progress:response.christmasProgress}}));
  const legacyProgress=action==='collectEggs'&&result?.total>0||action==='helpClean'||result?.harvest?.total>0||result?.outcome==='win'||result?.result?.outcome==='win';
  if(response.dailyProgress||legacyProgress){
   // 只通知相同帳號／群組的 UI；事件不授予發獎權限，真正領獎仍由後端交易驗證。
